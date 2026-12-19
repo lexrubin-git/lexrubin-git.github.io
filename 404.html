@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <script>
+    // LITE MODE: with hardware acceleration off, the browser draws everything on the CPU and the
+    // decorative motion (the custom cursor's blend, the dot spirals, the card tilts, the letter
+    // pulses, the wheel glide, the sliding galleries) makes the site lag. Once per visit, check
+    // whether the browser would draw in software (it refuses a "no major performance caveat" WebGL
+    // context, or names a software renderer); if so, those effects are left off, as they are for
+    // reduced motion, and the custom cursor is hidden. ?lite=1 or ?lite=0 forces it for the visit.
+    (function () {
+      var k = 'lr-lite', v = null, q = /[?&]lite=([01])/.exec(location.search);
+      try { v = q ? q[1] : sessionStorage.getItem(k); } catch (e) {}
+      if (v !== '0' && v !== '1') {
+        v = '0';
+        try {
+          var gl = document.createElement('canvas').getContext('webgl', { failIfMajorPerformanceCaveat: true });
+          if (!gl) v = '1';
+          else {
+            var i = gl.getExtension('WEBGL_debug_renderer_info');
+            if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(gl.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : gl.RENDERER))) v = '1';
+            var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext();
+          }
+        } catch (e) {}
+      }
+      try { sessionStorage.setItem(k, v); } catch (e) {}
+      window.lrLite = v === '1';
+      if (window.lrLite) document.documentElement.classList.add('lite');
+    })();
+  </script>
+  <title>Page Not Found | Lex Rubin</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    /* The 404 page: GitHub Pages shows it for any address that doesn't exist. Header, footer,
+       cursor and dot background are the same as on the other pages; links are absolute so the
+       page works at any depth (/foo/ or /foo/bar/baz). */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #000000;
+      --white: #f0ede8;
+      --gray: #aaa;
+      --border: rgba(255,255,255,0.1);
+      --accent: #ffffff;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      /* no sideways scrolling on any page: cards that tilt or drift (the card deck, the scroll wind)
+         can poke past the screen edge mid-animation. clip, unlike hidden, doesn't break the sticky header;
+         hidden on html is the fallback for older Safari (on the root it doesn't affect sticky either) */
+      overflow-x: hidden;
+      overflow-x: clip;
+    }
+    body { overflow-x: clip; }
+
+    /* ── CUSTOM SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 12px; height: 12px; }
+    ::-webkit-scrollbar-track { background: #000; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.16);
+      border: 3px solid #000;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.55); }
+    ::-webkit-scrollbar-corner { background: #000; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      min-height: 100vh;
+      padding-top: 110px;   /* room for the fixed header */
+    }
+
+    /* ── NAV ── */
+    /* fixed (not sticky) so it stays on the screen's top edge when a phone's bounce pulls the page down */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      /* line the logo and links up with the 900px content column at any screen width */
+      padding: 0 max(4rem, calc((100% - 900px) / 2));
+      height: 110px;
+      background: var(--black);
+      border-bottom: 1px solid var(--border);
+      animation: fadeDown 0.5s ease forwards;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to   { opacity: 1; }
+    }
+
+    .logo { position: relative; display: flex; }
+    #logo-default, #logo-hover { transition: opacity 0.3s ease; }
+    #logo-hover { position: absolute; top: 0; left: 0; }
+
+    .logo-text {
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--white);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .logo-text:hover { color: var(--accent); }
+
+    .nav-links { display: flex; gap: 2.5rem; }
+    @media (max-width: 1000px) { .nav-links { gap: 1.5rem; } }   /* room for five links next to the logo */
+    .nav-links a {
+      text-decoration: none;
+      color: #444;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 1px;
+      background: #aaa;
+      transition: width 0.3s ease;
+    }
+    .nav-links a:hover { color: #aaa; }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-links a.active { color: #aaa; }
+    .nav-links a.active::after { width: 100%; background: #aaa; }
+    .nav-link-icon {
+      display: inline-block;
+      margin-left: 5px;
+      font-size: 0.95em;
+      line-height: 1;
+      letter-spacing: 0;
+      opacity: 0;
+      transform: translate(-4px, 2px) scale(0.85);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .nav-links a:hover .nav-link-icon { opacity: 1; transform: translate(0, 0) scale(1); }
+
+    /* ── NOT FOUND CARD: one column card like the home page hero, filling the screen down to the footer ── */
+    body { display: flex; flex-direction: column; }
+    .nf-wrap { flex: 1; display: flex; padding: 0 4rem; }
+    .nf-card {
+      flex: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4.5rem 2rem 5rem;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      background: var(--black);
+      animation: nfUp 0.6s ease 0.1s both;
+    }
+    @keyframes nfUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: none; }
+    }
+    .nf-code {
+      font-family: 'Archivo', 'Inter', sans-serif;   /* the home page name's face */
+      font-weight: 900;
+      font-size: clamp(5.5rem, 17vw, 9.5rem);
+      line-height: 0.9;
+      letter-spacing: 0.01em;
+      color: var(--white);
+    }
+    /* the 0 is a sad emoji's head: the glyph's hole is filled in and a face drawn on it. The face is an
+       SVG laid exactly over the glyph (in thousandths of an em from its top-left, measured from Archivo
+       Black's 0: 0.584em x 0.712em, hole 0.19em x 0.44em), so it only shows once Archivo has loaded */
+    .nf-face {
+      width: 0.667em;
+      height: 0.712em;
+      vertical-align: -0.012em;
+      margin: 0 0.01em 0 -0.677em;   /* back over the 0 and its letter spacing */
+      overflow: visible;
+      visibility: hidden;
+    }
+    html.nf-font .nf-face { visibility: visible; }
+    .nf-title {
+      margin-top: 1.6rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #aaa;
+    }
+    .nf-lead {
+      max-width: 30em;
+      margin-top: 0.9rem;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #777;   /* 4.5:1 on black, as on the home page */
+      text-wrap: balance;
+    }
+    /* buttons: the home page hero's */
+    .hero-ctas { display: flex; justify-content: center; gap: 1rem; margin-top: 2.2rem; }
+    .hero-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      min-width: 160px;
+      padding: 0.95rem 1.6rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 1px solid var(--accent);
+      transition: background 0.25s, color 0.25s, border-color 0.25s;
+    }
+    .hero-btn-primary { background: #e6e6e6; color: #111; border-color: #e6e6e6; }
+    .hero-btn-primary:hover { background: transparent; color: #e6e6e6; }
+    .hero-btn-secondary { background: transparent; color: #aaa; border-color: rgba(255,255,255,0.2); }
+    .hero-btn-secondary:hover { color: var(--white); border-color: var(--white); }
+    .hero-btn-icon { width: 14px; height: 14px; flex-shrink: 0; transition: transform 0.25s ease; }
+    .hero-btn-primary:hover .hero-btn-icon { transform: translateX(2px); }
+    /* Get in Touch: frown at rest, flips into a smile on hover (as on the home page) */
+    .hero-btn-mouth { transform-box: fill-box; transform-origin: center; transform: scaleY(-1); transition: transform 0.3s ease; }
+    .hero-btn-secondary:hover .hero-btn-mouth, .hero-btn-secondary:focus-visible .hero-btn-mouth { transform: scaleY(1); }
+    @media (max-width: 768px), (hover: none) { .hero-btn-mouth { transform: scaleY(1); } }
+    .hero-btn:focus-visible { outline: 1px solid var(--white); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .nf-card, nav { animation: none; } }
+    html.lite .nf-card, html.lite nav { animation: none; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--black);
+      padding: 0;
+      position: relative;
+      text-align: center;
+    }
+
+    .footer-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2.5rem 0 3.5rem;
+      gap: 1.4rem;
+    }
+
+    .footer-reached {
+      font-style: italic;
+      font-size: 1rem;
+      color: #444;
+      letter-spacing: 0.90em;
+      word-spacing: 1.3em;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 4rem;
+      font-size: 0.85rem;
+      color: #444;
+      letter-spacing: 0.1em;
+      word-spacing: 0.7em;
+    }
+
+    .footer-bottom span {
+      font-style: normal;
+    }
+
+    .footer-bottom a {
+      color: #444;
+      /* underline drawn as one line under the whole link: iOS Safari leaves gaps
+         under the wide word spacing when it's a text-decoration */
+      text-decoration: none;
+      background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat;
+      padding-bottom: 3px;
+      font-style: normal;
+      letter-spacing: 0.1em;
+      word-spacing: 0.7em;
+      transition: color 0.2s;
+    }
+    .footer-bottom a:hover { color: #888; }
+
+    .footer-scroll-btn { display: none; }
+    /* footer LinkedIn: the arrow slides in on hover, sitting just past the word so the row doesn't shift */
+    .footer-bottom a:has(.footer-arrow) { position: relative; }
+    .footer-arrow {
+      position: absolute;
+      left: 100%;
+      bottom: 0;
+      margin-left: 0.3em;
+      opacity: 0;
+      transform: translate(-4px, 2px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      pointer-events: none;
+    }
+    .footer-bottom a:hover .footer-arrow { opacity: 1; transform: translate(0, 0); }
+    /* up-right "opens elsewhere" arrow: drawn, so phones don't swap in the emoji */
+    .ur-arrow { display: inline-block; width: 0.78em; height: 0.78em; vertical-align: -0.04em; }
+
+    @media (pointer: coarse) { .cursor, .cursor-ring { display: none !important; } }
+    a, button { pointer-events: auto; }
+
+    .cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: #fff;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      mix-blend-mode: difference;
+      filter: grayscale(1);
+      transition: width 0.35s cubic-bezier(0.16,1,0.3,1),
+                  height 0.35s cubic-bezier(0.16,1,0.3,1),
+                  border-radius 0.35s, background 0.2s;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid #fff;
+      pointer-events: none;
+      z-index: 9997;
+      transform: translate(-50%, -50%);
+      opacity: 0.8;
+      mix-blend-mode: difference;
+      filter: grayscale(1);
+      transition: width 0.4s cubic-bezier(0.16,1,0.3,1),
+                  height 0.4s cubic-bezier(0.16,1,0.3,1),
+                  border-radius 0.4s, opacity 0.2s, border-width 0.2s;
+    }
+    .cursor.clicking { transform: translate(-50%, -50%) scale(0.6); }
+
+    /* ── NAV HAMBURGER ── */
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      background: none;
+      border: none;
+      padding: 0.5rem;
+      cursor: pointer;
+      z-index: 200;
+    }
+    .nav-hamburger span {
+      display: block;
+      width: 22px;
+      height: 1.5px;
+      background: #666;
+      transition: transform 0.3s ease, opacity 0.3s ease, background 0.2s;
+    }
+    .nav-hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); background: #aaa; }
+    .nav-hamburger.open span:nth-child(2) { opacity: 0; }
+    .nav-hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); background: #aaa; }
+
+    /* ── MOBILE NAV ── */
+    @media (max-width: 768px) {
+      nav { padding: 0 1.25rem; height: 70px; }
+      body { padding-top: 70px; }
+      #logo-link { max-width: 70px !important; max-height: 70px !important; overflow: hidden !important; }
+      .logo { width: 70px !important; height: 70px !important; }
+      .logo svg { width: 70px !important; height: 70px !important; }
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%; left: -1.25rem; right: -1.25rem;
+        background: #000;
+        border-bottom: 1px solid var(--border);
+        flex-direction: column;
+        gap: 0;
+        z-index: 150;
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 1.1rem 1.5rem 1.1rem 2.5rem; border-bottom: 1px solid var(--border); font-size: 0.8rem; }
+      .nav-links a::after { display: none; }
+      .nav-hamburger { display: flex; position: absolute; right: 1.25rem; top: 50%; transform: translateY(-50%); }
+      .footer-links { flex-wrap: wrap; gap: 0.9rem 1.75rem; justify-content: center; font-size: 0.78rem; word-spacing: 0.3em; }
+      .footer-links > * { white-space: nowrap; }
+      .footer-links > .footer-copy { order: 1; }
+      .footer-reached { letter-spacing: 0.3em; word-spacing: 0.5em; font-size: 0.85rem; }
+      .footer-bottom { padding: 2rem 1rem 2.5rem; }
+
+      .nf-wrap { padding: 0 0.75rem; }
+      .nf-card { padding: 3rem 1.25rem 3.5rem; }
+      .nf-title { letter-spacing: 0.2em; }
+      /* the two buttons share one row, each half the width (as on the home page) */
+      .hero-ctas { gap: 0.75rem; width: 100%; max-width: 360px; }
+      .hero-btn { flex: 1 1 0; min-width: 0; padding: 0.95rem 0.5rem; gap: 0.45rem; font-size: min(0.75rem, 3.2vw); letter-spacing: 0.08em; white-space: nowrap; }
+    }
+
+    /* ── AMBIENT BACKGROUND HALFTONE ── */
+    .bg-halftone {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.6s ease;
+    }
+
+    html.lite .cursor, html.lite .cursor-ring { display: none !important; }
+  </style>
+</head>
+<body>
+
+<canvas id="bgHalftone" class="bg-halftone"></canvas>
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="ring0"></div>
+
+<!-- ── NAV ── -->
+<nav>
+  <a href="/work/" class="logo" id="logo-link" aria-label="Lex Rubin, home" style="position:relative;display:inline-block;width:108px;height:108px;">
+    <svg id="logo-default" style="opacity:1;" width="108" height="108" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 593.83 593.83">
+  <defs><style>.ld-cls-1{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;stroke-width:10px;}</style></defs>
+  <path class="ld-cls-1" d="M206.75,475.25h181.4c18.39,0,33.3-12.59,33.3-28.12v-131.17c0-15.53-14.91-28.12-33.3-28.12h-181.4c-18.39,0-33.3,12.59-33.3,28.12v131.17c0,15.53,14.91,28.12,33.3,28.12Z"/>
+  <path class="ld-cls-1" d="M294.81,415.38h-74.87l76.44-127.54h-16.95l-104.85-131.34c-7.52-9.42-7.01-22.07,1.84-30.64,33.82-32.75,119.97,55.63,119.97,55.63v106.34l42.57,71.02"/>
+  <polyline class="ld-cls-1" points="294.81 475.25 294.81 415.38 294.81 358.86 338.95 358.86"/>
+  <path class="ld-cls-1" d="M297.45,287.84h16.95l104.85-131.34c7.52-9.42,7.01-22.07-1.84-30.64-33.82-32.75-119.97,55.63-119.97,55.63v106.34"/>
+  <line class="ld-cls-1" x1="294.81" y1="415.38" x2="356.43" y2="415.38"/>
+</svg>
+    <svg id="logo-hover" style="opacity:0;position:absolute;top:0;left:0;" width="108" height="108" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 593.83 593.83">
+  <defs>
+    <style>
+      .lh-cls-1 {
+        stroke-width: 13px;
+      }
+
+      .lh-cls-1, .lh-cls-2 {
+        fill: #fff;
+        stroke: #fff;
+        stroke-miterlimit: 10;
+      }
+
+      .lh-cls-3 {
+        fill: none;
+        stroke: #231f20;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 6px;
+      }
+
+      .lh-cls-2 {
+        stroke-width: 18px;
+      }
+    </style>
+  </defs>
+  <path class="lh-cls-2" d="M388.15,284.82h-67.51l100.96-126.47c8.65-10.83,7.79-25.09-2.09-34.66-33.33-32.27-110.11,41.61-122.6,54.07-12.48-12.46-89.26-86.34-122.59-54.07-9.88,9.57-10.75,23.83-2.09,34.66l100.96,126.47h-66.44c-20.02,0-36.3,13.96-36.3,31.12v131.17c0,17.16,16.28,31.12,36.3,31.12h181.4c20.02,0,36.3-13.96,36.3-31.12v-131.17c0-17.16-16.28-31.12-36.3-31.12ZM300.45,182.71c4.23-4.22,23.62-23.22,46.02-38.87,22.58-15.78,52.86-31.34,68.86-15.84,7.58,7.34,8.23,18.28,1.58,26.61l-103.95,130.21h-12.51v-102.11ZM176.92,154.61c-6.65-8.33-6-19.27,1.58-26.61,15.99-15.49,46.24.04,68.8,15.8,22.41,15.65,41.85,34.68,46.08,38.91v102.11h-12.51l-103.95-130.21ZM291.81,472.23h-85.06c-16.71,0-30.3-11.27-30.3-25.12v-131.17c0-13.85,13.59-25.12,30.3-25.12h84.33l-73.72,123c-.55.93-.57,2.08-.03,3.02.53.94,1.53,1.52,2.61,1.52h71.87v53.87ZM291.81,358.84v53.52h-66.58l71.15-118.7,37.27,62.18h-38.84c-1.66,0-3,1.34-3,3ZM418.45,447.11c0,13.85-13.59,25.12-30.3,25.12h-90.34v-53.87h58.62c1.66,0,3-1.34,3-3s-1.34-3-3-3h-58.62v-50.52h41.13c.07,0,.13-.01.2-.02.1,0,.21-.01.31-.03.1-.02.2-.04.3-.07.09-.03.18-.05.27-.08.1-.05.2-.1.3-.15.05-.03.11-.04.17-.08.02-.01.04-.03.06-.04.09-.06.17-.13.26-.2.07-.05.14-.11.21-.17.07-.07.13-.14.19-.21.06-.08.13-.15.19-.23.05-.08.09-.16.14-.25.05-.08.1-.16.14-.25.04-.09.07-.18.1-.27.03-.09.06-.19.08-.28.02-.09.03-.18.04-.27.02-.11.03-.21.04-.32v-.08c0-.06-.01-.12-.02-.19,0-.11-.01-.21-.03-.32-.02-.1-.04-.19-.07-.29-.02-.09-.05-.18-.08-.27-.04-.11-.09-.21-.15-.3-.02-.06-.04-.12-.07-.17l-39.85-66.48h86.48c16.71,0,30.3,11.27,30.3,25.12v131.17Z"/>
+  <path class="lh-cls-1" d="M291.81,418.36v53.87h-85.06c-16.71,0-30.3-11.27-30.3-25.12v-131.17c0-13.85,13.59-25.12,30.3-25.12h84.33l-73.72,123c-.55.93-.57,2.08-.03,3.02.53.94,1.53,1.52,2.61,1.52h71.87Z"/>
+  <path class="lh-cls-1" d="M418.45,315.94v131.17c0,13.85-13.59,25.12-30.3,25.12h-90.34v-53.87h58.62c1.66,0,3-1.34,3-3s-1.34-3-3-3h-58.62v-50.52h41.13c.07,0,.13-.01.2-.02.1,0,.21-.01.31-.03.1-.02.2-.04.3-.07.09-.03.18-.05.27-.08.1-.05.2-.1.3-.15.05-.03.11-.04.17-.08.02-.01.04-.03.06-.04.09-.06.17-.13.26-.2.07-.05.14-.11.21-.17.07-.07.13-.14.19-.21.06-.08.13-.15.19-.23.05-.08.09-.16.14-.25.05-.08.1-.16.14-.25.04-.09.07-.18.1-.27.03-.09.06-.19.08-.28.02-.09.03-.18.04-.27.02-.11.03-.21.04-.32v-.08c0-.06-.01-.12-.02-.19,0-.11-.01-.21-.03-.32-.02-.1-.04-.19-.07-.29-.02-.09-.05-.18-.08-.27-.04-.11-.09-.21-.15-.3-.02-.06-.04-.12-.07-.17l-39.85-66.48h86.48c16.71,0,30.3,11.27,30.3,25.12Z"/>
+  <path class="lh-cls-1" d="M416.91,154.61l-103.95,130.21h-12.51v-102.11c4.23-4.22,23.62-23.22,46.02-38.87,22.58-15.78,52.86-31.34,68.86-15.84,7.58,7.34,8.23,18.28,1.58,26.61Z"/>
+  <path class="lh-cls-1" d="M293.38,182.71v102.11h-12.51l-103.95-130.21c-6.65-8.33-6-19.27,1.58-26.61,15.99-15.49,46.24.04,68.8,15.8,22.41,15.65,41.85,34.68,46.08,38.91Z"/>
+  <path class="lh-cls-3" d="M206.75,475.23h181.4c18.39,0,33.3-12.59,33.3-28.12v-131.17c0-15.53-14.91-28.12-33.3-28.12h-181.4c-18.39,0-33.3,12.59-33.3,28.12v131.17c0,15.53,14.91,28.12,33.3,28.12Z"/>
+  <path class="lh-cls-3" d="M294.81,415.36h-74.87l76.44-127.54h-16.95l-104.85-131.34c-7.52-9.42-7.01-22.07,1.84-30.64,33.82-32.75,119.97,55.63,119.97,55.63v106.34l42.57,71.02"/>
+  <polyline class="lh-cls-3" points="294.81 475.23 294.81 415.36 294.81 358.84 338.95 358.84"/>
+  <path class="lh-cls-3" d="M297.45,287.82h16.95l104.85-131.34c7.52-9.42,7.01-22.07-1.84-30.64-33.82-32.75-119.97,55.63-119.97,55.63v106.34"/>
+  <line class="lh-cls-3" x1="294.81" y1="415.36" x2="356.43" y2="415.36"/>
+</svg>
+  </a>
+  <div class="nav-links" id="nav-links">
+      <a href="/work/">Portfolio</a>
+      <a href="/work/#artwork">Artwork</a>
+      <a href="/work/#contact">Contact</a>
+      <a href="/Resume.pdf?v=2026-12d" target="_blank">Resume<span class="nav-link-icon" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
+  </div>
+  <button class="nav-hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- ── NOT FOUND ── -->
+<main class="nf-wrap">
+  <section class="nf-card" aria-labelledby="nf-title">
+    <p class="nf-code" aria-hidden="true">4<span class="nf-zero">0<svg class="nf-face" viewBox="0 0 667 712" aria-hidden="true"><rect x="224" y="121" width="220" height="470" rx="110" fill="currentColor"/><circle cx="252" cy="285" r="40" fill="#000"/><circle cx="416" cy="285" r="40" fill="#000"/><path d="M224 505 Q334 405 444 505" fill="none" stroke="#000" stroke-width="46" stroke-linecap="round"/></svg></span>4</p>
+    <h1 class="nf-title" id="nf-title">Page not found</h1>
+    <p class="nf-lead">This page doesn't exist or has moved. The link may be old or mistyped, but my work is still here.</p>
+    <div class="hero-ctas">
+      <a href="/work/#work" class="hero-btn hero-btn-primary">View Work<svg class="hero-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>
+      <a href="/work/#contact" class="hero-btn hero-btn-secondary">Get in Touch<svg class="hero-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="8" r="2" fill="currentColor" stroke="none"></circle><circle cx="16.5" cy="8" r="2" fill="currentColor" stroke="none"></circle><path class="hero-btn-mouth" d="M4 14.5s3 4.5 8 4.5 8-4.5 8-4.5"></path></svg></a>
+    </div>
+  </section>
+</main>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div style="border-top: 1px solid rgba(255,255,255,0.1);"></div>
+  <div class="footer-bottom">
+    <div class="footer-reached">You've reached the bottom</div>
+    <div class="footer-links">
+      <span class="footer-copy">© 2026 Lex Rubin</span>
+      <a href="https://www.linkedin.com/in/lex-rubin-21093a306/" target="_blank">LinkedIn<span class="footer-arrow" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
+      <a href="/work/">Home Page</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // the sad face on the 0 waits for the 404's font, so it never sits on a fallback font's 0
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load('900 1em Archivo', '0').then(f => { if (f.length) document.documentElement.classList.add('nf-font'); }).catch(() => {});
+  }
+
+  // ── LOGO HOVER SWAP ──
+  const logoLink    = document.getElementById('logo-link');
+  const logoDefault = document.getElementById('logo-default');
+  const logoHover   = document.getElementById('logo-hover');
+  logoLink.addEventListener('mouseenter', () => {
+    logoDefault.style.opacity = '0';
+    logoHover.style.opacity   = '1';
+  });
+  logoLink.addEventListener('mouseleave', () => {
+    logoDefault.style.opacity = '1';
+    logoHover.style.opacity   = '0';
+  });
+  logoLink.addEventListener('touchstart', function(e) {
+    if (window.matchMedia('(pointer: coarse)').matches && logoHover.style.opacity !== '1') {
+      e.preventDefault();
+      logoDefault.style.opacity = '0';
+      logoHover.style.opacity   = '1';
+      setTimeout(() => { window.location.href = logoLink.href; }, 350);
+    }
+  });
+
+  // ── CUSTOM CURSOR ──
+  const cur  = document.getElementById('cur');
+  const ring = document.getElementById('ring0');
+
+  let mx = 0, my = 0, rx = 0, ry = 0, dx = 0, dy = 0, seen = false, curRaf = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    if (!seen) { seen = true; dx = rx = mx; dy = ry = my; }
+    if (!curRaf) curRaf = requestAnimationFrame(animCursor);
+  });
+
+  // the dot and ring trail the mouse; once both have caught up the loop sleeps until it moves again
+  function animCursor() {
+    dx += (mx - dx) * 0.08; dy += (my - dy) * 0.08;
+    rx += (mx - rx) * 0.036; ry += (my - ry) * 0.036;
+    const settled = Math.abs(mx - rx) < 0.1 && Math.abs(my - ry) < 0.1 && Math.abs(mx - dx) < 0.1 && Math.abs(my - dy) < 0.1;
+    if (settled) { dx = rx = mx; dy = ry = my; }
+    cur.style.left = dx + 'px'; cur.style.top = dy + 'px';
+    ring.style.left = rx + 'px';
+    ring.style.top  = ry + 'px';
+    curRaf = settled ? 0 : requestAnimationFrame(animCursor);
+  }
+  animCursor();
+
+  function setCursor(dotW, dotH, dotRadius, ringW, ringH, ringRadius, ringBorder) {
+    cur.style.width         = dotW;
+    cur.style.height        = dotH;
+    cur.style.borderRadius  = dotRadius;
+    cur.style.background    = '#fff';
+    ring.style.width = ringW;
+    ring.style.height = ringH;
+    ring.style.borderRadius = ringRadius;
+    ring.style.borderWidth  = ringBorder || '1.5px';
+    ring.style.opacity      = '0.8';
+  }
+
+  function resetCursor() {
+    setCursor('10px','10px','50%','36px','36px','50%','1.5px');
+  }
+
+  // controls get the small dot + wide ring, reading text gets the text bar
+  document.querySelectorAll('nav a, .hero-btn, footer a').forEach(el => {
+    el.addEventListener('mouseenter', () => setCursor('4px','4px','50%','48px','48px','50%','1px'));
+    el.addEventListener('mouseleave', resetCursor);
+  });
+  document.querySelectorAll('.nf-code, .nf-title, .nf-lead, .footer-reached, .footer-copy').forEach(el => {
+    el.addEventListener('mouseenter', () => setCursor('2px','20px','1px','14px','14px','50%','1px'));
+    el.addEventListener('mouseleave', resetCursor);
+  });
+  document.addEventListener('mousedown', () => cur.classList.add('clicking'));
+  document.addEventListener('mouseup',   () => cur.classList.remove('clicking'));
+
+    // ── HAMBURGER ──
+    (function() {
+      var hb = document.getElementById('hamburger');
+      var nl = document.getElementById('nav-links');
+      if (!hb || !nl) return;
+      hb.addEventListener('click', function() {
+        hb.classList.toggle('open');
+        nl.classList.toggle('open');
+      });
+      nl.querySelectorAll('a').forEach(function(a) {
+        a.addEventListener('click', function() {
+          hb.classList.remove('open');
+          nl.classList.remove('open');
+        });
+      });
+    })();
+
+    // ── AMBIENT BACKGROUND HALFTONE: slow random spirals, drawn by dot swell ──
+    (function () {
+      const cv = document.getElementById('bgHalftone');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      const SPACING = 12, BASE_R = 1, MAX_R = 2.8;      // the background grid; spirals only resize these dots
+      // phones (and reduced motion) get the still dot grid only: no spirals, no scroll wind
+      const calm = window.lrLite || window.matchMedia && matchMedia('(prefers-reduced-motion: reduce), (max-width: 768px), (hover: none)').matches;
+      let dots = [], W = 0, H = 0, raf = null, cols = 0, rows = 0, hot = new Set();
+
+      function build() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);   // 3x phones draw at 2x: the faint dots look the same, and a full-screen 3x canvas redrawn each frame was most of the scroll cost
+        W = window.innerWidth; H = window.innerHeight;
+        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+        cv.style.width = W + 'px'; cv.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        dots = []; hot = new Set();
+        cols = Math.ceil((W - SPACING / 2) / SPACING); rows = Math.ceil((H - SPACING / 2) / SPACING);
+        for (let ix = 0; ix < cols; ix++)
+          for (let iy = 0; iy < rows; iy++) dots.push({ x: SPACING / 2 + ix * SPACING, y: SPACING / 2 + iy * SPACING, r: BASE_R });
+        // the resting grid is drawn once; frames only redraw the cells of dots that change
+        const bp = new Path2D();
+        for (const d of dots) { bp.moveTo(d.x + BASE_R, d.y); bp.arc(d.x, d.y, BASE_R, 0, Math.PI * 2); }
+        ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fill(bp);
+        spirals = [];
+        const now = performance.now();
+        slots = [now, now, now];   // all three start immediately (already partway in, see spawn)
+        firstRun = true;
+      }
+
+      // Three spirals always running: one fixed in each half, plus a third that picks a
+      // random half each time it starts (so the split is always 2 and 1). From a random point, a
+      // head travels outward along a tight Archimedean coil, swelling the dots it passes;
+      // dots behind it shrink back gradually to draw the tail, which drains into the end.
+      // When a spiral finishes, the next one in that half starts
+      // straight away (in the same slot) while the old tail is still draining.
+      let spirals = [], slots = [], firstRun = true;
+      const TAIL = 420, REACH = 13, SAMPLES = 90, RAMP_IN = 0.06, RAMP_OUT = 0.25;
+      // Scroll wind: scrolling blows the spirals the opposite way (up when scrolling down, down when
+      // scrolling up). A gust builds quickly, stretches each coil (its far side is pushed harder,
+      // with a slight sideways ripple) and, once the scrolling stops, slowly glides them back.
+      const GUST_GAIN = 70,        // push (px) per px/ms of scroll speed
+            GUST_MAX = 160,        // strongest push (px)
+            GUST_IN = 350,         // ms for a gust to build
+            GUST_OUT = 1000,       // ms for the spirals to glide back once it eases
+            GUST_STRETCH = 0.55,   // how much more the leading side of a coil is pushed
+            GUST_RIPPLE = 0.18;    // sideways ripple, as a share of the push
+      let wind = 0, windV = 0, windScroll = window.scrollY, windT = null, sy = window.scrollY;
+      addEventListener('scroll', () => { sy = window.scrollY; }, { passive: true });   // read here, not per frame (that forced a style update)
+      function blow(now) {
+        const dt = windT === null ? 16 : Math.max(1, Math.min(now - windT, 100)); windT = now;   // never 0: two frames can share a timestamp
+        const v = (sy - windScroll) / dt; windScroll = sy;
+        windV += (v - windV) * (1 - Math.exp(-dt / 120));
+        const target = Math.max(-GUST_MAX, Math.min(GUST_MAX, -windV * GUST_GAIN));   // against the scroll
+        const building = Math.abs(target) > Math.abs(wind) && target * wind >= 0;
+        wind += (target - wind) * (1 - Math.exp(-dt / (building ? GUST_IN : GUST_OUT)));
+        if (!isFinite(wind) || !isFinite(windV)) wind = windV = 0;
+        if (Math.abs(wind) < 0.05 && !target) wind = 0;
+      }
+      const CARDS = 'nav, footer, .nf-card, .hero, .artwork-hero, .case-study-section, .artworks-section, .section-arrows, .portfolio-grid, .gallery-section, .content-col, .skills-section, .skill-tickers, .testimonials-section, .contact-section';
+
+      // Glide: a quick sine ramp up (so it gets going right away), a long even cruise, then a
+      // gentle ramp down. Top speed stays close to the average, so the head never rushes on
+      // the wide outer rings.
+      function glide(t) {
+        const a = RAMP_IN, b = RAMP_OUT, A = 1 - a / 2 - b / 2;
+        const ramp = (u, r) => u / 2 - r / (2 * Math.PI) * Math.sin(Math.PI * u / r);
+        const s = t < a ? ramp(t, a) : t > 1 - b ? A - ramp(1 - t, b) : a / 2 + (t - a);
+        return s / A;
+      }
+
+      function spawn(now, slot) {
+        const side = slot < 2 ? slot : (Math.random() < 0.5 ? 0 : 1);
+        const turns = 6 + Math.random() * 2, rMax = Math.min(W, H) * (0.17 + Math.random() * 0.07);
+        const thMax = turns * Math.PI * 2, b = rMax / thMax;
+        // random spot in this half, preferring the visible margins (cards cover the middle)
+        // and keeping clear of the other spirals so the coils do not overlap
+        let cx = 0, cy = 0, best = -Infinity;
+        for (let tries = 0; tries < 40; tries++) {
+          const x = W * (side ? 0.5 + Math.random() * 0.46 : 0.04 + Math.random() * 0.46);
+          const y = H * (0.1 + Math.random() * 0.8);
+          const el = document.elementFromPoint(x, y);
+          let gap = Infinity;
+          for (const o of spirals) if (!o.done) gap = Math.min(gap, Math.hypot(x - o.cx, y - o.cy) - (rMax + o.rMax));
+          const score = (el && el.closest(CARDS) ? -400 : 0) + Math.min(gap, 200);
+          if (score > best) { best = score; cx = x; cy = y; }
+          if (score >= 200) break;
+        }
+        const sp = { slot, side, rMax, cx, cy, b, rot: Math.random() * Math.PI * 2, dir: Math.random() < 0.5 ? 1 : -1,
+                     gust: 0.75 + Math.random() * 0.5,   // each spiral catches the wind a little differently
+                     len: b * thMax * thMax / 2, start: now, dur: 32000 + Math.random() * 16000, done: false,
+                     x0: cx - rMax - REACH, x1: cx + rMax + REACH, y0: cy - rMax - REACH, y1: cy + rMax + REACH,
+                     trail: null };
+        // on page load, start each spiral already partway through so there is motion at once
+        if (firstRun) sp.start = now - sp.dur * [0.12, 0.38, 0.62][slot] * (0.8 + Math.random() * 0.4);
+        spirals.push(sp);
+      }
+      // point at arc length s along the spiral (arc length of r = b*th is ~ b*th^2/2)
+      function at(sp, s) {
+        const th = Math.sqrt(2 * Math.max(s, 0) / sp.b), r = sp.b * th, a = sp.rot + sp.dir * th;
+        return [sp.cx + r * Math.cos(a), sp.cy + r * Math.sin(a)];
+      }
+      // 0..1 swell at a point from a trail [x, y, weight, ...]
+      function swell(trail, x, y) {
+        let k = 0;
+        for (let j = 0; j < trail.length; j += 3) {
+          const ex = x - trail[j], ey = y - trail[j + 1];
+          if (ex > REACH || ex < -REACH || ey > REACH || ey < -REACH) continue;
+          const u = 1 - Math.sqrt(ex * ex + ey * ey) / REACH;
+          if (u > 0) { const v = trail[j + 2] * u * u * (3 - 2 * u); if (v > k) k = v; }
+        }
+        return k;
+      }
+
+      function frame(now) {
+        raf = null;
+        if (firstRun && spirals.length >= 3) firstRun = false;
+        if (!calm) blow(now);
+        if (!calm) for (let slot = 0; slot < 3; slot++)
+          if (now >= slots[slot] && !spirals.some(sp => sp.slot === slot && !sp.done)) { spawn(now, slot); slots[slot] = Infinity; }
+
+        for (const sp of spirals) {
+          sp.trail = null;
+          if (sp.done) continue;
+          const t = (now - sp.start) / sp.dur;
+          if (t >= 1) { sp.done = true; slots[sp.slot] = now; continue; }   // next one in this slot starts right away
+          // head runs past the end by one tail length, so the tail drains into the finish
+          const head = (sp.len + TAIL) * glide(t);
+          const trail = [], push = wind * sp.gust;
+          let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+          for (let i = 0; i <= SAMPLES; i++) {
+            const s = head - TAIL * (i / SAMPLES);
+            if (s < 0 || s > sp.len) continue;
+            const w = Math.pow(1 - i / SAMPLES, 1.6);       // full at the head, fading down the tail
+            let [px, py] = at(sp, s);
+            if (push) {
+              // -1 on the side the wind comes from, +1 on the side it blows toward
+              const rel = (py - sp.cy) / sp.rMax * Math.sign(push);
+              px += push * GUST_RIPPLE * Math.sin(rel * 2.4 + sp.rot);
+              py += push * (1 + GUST_STRETCH * rel);
+            }
+            trail.push(px, py, w);
+            if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
+          }
+          sp.trail = trail;
+          // dots to redraw: around the trail as it's drawn now (dots it left keep shrinking back via hot)
+          sp.x0 = x0 - REACH; sp.x1 = x1 + REACH; sp.y0 = y0 - REACH; sp.y1 = y1 + REACH;
+        }
+
+        // Only dots inside an active spiral, or still shrinking back, are redrawn: each one's
+        // cell is cleared and the dot drawn again at its new size (the rest of the canvas is
+        // left as it is, so a frame touches a few hundred small cells, not the whole screen).
+        const touch = new Set(hot);
+        for (const sp of spirals) {
+          if (!sp.trail) continue;
+          const ix0 = Math.max(0, Math.floor((sp.x0 - SPACING / 2) / SPACING)), ix1 = Math.min(cols - 1, Math.ceil((sp.x1 - SPACING / 2) / SPACING));
+          const iy0 = Math.max(0, Math.floor((sp.y0 - SPACING / 2) / SPACING)), iy1 = Math.min(rows - 1, Math.ceil((sp.y1 - SPACING / 2) / SPACING));
+          for (let ix = ix0; ix <= ix1; ix++) for (let iy = iy0; iy <= iy1; iy++) touch.add(ix * rows + iy);
+        }
+        const path = new Path2D(), next = new Set(), half = SPACING / 2;
+        for (const i of touch) {
+          const d = dots[i];
+          let k = 0;
+          for (const sp of spirals)
+            if (sp.trail && d.x >= sp.x0 && d.x <= sp.x1 && d.y >= sp.y0 && d.y <= sp.y1) k = Math.max(k, swell(sp.trail, d.x, d.y));
+          const target = BASE_R + (MAX_R - BASE_R) * k;
+          const was = d.r;
+          d.r += (target - d.r) * 0.08;   // eases in and back slowly, which draws the tails
+          if (Math.abs(d.r - BASE_R) < 0.02) d.r = BASE_R;   // back at rest: drawn once more at the base size, then left alone
+          else next.add(i);
+          if (d.r === was) continue;   // unchanged (e.g. a resting dot inside a spiral's box): already drawn
+          ctx.clearRect(d.x - half, d.y - half, SPACING, SPACING);
+          path.moveTo(d.x + d.r, d.y);
+          path.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        }
+        hot = next;
+        ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fill(path);   // same faintness at every size
+        spirals = spirals.filter(sp => !sp.done);
+
+        if (document.visibilityState !== 'hidden' && (!calm || hot.size)) raf = requestAnimationFrame(frame);
+      }
+
+
+      function wake() {
+        if (raf === null && document.visibilityState !== 'hidden') raf = requestAnimationFrame(frame);
+      }
+
+      build();
+      wake();
+      window.addEventListener('resize', () => { build(); wake(); });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') { if (raf !== null) cancelAnimationFrame(raf); raf = null; }
+        else wake();
+      });
+    })();
+</script>
+<script src="/click-fx.js" defer></script>
+</body>
+</html>
