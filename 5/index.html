@@ -870,6 +870,8 @@
       font-weight: 400;
     }
     .cs-client { max-width: 34rem; margin-top: 2.75rem; }
+    /* overview: the headline results, before the story (a skimming reviewer sees them first) */
+    .cs-glance { margin-bottom: 2rem; }
     .cs-client-title {
       font-size: 1.05rem;
       text-transform: uppercase;
@@ -1233,8 +1235,11 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
-    .project-cover-link .project-cover { transition: filter 0.3s ease; }
-    .project-cover-link:hover .project-cover { filter: brightness(1.12); }
+    /* hover: the same slow zoom as the home page's project cards. The link clips the zoom and carries
+       the line under the cover, so the line stays put while the picture grows */
+    .project-cover-link { overflow: hidden; border-bottom: 1px solid var(--border); }
+    .project-cover-link .project-cover { border-bottom: 0; transition: transform 0.6s ease; }
+    .project-cover-link:hover .project-cover { transform: scale(1.06); }
     .project-cover-link:focus-visible { outline: 1px solid var(--white); outline-offset: -2px; }   /* full banner on phones, like the home thumbnails */
   
     /* footer LinkedIn: the arrow slides in on hover, sitting just past the word so the row doesn't shift */
@@ -1377,6 +1382,19 @@
     .deck-top { margin-top: -1px; }   /* its top edge tucks under the header's own line */
     .deck-top > .artwork-hero { border-top: 1px solid var(--border); }
     .artworks-section.artworks-section { border: 1px solid var(--border); margin-top: -1px; }
+    /* lite mode and reduced motion: nothing is dealt in, so the sections would sit flush as one long
+       column. Keep them as separate cards instead, with the home page's gap between them */
+    html.lite .case-study-section > .cs-body,
+    html.lite .artworks-section.artworks-section { border: 1px solid var(--border); margin-top: 1.75rem; }
+    @media (prefers-reduced-motion: reduce) {
+      .case-study-section > .cs-body, .artworks-section.artworks-section { border: 1px solid var(--border); margin-top: 1.75rem; }
+    }
+    @media (max-width: 768px) {
+      html.lite .case-study-section > .cs-body, html.lite .artworks-section.artworks-section { margin-top: 1.25rem; }
+    }
+    @media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+      .case-study-section > .cs-body, .artworks-section.artworks-section { margin-top: 1.25rem; }
+    }
     .deck-card.deck-card {   /* doubled class: outranks each card's own entrance animation */
       opacity: 1;
       transform: none;
@@ -1634,7 +1652,7 @@
       <a href="/work/" class="active">Portfolio</a>
       <a href="/work/#artwork">Artwork</a>
       <a href="/work/#contact">Contact</a>
-      <a href="/Resume.pdf?v=2026-12d" target="_blank">Resume<span class="nav-link-icon" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
+      <a href="/Resume.pdf?v=2026-12e" target="_blank">Resume<span class="nav-link-icon" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
   </div>
   <button class="nav-hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
 </nav>
@@ -1699,8 +1717,14 @@
             </div>
           </div>
           <div class="cs-client">
+            <div class="cs-client-title">At a glance</div>
+            <ul class="cs-list cs-glance">
+              <li><strong>243 games played</strong> since game tracking began in November, 77% of them in Play Together, the co-op mode I made the default.</li>
+              <li><strong>At least 27 changes made at players&rsquo; request</strong> after launch, from watching friends play (see 006).</li>
+              <li><strong>Custom puzzle uploads, a player&rsquo;s idea,</strong> powered the best session so far: 10 games in about an hour and 40 minutes (see 007).</li>
+            </ul>
             <p class="cs-text">CrosswordLeague is a free multiplayer crossword game. Friends join a lobby with a code and solve the same grid at the same time: they see each other&rsquo;s cursors, talk in chat, and earn XP toward rewards for their profile. There are no ads, nothing to buy, and no account needed to play.</p>
-            <p class="cs-text">I designed the product and everything you see in it, and directed Claude, an AI model, to write the code: <strong>1,743 commits over 8 months</strong>. The most important design work came after launch, when I watched real players use it and changed what confused them.</p>
+            <p class="cs-text">I designed the product and everything you see in it, and directed Claude, an AI model, to write the code over 8 months. The most important design work came after launch, when I watched real players use it and changed what confused them.</p>
           </div>
           <div class="cs-mockup-row">
             <div class="cs-mockup-text">
@@ -1746,6 +1770,15 @@
             <li><strong>Paint over it.</strong> When the details still weren&rsquo;t right, I screenshotted the page, redesigned it in Photoshop, and gave Claude the edited image to match.</li>
             <li><strong>Test with people.</strong> Friends played each version, and I went back to them after every fix (see 006).</li>
           </ol>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">The lobby over time</div>
+          <p class="cs-text">The lobby changed a lot over the months. Here it is in June, in August and now. The round below happened in September, between the last two.</p>
+          <div class="cs-ba">
+            <figure><figcaption>June</figcaption><img class="cs-process-img is-zoomable" src="lobby-june.webp" width="788" height="943" alt="The lobby in June: two columns, the four game modes as plain text cards, size and difficulty as small text buttons, and a Current Votes list above a small Start game button"></figure>
+            <figure><figcaption>August</figcaption><img class="cs-process-img is-zoomable" src="lobby-august.webp" width="789" height="929" alt="The lobby in August: Play Together as a large green card beside the other three modes with icons, puzzle sizes as cards with grid icons, and difficulty in stars"></figure>
+            <figure class="is-after is-wide"><figcaption>Now</figcaption><img class="cs-process-img is-zoomable" src="now-lobby.webp" width="1440" height="900" alt="The lobby now: three columns, with the players and their votes on the left, mode and puzzle size in the middle, chat on the right, and a wide Start game button beside a Players Voted count"></figure>
+          </div>
         </div>
         <div class="cs-process-group">
           <div class="cs-h">One paint-over, start to finish</div>
@@ -1843,7 +1876,7 @@
       </div>
       <div class="cs-col-content">
         <div class="cs-process-group">
-          <p class="cs-text">Most of the design changed after launch. I watched friends play, wrote down where they got stuck or annoyed, made a change, and went back to the same person to ask if it was better. Usually they said yes, or pointed at the next problem. At least 27 commits in the history are marked as made by request.</p>
+          <p class="cs-text">Most of the design changed after launch. I watched friends play, wrote down where they got stuck or annoyed, made a change, and went back to the same person to ask if it was better. Usually they said yes, or pointed at the next problem. At least 27 changes in the history are marked as made by request.</p>
           <p class="cs-text">Players can also report a problem from a form at the end of every game and in the menu and lobby footers. Two profile badges, Playtester and Bugger, thank them for it.</p>
           <img class="cs-process-img is-small is-zoomable" src="feedback-form.webp" alt="Feedback popup: &lsquo;Have a complaint, suggestion, or bug to report?&rsquo; with a text box, and a note that valid reports earn the Playtester and Bugger badges">
         </div>

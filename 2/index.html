@@ -1233,8 +1233,11 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
-    .project-cover-link .project-cover { transition: filter 0.3s ease; }
-    .project-cover-link:hover .project-cover { filter: brightness(1.12); }
+    /* hover: the same slow zoom as the home page's project cards. The link clips the zoom and carries
+       the line under the cover, so the line stays put while the picture grows */
+    .project-cover-link { overflow: hidden; border-bottom: 1px solid var(--border); }
+    .project-cover-link .project-cover { border-bottom: 0; transition: transform 0.6s ease; }
+    .project-cover-link:hover .project-cover { transform: scale(1.06); }
     .project-cover-link:focus-visible { outline: 1px solid var(--white); outline-offset: -2px; }   /* full banner on phones, like the home thumbnails */
   
     /* footer LinkedIn: the arrow slides in on hover, sitting just past the word so the row doesn't shift */
@@ -1377,6 +1380,19 @@
     .deck-top { margin-top: -1px; }   /* its top edge tucks under the header's own line */
     .deck-top > .artwork-hero { border-top: 1px solid var(--border); }
     .artworks-section.artworks-section { border: 1px solid var(--border); margin-top: -1px; }
+    /* lite mode and reduced motion: nothing is dealt in, so the sections would sit flush as one long
+       column. Keep them as separate cards instead, with the home page's gap between them */
+    html.lite .case-study-section > .cs-body,
+    html.lite .artworks-section.artworks-section { border: 1px solid var(--border); margin-top: 1.75rem; }
+    @media (prefers-reduced-motion: reduce) {
+      .case-study-section > .cs-body, .artworks-section.artworks-section { border: 1px solid var(--border); margin-top: 1.75rem; }
+    }
+    @media (max-width: 768px) {
+      html.lite .case-study-section > .cs-body, html.lite .artworks-section.artworks-section { margin-top: 1.25rem; }
+    }
+    @media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+      .case-study-section > .cs-body, .artworks-section.artworks-section { margin-top: 1.25rem; }
+    }
     .deck-card.deck-card {   /* doubled class: outranks each card's own entrance animation */
       opacity: 1;
       transform: none;
@@ -1563,7 +1579,7 @@
       <a href="/work/" class="active">Portfolio</a>
       <a href="/work/#artwork">Artwork</a>
       <a href="/work/#contact">Contact</a>
-      <a href="/Resume.pdf?v=2026-12d" target="_blank">Resume<span class="nav-link-icon" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
+      <a href="/Resume.pdf?v=2026-12e" target="_blank">Resume<span class="nav-link-icon" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
   </div>
   <button class="nav-hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
 </nav>
@@ -1616,7 +1632,7 @@
             </div>
             <div>
               <div class="cs-brief-label">Timeline</div>
-              <div class="cs-brief-value">About a month</div>
+              <div class="cs-brief-value">Spring 2024 &middot; about a month</div>
             </div>
             <div>
               <div class="cs-brief-label">Platform</div>

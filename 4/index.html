@@ -32,7 +32,7 @@
   </script>
   <script defer src="/analytics.js"></script>
   <script defer src="https://cloud.umami.is/script.js" data-website-id="174bc1d2-b037-4b95-8945-944a383f0d98" data-domains="lexrubin.com,www.lexrubin.com" data-before-send="lrBeforeSend"></script>
-  <title>U.C. Berkeley Dam Research</title>
+  <title>UC Berkeley Dam Research</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
   <style>
@@ -1147,6 +1147,8 @@
       .cs-final-trio { grid-template-columns: 1fr; }
       .cs-final-trio .cs-process-img:nth-child(3) { width: 100%; }
     }
+    /* overview: the headline results, before the story (a skimming reviewer sees them first) */
+    .cs-glance { margin-bottom: 2rem; }
     .cs-client-title {
       font-size: 1.05rem;
       text-transform: uppercase;
@@ -1309,8 +1311,11 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
-    .project-cover-link .project-cover { transition: filter 0.3s ease; }
-    .project-cover-link:hover .project-cover { filter: brightness(1.12); }
+    /* hover: the same slow zoom as the home page's project cards. The link clips the zoom and carries
+       the line under the cover, so the line stays put while the picture grows */
+    .project-cover-link { overflow: hidden; border-bottom: 1px solid var(--border); }
+    .project-cover-link .project-cover { border-bottom: 0; transition: transform 0.6s ease; }
+    .project-cover-link:hover .project-cover { transform: scale(1.06); }
     .project-cover-link:focus-visible { outline: 1px solid var(--white); outline-offset: -2px; }   /* full banner on phones, like the home thumbnails */
   
     /* ── PROJECT GALLERY: endless horizontal scroller, pauses on hover ── */
@@ -1426,6 +1431,19 @@
     .deck-top { margin-top: -1px; }   /* its top edge tucks under the header's own line */
     .deck-top > .artwork-hero { border-top: 1px solid var(--border); }
     .artworks-section.artworks-section { border: 1px solid var(--border); margin-top: -1px; }
+    /* lite mode and reduced motion: nothing is dealt in, so the sections would sit flush as one long
+       column. Keep them as separate cards instead, with the home page's gap between them */
+    html.lite .case-study-section > .cs-body,
+    html.lite .artworks-section.artworks-section { border: 1px solid var(--border); margin-top: 1.75rem; }
+    @media (prefers-reduced-motion: reduce) {
+      .case-study-section > .cs-body, .artworks-section.artworks-section { border: 1px solid var(--border); margin-top: 1.75rem; }
+    }
+    @media (max-width: 768px) {
+      html.lite .case-study-section > .cs-body, html.lite .artworks-section.artworks-section { margin-top: 1.25rem; }
+    }
+    @media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+      .case-study-section > .cs-body, .artworks-section.artworks-section { margin-top: 1.25rem; }
+    }
     .deck-card.deck-card {   /* doubled class: outranks each card's own entrance animation */
       opacity: 1;
       transform: none;
@@ -1552,7 +1570,7 @@
       <a href="/work/" class="active">Portfolio</a>
       <a href="/work/#artwork">Artwork</a>
       <a href="/work/#contact">Contact</a>
-      <a href="/Resume.pdf?v=2026-12d" target="_blank">Resume<span class="nav-link-icon" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
+      <a href="/Resume.pdf?v=2026-12e" target="_blank">Resume<span class="nav-link-icon" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
   </div>
   <button class="nav-hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
 </nav>
@@ -1564,7 +1582,7 @@
     <a href="/work/" class="project-cover-link" aria-label="Go to homepage"><video class="project-cover" src="../dam-cover-1800.mp4" poster="../dam-cover.jpg" autoplay muted loop playsinline aria-label="Dam Design &amp; Data Visualization: an open book of the dam research figures"></video><span class="cover-label" aria-hidden="true">Go to homepage</span></a>
     <div class="artwork-title-row">
       <div class="hero-title-col">
-        <h1 class="artwork-main-title">U.C. Berkeley dam research<span class="title-sub">Information design</span></h1>
+        <h1 class="artwork-main-title">UC Berkeley dam research<span class="title-sub">Information design</span></h1>
       </div>
       <p class="hero-desc">A figure system for sediment research on 37 dams in Ecuador, from raw model data to a conference poster</p>
     </div>
@@ -1617,6 +1635,12 @@
             </div>
           </div>
           <div class="cs-client">
+            <div class="cs-client-title">What came out of it</div>
+            <ul class="cs-list cs-glance">
+              <li><strong>A figure for every one of the 37 dams,</strong> built from a cross-section template I designed and collected in a 22-page appendix.</li>
+              <li><strong>The research poster,</strong> presented at ISRS (the International Symposium on River Science) in October 2025, with me listed as a co-author.</li>
+              <li><strong>A thank-you by name in a 2026 journal article,</strong> for helping with its graphs (see 006).</li>
+            </ul>
             <div class="cs-client-title">How I got involved</div>
             <p class="cs-text">This was the most ambitious and time-consuming project I&rsquo;ve worked on.</p>
             <p class="cs-text">A friend studying environmental science at UC Berkeley was the team&rsquo;s data analyst. He referred me to the lead researcher, a PhD student studying how much sediment gets trapped behind dams in Ecuador, and I joined to design the research&rsquo;s visuals. For a couple of months we met over Zoom for an hour every week to go over what needed to be worked on. Later in the project, another design student, from UC Davis, joined the team.</p>

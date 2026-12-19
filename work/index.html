@@ -456,10 +456,14 @@
       pointer-events: none;
     }
     .item-meta .item-chips { justify-content: flex-start; gap: 0.5rem; }
+    /* what the project is and its proof, above the tags: a reviewer skimming the cards gets the point without opening them */
+    .item-summary { font-size: 0.86rem; line-height: 1.55; color: #8f8f8f; margin: 0.1rem 0 0.75rem; text-wrap: pretty; }
+    .item-summary strong { color: #e6e6e6; font-weight: 600; margin-right: 0.35em; }
     @media (max-width: 600px) {
       .item-meta { padding: 0.65rem 0.7rem; }
       .item-meta .item-chips { gap: 0.4rem; }
       .item-meta .item-chip { font-size: 0.6rem; letter-spacing: 0.1em; padding: 0.32rem 0.55rem; }
+      .item-summary { font-size: 0.8rem; margin-bottom: 0.6rem; }
     }
 
     .item-image {
@@ -566,6 +570,8 @@
       .cs-cta-text { animation: none; background: none; -webkit-text-fill-color: currentColor; }
       .cs-cta .cs-cta-arrow { animation: none; }
     }
+    /* work in progress: the next site (the light sweep is .cs-cta-text's) */
+    .cs-wip { display: inline-flex; align-items: center; font-size: 0.85rem; letter-spacing: 0.06em; color: #777; }
     /* the "opens elsewhere" arrow on the Visit Site hover labels */
     .overlay-text .ur-arrow { margin-left: 0.4em; }
     .group-items .portfolio-item { animation: none; opacity: 1; transform: none; }
@@ -859,7 +865,7 @@
       }
       /* keep the two half-width cards side by side, like desktop */
       .group-items { gap: 1.25rem; }
-      .cs-cta { font-size: min(0.68rem, 2.75vw); letter-spacing: 0.04em; white-space: nowrap; }   /* one line in the half-width box */
+      .cs-cta, .cs-wip { font-size: min(0.68rem, 2.75vw); letter-spacing: 0.04em; white-space: nowrap; }   /* one line in the half-width box */
       .portfolio-item {
         border-right: none;
       }
@@ -1718,7 +1724,7 @@
       <a href="#" class="active">Portfolio</a>
       <a href="#artwork">Artwork</a>
       <a href="#contact">Contact</a>
-      <a href="/Resume.pdf?v=2026-12d" target="_blank">Resume<span class="nav-link-icon" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
+      <a href="/Resume.pdf?v=2026-12e" target="_blank">Resume<span class="nav-link-icon" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
     </div>
     <button class="nav-hamburger" id="hamburger" aria-label="Menu">
       <span></span><span></span><span></span>
@@ -1731,7 +1737,7 @@
     <div class="hero-top">
     <div class="hero-copy">
       <h1 class="hero-name" id="hero-name">Lex Rubin</h1>
-      <p class="hero-lead">Based in Los Angeles with a focus on <strong>Product &amp; UI/UX Design</strong>.</p>
+      <p class="hero-lead"><strong>Product designer</strong> based in Los Angeles, graduating from Cal Poly Pomona in May 2027 and looking for product and UI/UX roles.</p>
     </div>
     <!-- PORTRAIT (hidden for now). To bring it back: uncomment this link, and in the CSS swap the
          .hero padding (desktop and phone) back to the "with the portrait" values noted there.
@@ -1762,40 +1768,7 @@
           <span class="overlay-text">View Case Study</span>
         </div>
       </div>
-      <div class="item-meta"><div class="item-chips"><span class="item-chip">Product Design</span><span class="item-chip">UI/UX</span><span class="item-chip">Game Design</span></div></div>
-    </div>
-
-    <!-- Arctic Zoo -->
-    <div class="portfolio-item full-width" onclick="window.location='/2/'">
-      <div class="item-image">
-        <video class="item-video" muted loop playsinline preload="none" poster="/arctic-cover.jpg" data-src="/arctic-cover-1800.mp4" data-src-mobile="/arctic-cover-1200.mp4" style="object-position: left center;" aria-label="Arctic Zoo &amp; Aquarium app animation"></video>
-        <div class="overlay">
-          <span class="overlay-text">View Case Study</span>
-        </div>
-      </div>
-      <div class="item-meta"><div class="item-chips"><span class="item-chip">UI/UX</span><span class="item-chip">Mobile App</span><span class="item-chip">Wayfinding</span></div></div>
-    </div>
-
-    <!-- Apple Watch -->
-    <div class="portfolio-item full-width" onclick="window.location='/3/'">
-      <div class="item-image">
-        <video class="item-video" muted loop playsinline preload="none" poster="/watch-cover.jpg" data-src="/watch-cover-1800.mp4" data-src-mobile="/watch-cover-1200.mp4" aria-label="Apple Watch face animation"></video>
-        <div class="overlay">
-          <span class="overlay-text">View Case Study</span>
-        </div>
-      </div>
-      <div class="item-meta"><div class="item-chips"><span class="item-chip">Typography</span><span class="item-chip">UI Design</span><span class="item-chip">Motion</span></div></div>
-    </div>
-
-    <!-- PyxMagic -->
-    <div class="portfolio-item full-width" onclick="window.location='/1/'">
-      <div class="item-image">
-        <video class="item-video" muted loop playsinline preload="none" poster="/pyxd-cover.jpg?v=2" data-src="/pyxd-cover-1800.mp4" data-src-mobile="/pyxd-cover-1200.mp4" aria-label="Two people wearing the PyxMagic t-shirt beside the PyxMagic logo"></video>
-        <div class="overlay">
-          <span class="overlay-text">View Case Study</span>
-        </div>
-      </div>
-      <div class="item-meta"><div class="item-chips"><span class="item-chip">Web Design</span><span class="item-chip">Icons</span><span class="item-chip">Branding</span></div></div>
+      <div class="item-meta"><p class="item-summary"><strong>CrosswordLeague</strong> A live multiplayer crossword game I designed and launched &middot; 243 games played since November</p><div class="item-chips"><span class="item-chip">Product Design</span><span class="item-chip">UI/UX</span><span class="item-chip">Game Design</span></div></div>
     </div>
 
     <!-- Dam Research -->
@@ -1806,7 +1779,40 @@
           <span class="overlay-text">View Case Study</span>
         </div>
       </div>
-      <div class="item-meta"><div class="item-chips"><span class="item-chip">Data Viz</span><span class="item-chip">Diagrams</span><span class="item-chip">Maps</span></div></div>
+      <div class="item-meta"><p class="item-summary"><strong>UC Berkeley dam research</strong> A figure system for sediment research on 37 dams &middot; credited in a published article</p><div class="item-chips"><span class="item-chip">Data Viz</span><span class="item-chip">Diagrams</span><span class="item-chip">Maps</span></div></div>
+    </div>
+
+    <!-- PyxMagic -->
+    <div class="portfolio-item full-width" onclick="window.location='/1/'">
+      <div class="item-image">
+        <video class="item-video" muted loop playsinline preload="none" poster="/pyxd-cover.jpg?v=2" data-src="/pyxd-cover-1800.mp4" data-src-mobile="/pyxd-cover-1200.mp4" aria-label="Two people wearing the PyxMagic t-shirt beside the PyxMagic logo"></video>
+        <div class="overlay">
+          <span class="overlay-text">View Case Study</span>
+        </div>
+      </div>
+      <div class="item-meta"><p class="item-summary"><strong>PyxMagic</strong> Freelance website graphics, icons and a t-shirt for an AI product-photo company</p><div class="item-chips"><span class="item-chip">Web Design</span><span class="item-chip">Icons</span><span class="item-chip">Branding</span></div></div>
+    </div>
+
+    <!-- Arctic Zoo -->
+    <div class="portfolio-item full-width" onclick="window.location='/2/'">
+      <div class="item-image">
+        <video class="item-video" muted loop playsinline preload="none" poster="/arctic-cover.jpg" data-src="/arctic-cover-1800.mp4" data-src-mobile="/arctic-cover-1200.mp4" style="object-position: left center;" aria-label="Arctic Zoo &amp; Aquarium app animation"></video>
+        <div class="overlay">
+          <span class="overlay-text">View Case Study</span>
+        </div>
+      </div>
+      <div class="item-meta"><p class="item-summary"><strong>Arctic Zoo &amp; Aquarium</strong> A mobile app for a made-up zoo, from personas to a tested Figma prototype</p><div class="item-chips"><span class="item-chip">UI/UX</span><span class="item-chip">Mobile App</span><span class="item-chip">Wayfinding</span></div></div>
+    </div>
+
+    <!-- Apple Watch -->
+    <div class="portfolio-item full-width" onclick="window.location='/3/'">
+      <div class="item-image">
+        <video class="item-video" muted loop playsinline preload="none" poster="/watch-cover.jpg" data-src="/watch-cover-1800.mp4" data-src-mobile="/watch-cover-1200.mp4" aria-label="Apple Watch face animation"></video>
+        <div class="overlay">
+          <span class="overlay-text">View Case Study</span>
+        </div>
+      </div>
+      <div class="item-meta"><p class="item-summary"><strong>Apple Watch face</strong> An original 3D typeface and an animated watch face</p><div class="item-chips"><span class="item-chip">Typography</span><span class="item-chip">UI Design</span><span class="item-chip">Motion</span></div></div>
     </div>
 
     <!-- Websites -->
@@ -1848,7 +1854,7 @@
 
         <!-- placeholder for the next site -->
         <div class="coming-soon">
-          <a class="cs-cta" href="#contact"><span class="cs-cta-text">Need a website?</span><svg class="cs-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <span class="cs-wip"><span class="cs-cta-text">Next site in progress</span></span>
         </div>
 
       </div>
@@ -1971,17 +1977,12 @@
 
     <div class="testimonial-slider">
       <div class="testimonial-slide active">
-        <div class="testimonial-relation">*As a friend and colleague</div>
-        <p class="testimonial-quote">"Working with Lex has been one of the greatest honors of my life. His passion and creativity truly shine through in his work, making collaboration seamless and productive."</p>
-        <div class="testimonial-author">— Alex Heiken</div>
-      </div>
-      <div class="testimonial-slide">
         <div class="testimonial-relation">*As a design collaborator</div>
         <p class="testimonial-quote">"Collaborated seamlessly on the Adobe Suite programs."</p>
         <div class="testimonial-author">— Senior Advisor, Global Research and Consulting at UC Berkeley, Ethan Kincaid</div>
       </div>
       <div class="testimonial-slide">
-        <div class="testimonial-relation">*As a business partner and peer</div>
+        <div class="testimonial-relation">*As a client (posters for his school&rsquo;s business club)</div>
         <p class="testimonial-quote">"He had a really quick turn-around time. It was pretty remarkable. The designs were captivating and impressive."</p>
         <div class="testimonial-author">— Gavin A. Wilson</div>
       </div>
@@ -1992,7 +1993,6 @@
       <div class="t-dots">
         <div class="t-dot active" data-i="0"></div>
         <div class="t-dot" data-i="1"></div>
-        <div class="t-dot" data-i="2"></div>
       </div>
       <button class="t-btn" id="t-next" aria-label="Next testimonial">&rsaquo;</button>
     </div>
@@ -2002,21 +2002,44 @@
   <!-- SKILL TICKER BARS -->
   <div class="skill-tickers">
     <div class="ticker-row">
+      <div class="ticker-label">Design</div>
+      <div class="ticker-track">
+        <div class="ticker-inner">
+          <span class="ticker-item highlight">UI/UX Design</span><span class="ticker-dot"></span>
+          <span class="ticker-item">Prototyping</span><span class="ticker-dot"></span>
+          <span class="ticker-item highlight">Wireframing</span><span class="ticker-dot"></span>
+          <span class="ticker-item">Information Architecture</span><span class="ticker-dot"></span>
+          <span class="ticker-item highlight">Usability Testing</span><span class="ticker-dot"></span>
+          <span class="ticker-item">Data Visualization</span><span class="ticker-dot"></span>
+          <span class="ticker-item highlight">Iconography</span><span class="ticker-dot"></span>
+          <span class="ticker-item">Illustration</span><span class="ticker-dot"></span>
+          <span class="ticker-item highlight">UI/UX Design</span><span class="ticker-dot"></span>
+          <span class="ticker-item">Prototyping</span><span class="ticker-dot"></span>
+          <span class="ticker-item highlight">Wireframing</span><span class="ticker-dot"></span>
+          <span class="ticker-item">Information Architecture</span><span class="ticker-dot"></span>
+          <span class="ticker-item highlight">Usability Testing</span><span class="ticker-dot"></span>
+          <span class="ticker-item">Data Visualization</span><span class="ticker-dot"></span>
+          <span class="ticker-item highlight">Iconography</span><span class="ticker-dot"></span>
+          <span class="ticker-item">Illustration</span><span class="ticker-dot"></span>
+        </div>
+      </div>
+    </div>
+    <div class="ticker-row">
       <div class="ticker-label">Software</div>
       <div class="ticker-track">
         <div class="ticker-inner">
-          <span class="ticker-item highlight">Adobe Suite</span><span class="ticker-dot"></span>
-          <span class="ticker-item">Figma</span><span class="ticker-dot"></span>
-          <span class="ticker-item highlight">Canva</span><span class="ticker-dot"></span>
-          <span class="ticker-item">Adobe Suite</span><span class="ticker-dot"></span>
           <span class="ticker-item highlight">Figma</span><span class="ticker-dot"></span>
-          <span class="ticker-item">Canva</span><span class="ticker-dot"></span>
-          <span class="ticker-item highlight">Adobe Suite</span><span class="ticker-dot"></span>
-          <span class="ticker-item">Figma</span><span class="ticker-dot"></span>
-          <span class="ticker-item highlight">Canva</span><span class="ticker-dot"></span>
-          <span class="ticker-item">Adobe Suite</span><span class="ticker-dot"></span>
+          <span class="ticker-item">Photoshop</span><span class="ticker-dot"></span>
+          <span class="ticker-item highlight">Illustrator</span><span class="ticker-dot"></span>
+          <span class="ticker-item">After Effects</span><span class="ticker-dot"></span>
+          <span class="ticker-item highlight">InDesign</span><span class="ticker-dot"></span>
+          <span class="ticker-item">Claude</span><span class="ticker-dot"></span>
           <span class="ticker-item highlight">Figma</span><span class="ticker-dot"></span>
-          <span class="ticker-item">Canva</span><span class="ticker-dot"></span>
+          <span class="ticker-item">Photoshop</span><span class="ticker-dot"></span>
+          <span class="ticker-item highlight">Illustrator</span><span class="ticker-dot"></span>
+          <span class="ticker-item">After Effects</span><span class="ticker-dot"></span>
+          <span class="ticker-item highlight">InDesign</span><span class="ticker-dot"></span>
+          <span class="ticker-item">Claude</span><span class="ticker-dot"></span>
         </div>
       </div>
     </div>
@@ -2025,32 +2048,21 @@
       <div class="ticker-track">
         <div class="ticker-inner">
           <span class="ticker-item highlight">Client Communication</span><span class="ticker-dot"></span>
-          <span class="ticker-item">Time Management</span><span class="ticker-dot"></span>
-          <span class="ticker-item highlight">Problem Solving</span><span class="ticker-dot"></span>
-          <span class="ticker-item">Dependability</span><span class="ticker-dot"></span>
-          <span class="ticker-item highlight">Collaboration</span><span class="ticker-dot"></span>
-          <span class="ticker-item">Client Communication</span><span class="ticker-dot"></span>
-          <span class="ticker-item highlight">Time Management</span><span class="ticker-dot"></span>
-          <span class="ticker-item">Problem Solving</span><span class="ticker-dot"></span>
-          <span class="ticker-item highlight">Dependability</span><span class="ticker-dot"></span>
           <span class="ticker-item">Collaboration</span><span class="ticker-dot"></span>
-        </div>
-      </div>
-    </div>
-    <div class="ticker-row">
-      <div class="ticker-label">Design</div>
-      <div class="ticker-track">
-        <div class="ticker-inner">
-          <span class="ticker-item highlight">Logo Design</span><span class="ticker-dot"></span>
-          <span class="ticker-item">Brand Identity</span><span class="ticker-dot"></span>
-          <span class="ticker-item highlight">Graphic Design</span><span class="ticker-dot"></span>
-          <span class="ticker-item">Web Design</span><span class="ticker-dot"></span>
-          <span class="ticker-item highlight">Animation</span><span class="ticker-dot"></span>
-          <span class="ticker-item">Logo Design</span><span class="ticker-dot"></span>
-          <span class="ticker-item highlight">Brand Identity</span><span class="ticker-dot"></span>
-          <span class="ticker-item">Graphic Design</span><span class="ticker-dot"></span>
-          <span class="ticker-item highlight">Web Design</span><span class="ticker-dot"></span>
-          <span class="ticker-item">Animation</span><span class="ticker-dot"></span>
+          <span class="ticker-item highlight">Problem Solving</span><span class="ticker-dot"></span>
+          <span class="ticker-item">Time Management</span><span class="ticker-dot"></span>
+          <span class="ticker-item highlight">Client Communication</span><span class="ticker-dot"></span>
+          <span class="ticker-item">Collaboration</span><span class="ticker-dot"></span>
+          <span class="ticker-item highlight">Problem Solving</span><span class="ticker-dot"></span>
+          <span class="ticker-item">Time Management</span><span class="ticker-dot"></span>
+          <span class="ticker-item highlight">Client Communication</span><span class="ticker-dot"></span>
+          <span class="ticker-item">Collaboration</span><span class="ticker-dot"></span>
+          <span class="ticker-item highlight">Problem Solving</span><span class="ticker-dot"></span>
+          <span class="ticker-item">Time Management</span><span class="ticker-dot"></span>
+          <span class="ticker-item highlight">Client Communication</span><span class="ticker-dot"></span>
+          <span class="ticker-item">Collaboration</span><span class="ticker-dot"></span>
+          <span class="ticker-item highlight">Problem Solving</span><span class="ticker-dot"></span>
+          <span class="ticker-item">Time Management</span><span class="ticker-dot"></span>
         </div>
       </div>
     </div>
@@ -2084,7 +2096,7 @@
       <div class="footer-links">
         <span class="footer-copy">© 2026 Lex Rubin</span>
         <a href="https://www.linkedin.com/in/lex-rubin-21093a306/" target="_blank">LinkedIn<span class="footer-arrow" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
-        <a href="/Resume.pdf?v=2026-12d" target="_blank">Resume<span class="footer-arrow" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
+        <a href="/Resume.pdf?v=2026-12e" target="_blank">Resume<span class="footer-arrow" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
         <a href="#" class="footer-top" onclick="window.scrollTo({top:0,behavior:'smooth'}); return false;">Back to Top</a>
       </div>
       <button class="footer-scroll-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">⇕</button>
