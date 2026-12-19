@@ -1281,6 +1281,20 @@
       .lightbox .lb-g-next { right: 10px; }
     }
   
+    /* picture sets (steps in a row, before/after pairs, the lobby months): the gallery's arrows, plus a
+       label saying which one is showing. No wrapping: the first has no back arrow, the last no forward */
+    .lightbox.lb-gallery .lb-s-btn { display: none; }
+    .lightbox.lb-set .lb-s-btn:not(.is-off) { display: flex; }
+    /* the label sits in the lightbox's column above the picture (the close button is the one below it),
+       and the picture gives up that much height, so the two never overlap */
+    .lightbox .lb-s-count {
+      order: -1; flex-shrink: 0; margin: 0 auto 0.85rem; display: none; max-width: calc(100vw - 2rem); text-align: center;
+      font-size: 0.68rem; line-height: 1.4; letter-spacing: 0.18em; text-transform: uppercase; color: #cfcfcf;
+      background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.18); padding: 5px 12px; pointer-events: none;
+    }
+    .lightbox.lb-set .lb-s-count { display: block; }
+    .lightbox.lb-set .lightbox-img { max-height: calc(90vh - 106px); }
+
     /* a closed lightbox never catches clicks (the global a, button rule would otherwise leave its buttons live) */
     .lightbox:not(.open), .lightbox:not(.open) * { pointer-events: none !important; }
       /* ── HERO LAYOUT: title + description side by side (the description is sized to match the
@@ -2590,5 +2604,83 @@
       addEventListener("load", function () { measure(); kick(); });
     })();
   </script>
+<script>
+  // ── PICTURE SETS IN THE LIGHTBOX: a picture opened from a set (steps in a row, a before/after pair,
+  // the dam's versions, the lobby months) gets arrows and the arrow keys to step through the rest of
+  // its set, with a label saying which one is showing. A lobby slider follows along ──
+  (function () {
+    var lb = document.getElementById('lightbox'), wrap = document.getElementById('lightbox-img-wrap');
+    if (!lb || !wrap) return;
+    function clean(t) { t = (t || '').replace(/\s+/g, ' ').trim().replace(/[:.]$/, ''); return t.length > 34 ? '' : t; }
+    // a picture's name: its caption's bold lead (or the whole caption), else the bold lead of the note beside it
+    function name(img) {
+      var fig = img.closest('figure'), cap = fig && fig.querySelector('figcaption');
+      if (cap) { var b = cap.querySelector('b, strong'); return clean(b ? b.textContent : cap.textContent); }
+      var row = img.closest('.cs-step-row'), note = row && row.querySelector('.cs-step-note strong');
+      if (!note) { var n = img.nextElementSibling; note = n && n.classList.contains('cs-step-note') ? n.querySelector('strong') : null; }
+      return note ? clean(note.textContent) : '';
+    }
+    var groups = Array.prototype.slice.call(document.querySelectorAll('.cs-scrub-frame, .cs-ba, .az-flow-steps, .az-wf, .cs-final-trio'));
+    document.querySelectorAll('.cs-step-row').forEach(function (r) { if (groups.indexOf(r.parentElement) < 0) groups.push(r.parentElement); });
+    var sets = [], taken = [];
+    groups.forEach(function (g) {
+      var imgs = Array.prototype.filter.call(g.querySelectorAll('img.cs-process-img.is-zoomable'), function (i) { return taken.indexOf(i) < 0; });
+      if (imgs.length < 2) return;
+      taken = taken.concat(imgs);
+      var scrub = g.closest('[data-scrub]');
+      var names = scrub ? Array.prototype.map.call(scrub.querySelectorAll('.cs-scrub-stops button'), function (b) { return b.textContent; }) : imgs.map(name);
+      sets.push({ imgs: imgs, names: names, scrub: scrub });
+    });
+    if (!sets.length) return;
+    function button(cls, label, html) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'lightbox-nav lb-g-btn lb-s-btn ' + cls; b.setAttribute('aria-label', label); b.innerHTML = html;
+      lb.appendChild(b); return b;
+    }
+    var prev = button('lb-g-prev', 'Previous image', '&lsaquo;'), next = button('lb-g-next', 'Next image', '&rsaquo;');
+    var count = document.createElement('div'); count.className = 'lb-s-count'; count.setAttribute('aria-live', 'polite'); lb.appendChild(count);
+    var set = null, index = -1;
+    function label() {
+      var n = set.names[index] || '';
+      count.textContent = (n ? n + '  \u00b7  ' : '') + (index + 1) + ' of ' + set.imgs.length;
+      prev.classList.toggle('is-off', index <= 0);
+      next.classList.toggle('is-off', index >= set.imgs.length - 1);
+    }
+    sets.forEach(function (st) {
+      st.imgs.forEach(function (img, i) {
+        // runs after the page's own handler has opened the lightbox for this picture
+        img.addEventListener('click', function () { set = st; index = i; label(); lb.classList.add('lb-set'); });
+      });
+    });
+    // anything outside the lightbox that opens it (single pictures, the gallery) has no set arrows
+    document.addEventListener('click', function (e) { if (!lb.contains(e.target)) lb.classList.remove('lb-set'); }, true);
+    new MutationObserver(function () {
+      if (!lb.classList.contains('open') && lb.classList.contains('lb-set')) { lb.classList.remove('lb-set'); set = null; }
+    }).observe(lb, { attributes: true, attributeFilter: ['class'] });
+    function step(d) {
+      if (!set) return;
+      var k = index + d;
+      if (k < 0 || k >= set.imgs.length) return;
+      index = k;
+      var img = set.imgs[k];
+      wrap.innerHTML = '<div style="display:inline-block;line-height:0;"><img class="lightbox-img" src="' + img.src + '" alt="" style="display:block;"></div>';
+      lb.querySelector('.lightbox-img').alt = img.alt;
+      label();
+      if (set.scrub) set.scrub.dispatchEvent(new CustomEvent('scrub-to', { detail: k }));
+    }
+    prev.addEventListener('click', function (e) { e.stopPropagation(); step(-1); });
+    next.addEventListener('click', function (e) { e.stopPropagation(); step(1); });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open') || !lb.classList.contains('lb-set')) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+      if (e.key === 'Escape') lb.classList.remove('open');
+    });
+    if (typeof setCursor === 'function' && typeof resetCursor === 'function') [prev, next].forEach(function (b) {
+      b.addEventListener('mouseenter', function () { setCursor('4px','4px','50%','44px','44px','50%','1px'); });
+      b.addEventListener('mouseleave', resetCursor);
+    });
+  })();
+</script>
 </body>
 </html>

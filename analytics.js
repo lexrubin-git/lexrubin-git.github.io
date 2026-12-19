@@ -17,6 +17,8 @@
    - Click · <page> · <label>    any other link or button (nav, View Work, arrows, the video player)
    - Zoom · <image>              an image opened in the lightbox (and each one stepped to with the arrows)
    - Video · play / 25-100%      the gameplay demo on the CrosswordLeague page
+   - Slider · <page> · <month>   the lobby slider on the CrosswordLeague page: each month someone
+                                 settles on (once per month per visit)
    - Contact · started / sent / error   the contact form (the error's message, never what was typed)
    - 404 · <address>             a missing address someone landed on, and where they came from
    Session property: lite = yes/no (hardware acceleration off).
@@ -202,7 +204,7 @@
         return send('Click · ' + page + ' · ' + label(a), { page: page, to: u.pathname + u.hash, from: where(a) });
       }
       var b = t.closest('button, [role="button"]');
-      if (b && b.id !== 'submit-btn') send('Click · ' + page + ' · ' + label(b), { page: page, from: where(b) });
+      if (b && b.id !== 'submit-btn' && !b.closest('[data-scrub]')) send('Click · ' + page + ' · ' + label(b), { page: page, from: where(b) });
     }, true);
 
     // ── lightbox: which images get opened (and stepped through) ──
@@ -221,6 +223,16 @@
       new MutationObserver(function () {
         if (box.classList.contains('open')) zoomed(box); else lastZoom = '';
       }).observe(box, { attributes: true, attributeFilter: ['class', 'src'], childList: true, subtree: true });
+    });
+
+    // ── the lobby slider (CrosswordLeague): each month settled on, once per visit ──
+    document.querySelectorAll('[data-scrub]').forEach(function (box) {
+      var seen = {};
+      box.addEventListener('scrub', function (e) {
+        if (seen[e.detail]) return;
+        seen[e.detail] = 1;
+        send('Slider · ' + page + ' · ' + e.detail, { page: page });
+      });
     });
 
     // ── the gameplay video (CrosswordLeague) ──

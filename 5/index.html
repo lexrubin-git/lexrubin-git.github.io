@@ -1323,6 +1323,20 @@
       .lightbox .lb-g-next { right: 10px; }
     }
   
+    /* picture sets (steps in a row, before/after pairs, the lobby months): the gallery's arrows, plus a
+       label saying which one is showing. No wrapping: the first has no back arrow, the last no forward */
+    .lightbox.lb-gallery .lb-s-btn { display: none; }
+    .lightbox.lb-set .lb-s-btn:not(.is-off) { display: flex; }
+    /* the label sits in the lightbox's column above the picture (the close button is the one below it),
+       and the picture gives up that much height, so the two never overlap */
+    .lightbox .lb-s-count {
+      order: -1; flex-shrink: 0; margin: 0 auto 0.85rem; display: none; max-width: calc(100vw - 2rem); text-align: center;
+      font-size: 0.68rem; line-height: 1.4; letter-spacing: 0.18em; text-transform: uppercase; color: #cfcfcf;
+      background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.18); padding: 5px 12px; pointer-events: none;
+    }
+    .lightbox.lb-set .lb-s-count { display: block; }
+    .lightbox.lb-set .lightbox-img { max-height: calc(90vh - 106px); }
+
     /* a closed lightbox never catches clicks (the global a, button rule would otherwise leave its buttons live) */
     .lightbox:not(.open), .lightbox:not(.open) * { pointer-events: none !important; }
       /* ── HERO LAYOUT: title + description side by side (the description is sized to match the
@@ -1558,6 +1572,48 @@
     .cs-ba .is-after figcaption { color: var(--accent); }
     .cs-ba .is-wide { grid-column: 1 / -1; margin-top: 0.5rem; }
     @media (max-width: 600px) { .cs-ba { grid-template-columns: 1fr; gap: 1.5rem; } .cs-ba .is-wide { margin-top: 0; } }
+    /* 003: the lobby over time, one frame with a slider through the months. Each screenshot is fitted
+       into the same frame (they differ in size), and dragging fades from one month into the next.
+       The slider's ends sit at the centres of the four month labels below it */
+    .cs-scrub { margin-top: 1.4rem; --thumb: 22px; --knob: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 8l-4 4 4 4M14 8l4 4-4 4' fill='none' stroke='%23222' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat, #fff; }
+    .cs-scrub-frame { position: relative; aspect-ratio: 4 / 3; background: #0d0f14; border: 1px solid #222; overflow: hidden;
+      outline: 1px solid transparent; outline-offset: 2px; transition: outline-color 0.2s ease; }
+    .cs-scrub-frame:hover { outline-color: rgba(255,255,255,0.22); }
+    .cs-scrub-frame .cs-process-img { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; object-fit: contain;
+      opacity: 0; pointer-events: none; outline: 0; background: none; }
+    .cs-scrub-frame .cs-process-img:first-child { opacity: 1; }
+    .cs-scrub-frame .cs-process-img.is-front { pointer-events: auto; }
+    .cs-scrub-bar { position: relative; height: 34px; margin-top: 0.8rem; }
+    .cs-scrub-track { position: absolute; left: 12.5%; right: 12.5%; top: 50%; height: 1px; background: #3a3a3a; }
+    .cs-scrub-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #d9d9d9; }
+    .cs-scrub-tick { position: absolute; top: 0; width: 7px; height: 7px; background: #3a3a3a; transform: translate(-50%, -50%); }
+    .cs-scrub-tick.is-past { background: #d9d9d9; }
+    .cs-scrub-range { position: absolute; top: 0; height: 100%; left: calc(12.5% - var(--thumb) / 2); width: calc(75% + var(--thumb));
+      margin: 0; padding: 0; background: none; -webkit-appearance: none; appearance: none; cursor: grab; touch-action: pan-y; }
+    .cs-scrub-range:active { cursor: grabbing; }
+    .cs-scrub-range:focus { outline: none; }
+    .cs-scrub-range::-webkit-slider-runnable-track { height: 100%; background: none; border: 0; }
+    .cs-scrub-range::-moz-range-track { height: 100%; background: none; border: 0; }
+    /* the handle: a round knob with a left/right chevron, so it reads as something to drag sideways */
+    .cs-scrub-range::-webkit-slider-thumb { -webkit-appearance: none; width: var(--thumb); height: var(--thumb); margin-top: calc((34px - var(--thumb)) / 2);
+      background: var(--knob); border: 0; border-radius: 50%; box-shadow: 0 0 0 4px var(--black), 0 2px 8px rgba(0,0,0,0.6); transition: transform 0.2s ease; }
+    .cs-scrub-range::-moz-range-thumb { width: var(--thumb); height: var(--thumb); background: var(--knob); border: 0; border-radius: 50%;
+      box-shadow: 0 0 0 4px var(--black), 0 2px 8px rgba(0,0,0,0.6); transition: transform 0.2s ease; }
+    .cs-scrub-range:hover::-webkit-slider-thumb, .cs-scrub-range:active::-webkit-slider-thumb { transform: scale(1.12); }
+    .cs-scrub-range:hover::-moz-range-thumb, .cs-scrub-range:active::-moz-range-thumb { transform: scale(1.12); }
+    .cs-scrub-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--black), 0 0 0 5px #fff; }
+    .cs-scrub-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(--black), 0 0 0 5px #fff; }
+    .cs-scrub-stops { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .cs-scrub-stops button { background: none; border: 0; margin: 0; padding: 0.3rem 0 0.3rem 0.18em; font-family: inherit; font-size: 0.65rem;
+      letter-spacing: 0.18em; text-transform: uppercase; color: #6f6f6f; cursor: pointer; transition: color 0.2s ease; }
+    .cs-scrub-stops button:hover { color: #bdbdbd; }
+    .cs-scrub-stops button.is-on { color: var(--accent); }
+    .cs-scrub-stops button:focus-visible { outline: 1px solid rgba(255,255,255,0.5); outline-offset: 2px; }
+    @media (pointer: coarse) { .cs-scrub { --thumb: 28px; } }
+    @media (max-width: 600px) {
+      .cs-scrub-frame { aspect-ratio: 1 / 1; }
+      .cs-scrub-stops button { font-size: 0.6rem; letter-spacing: 0.1em; padding-left: 0.1em; }
+    }
     .cs-process-img.is-phone { max-width: 280px; margin-left: auto; margin-right: auto; }
     .cs-process-img.is-small { max-width: 410px; }
 
@@ -1773,12 +1829,24 @@
         </div>
         <div class="cs-process-group">
           <div class="cs-h">The lobby over time</div>
-          <p class="cs-text">The lobby changed a lot over the months. Here it is in June, August, September and now.</p>
-          <div class="cs-ba">
-            <figure><figcaption>June</figcaption><img class="cs-process-img is-zoomable" src="lobby-june.webp" width="788" height="943" alt="The lobby in June: two columns, the four game modes as plain text cards, size and difficulty as small text buttons, and a Current Votes list above a small Start game button"></figure>
-            <figure><figcaption>August</figcaption><img class="cs-process-img is-zoomable" src="lobby-august.webp" width="789" height="929" alt="The lobby in August: Play Together as a large green card beside the other three modes with icons, puzzle sizes as cards with grid icons, and difficulty in stars"></figure>
-            <figure><figcaption>September</figcaption><img class="cs-process-img is-zoomable" src="paintover-lobby-1.webp?v=3" width="1177" height="800" alt="The lobby in September: three columns, with a separate Puzzle Votes section under the size cards, two wide buttons under the chat, and a small Start game button below the main card"></figure>
-            <figure class="is-after"><figcaption>Now</figcaption><img class="cs-process-img is-zoomable" src="now-lobby.webp" width="1440" height="900" alt="The lobby now: three columns, with the players and their votes on the left, mode and puzzle size in the middle, chat on the right, and a wide Start game button beside a Players Voted count"></figure>
+          <p class="cs-text">The lobby changed a lot over the months. Drag the slider to see it in June, August, September and now.</p>
+          <div class="cs-scrub" data-scrub>
+            <div class="cs-scrub-frame">
+              <img class="cs-process-img is-zoomable" src="lobby-june.webp" width="788" height="943" alt="The lobby in June: two columns, the four game modes as plain text cards, size and difficulty as small text buttons, and a Current Votes list above a small Start game button">
+              <img class="cs-process-img is-zoomable" src="lobby-august.webp" width="789" height="929" alt="The lobby in August: Play Together as a large green card beside the other three modes with icons, puzzle sizes as cards with grid icons, and difficulty in stars">
+              <img class="cs-process-img is-zoomable" src="paintover-lobby-1.webp?v=3" width="1177" height="800" alt="The lobby in September: three columns, with a separate Puzzle Votes section under the size cards, two wide buttons under the chat, and a small Start game button below the main card">
+              <img class="cs-process-img is-zoomable" src="now-lobby.webp" width="1440" height="900" alt="The lobby now: three columns, with the players and their votes on the left, mode and puzzle size in the middle, chat on the right, and a wide Start game button beside a Players Voted count">
+            </div>
+            <div class="cs-scrub-bar">
+              <div class="cs-scrub-track" aria-hidden="true"><span class="cs-scrub-fill"></span><span class="cs-scrub-tick" style="left:0.0000%"></span><span class="cs-scrub-tick" style="left:33.3333%"></span><span class="cs-scrub-tick" style="left:66.6667%"></span><span class="cs-scrub-tick" style="left:100.0000%"></span></div>
+              <input class="cs-scrub-range" type="range" min="0" max="3" step="any" value="0" aria-label="Month shown" aria-valuetext="June">
+            </div>
+            <div class="cs-scrub-stops">
+            <button type="button" data-i="0" class="is-on" aria-pressed="true">June</button>
+            <button type="button" data-i="1" aria-pressed="false">August</button>
+            <button type="button" data-i="2" aria-pressed="false">September</button>
+            <button type="button" data-i="3" aria-pressed="false">Now</button>
+            </div>
           </div>
         </div>
         <div class="cs-process-group">
@@ -3107,5 +3175,137 @@
       addEventListener("load", function () { measure(); kick(); });
     })();
   </script>
+<script>
+  // ── 003: the lobby over time. Dragging the slider fades the lobby from one month into the next;
+  // letting go, a month's name or the arrow keys settle on a month. Settling tells analytics.js ──
+  (function () {
+    document.querySelectorAll('[data-scrub]').forEach(function (box) {
+      var imgs = box.querySelectorAll('.cs-scrub-frame img'), range = box.querySelector('.cs-scrub-range');
+      var fill = box.querySelector('.cs-scrub-fill'), ticks = box.querySelectorAll('.cs-scrub-tick');
+      var stops = box.querySelectorAll('.cs-scrub-stops button');
+      var names = Array.prototype.map.call(stops, function (b) { return b.textContent; });
+      var last = imgs.length - 1, v = 0, anim = 0;
+      var calm = window.lrLite || window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function paint(x) {
+        v = Math.max(0, Math.min(last, x));
+        var base = Math.min(Math.floor(v), last), f = v - base, near = Math.round(v);
+        imgs.forEach(function (img, k) {
+          img.style.opacity = k === base ? 1 : k === base + 1 ? f : 0;   // the next month fades in over this one
+          img.classList.toggle('is-front', k === near);                   // clicks open the month that shows most
+        });
+        range.value = v;
+        fill.style.width = (v / last * 100) + '%';
+        ticks.forEach(function (t, k) { t.classList.toggle('is-past', k <= v + 0.001); });
+        stops.forEach(function (b, k) { b.classList.toggle('is-on', k === near); b.setAttribute('aria-pressed', k === near ? 'true' : 'false'); });
+        range.setAttribute('aria-valuetext', names[near]);
+      }
+      function go(to, quiet) {
+        to = Math.max(0, Math.min(last, to));
+        cancelAnimationFrame(anim);
+        if (!quiet) box.dispatchEvent(new CustomEvent('scrub', { detail: names[to] }));
+        if (calm) return paint(to);
+        var from = v, t0 = performance.now(), dur = 160 + 220 * Math.abs(to - from);
+        (function step(t) {
+          var p = Math.min(1, (t - t0) / dur);
+          paint(from + (to - from) * (1 - Math.pow(1 - p, 3)));
+          if (p < 1) anim = requestAnimationFrame(step);
+        })(t0);
+      }
+      range.addEventListener('input', function () { cancelAnimationFrame(anim); paint(parseFloat(range.value)); });
+      range.addEventListener('change', function () { go(Math.round(parseFloat(range.value))); });
+      range.addEventListener('keydown', function (e) {
+        var n = Math.round(v), to = null;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'PageUp') to = n + 1;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'PageDown') to = n - 1;
+        else if (e.key === 'Home') to = 0;
+        else if (e.key === 'End') to = last;
+        if (to === null) return;
+        e.preventDefault();
+        go(to);
+      });
+      stops.forEach(function (b, k) { b.addEventListener('click', function () { go(k); }); });
+      box.addEventListener('scrub-to', function (e) { go(e.detail, true); });   // the lightbox stepped to a month
+      paint(0);
+    });
+  })();
+</script>
+<script>
+  // ── PICTURE SETS IN THE LIGHTBOX: a picture opened from a set (steps in a row, a before/after pair,
+  // the dam's versions, the lobby months) gets arrows and the arrow keys to step through the rest of
+  // its set, with a label saying which one is showing. A lobby slider follows along ──
+  (function () {
+    var lb = document.getElementById('lightbox'), wrap = document.getElementById('lightbox-img-wrap');
+    if (!lb || !wrap) return;
+    function clean(t) { t = (t || '').replace(/\s+/g, ' ').trim().replace(/[:.]$/, ''); return t.length > 34 ? '' : t; }
+    // a picture's name: its caption's bold lead (or the whole caption), else the bold lead of the note beside it
+    function name(img) {
+      var fig = img.closest('figure'), cap = fig && fig.querySelector('figcaption');
+      if (cap) { var b = cap.querySelector('b, strong'); return clean(b ? b.textContent : cap.textContent); }
+      var row = img.closest('.cs-step-row'), note = row && row.querySelector('.cs-step-note strong');
+      if (!note) { var n = img.nextElementSibling; note = n && n.classList.contains('cs-step-note') ? n.querySelector('strong') : null; }
+      return note ? clean(note.textContent) : '';
+    }
+    var groups = Array.prototype.slice.call(document.querySelectorAll('.cs-scrub-frame, .cs-ba, .az-flow-steps, .az-wf, .cs-final-trio'));
+    document.querySelectorAll('.cs-step-row').forEach(function (r) { if (groups.indexOf(r.parentElement) < 0) groups.push(r.parentElement); });
+    var sets = [], taken = [];
+    groups.forEach(function (g) {
+      var imgs = Array.prototype.filter.call(g.querySelectorAll('img.cs-process-img.is-zoomable'), function (i) { return taken.indexOf(i) < 0; });
+      if (imgs.length < 2) return;
+      taken = taken.concat(imgs);
+      var scrub = g.closest('[data-scrub]');
+      var names = scrub ? Array.prototype.map.call(scrub.querySelectorAll('.cs-scrub-stops button'), function (b) { return b.textContent; }) : imgs.map(name);
+      sets.push({ imgs: imgs, names: names, scrub: scrub });
+    });
+    if (!sets.length) return;
+    function button(cls, label, html) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'lightbox-nav lb-g-btn lb-s-btn ' + cls; b.setAttribute('aria-label', label); b.innerHTML = html;
+      lb.appendChild(b); return b;
+    }
+    var prev = button('lb-g-prev', 'Previous image', '&lsaquo;'), next = button('lb-g-next', 'Next image', '&rsaquo;');
+    var count = document.createElement('div'); count.className = 'lb-s-count'; count.setAttribute('aria-live', 'polite'); lb.appendChild(count);
+    var set = null, index = -1;
+    function label() {
+      var n = set.names[index] || '';
+      count.textContent = (n ? n + '  \u00b7  ' : '') + (index + 1) + ' of ' + set.imgs.length;
+      prev.classList.toggle('is-off', index <= 0);
+      next.classList.toggle('is-off', index >= set.imgs.length - 1);
+    }
+    sets.forEach(function (st) {
+      st.imgs.forEach(function (img, i) {
+        // runs after the page's own handler has opened the lightbox for this picture
+        img.addEventListener('click', function () { set = st; index = i; label(); lb.classList.add('lb-set'); });
+      });
+    });
+    // anything outside the lightbox that opens it (single pictures, the gallery) has no set arrows
+    document.addEventListener('click', function (e) { if (!lb.contains(e.target)) lb.classList.remove('lb-set'); }, true);
+    new MutationObserver(function () {
+      if (!lb.classList.contains('open') && lb.classList.contains('lb-set')) { lb.classList.remove('lb-set'); set = null; }
+    }).observe(lb, { attributes: true, attributeFilter: ['class'] });
+    function step(d) {
+      if (!set) return;
+      var k = index + d;
+      if (k < 0 || k >= set.imgs.length) return;
+      index = k;
+      var img = set.imgs[k];
+      wrap.innerHTML = '<div style="display:inline-block;line-height:0;"><img class="lightbox-img" src="' + img.src + '" alt="" style="display:block;"></div>';
+      lb.querySelector('.lightbox-img').alt = img.alt;
+      label();
+      if (set.scrub) set.scrub.dispatchEvent(new CustomEvent('scrub-to', { detail: k }));
+    }
+    prev.addEventListener('click', function (e) { e.stopPropagation(); step(-1); });
+    next.addEventListener('click', function (e) { e.stopPropagation(); step(1); });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open') || !lb.classList.contains('lb-set')) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+      if (e.key === 'Escape') lb.classList.remove('open');
+    });
+    if (typeof setCursor === 'function' && typeof resetCursor === 'function') [prev, next].forEach(function (b) {
+      b.addEventListener('mouseenter', function () { setCursor('4px','4px','50%','44px','44px','50%','1px'); });
+      b.addEventListener('mouseleave', resetCursor);
+    });
+  })();
+</script>
 </body>
 </html>
