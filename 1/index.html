@@ -14,7 +14,7 @@
       --white: #f0ede8;
       --gray: #aaa;
       --border: rgba(255,255,255,0.1);
-      --accent: #c8b89a;
+      --accent: #ffffff;
     }
 
     html {
@@ -34,7 +34,7 @@
       background: rgba(255,255,255,0.16);
       border: 3px solid #000;
     }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(200,184,154,0.55); }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.55); }
     ::-webkit-scrollbar-corner { background: #000; }
 
     body {
@@ -1312,6 +1312,47 @@
       pointer-events: none;
       background: linear-gradient(to bottom, rgba(0,0,0,0) 33.34%, rgba(0,0,0,0.75) 66.66%) 0 calc(var(--far, 0) * 100%) / 100% 300% no-repeat;
     }
+
+    /* ── PYXMAGIC: pieces this case study adds (shared ones match /2/ and /5/) ── */
+    /* readable text: every line here is at least 4.5:1 on the black background */
+    .cs-text, .cs-list li { color: #8f8f8f; }
+    .cs-text strong, .cs-list li strong { color: #c9c9c9; font-weight: 500; }
+    .cs-section-label { color: #7d7d7d; }
+    .cs-process-num { color: #5e5e5e; }   /* large text: 3.2:1 */
+    .cs-brief-label, .cs-mockup-sub { color: #8a8a8a; }
+    .cs-text + .cs-text { margin-top: 1rem; }
+    .cs-client .cs-text { max-width: none; }
+    .cs-brief-value.is-small { font-size: 0.95rem; }
+    .cs-process-group + .cs-process-group { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--border); }
+    .hero-skip { color: #8a8a8a; }
+    .hero-skip a { color: #c9c9c9; }
+    .cs-h { font-size: 1.05rem; text-transform: uppercase; color: #ccc; font-weight: 400; margin-bottom: 0.75rem; }
+    .cs-note { font-size: 0.78rem; line-height: 1.7; color: #8a8a8a; margin-top: 0.85rem; }
+    .cs-h + .cs-brief { margin-top: 1.25rem; }
+    .cs-brief + .cs-note { margin-top: 1.5rem; }
+    .cs-note + .cs-text, .cs-text + .cs-list, .cs-text + .cs-process-img { margin-top: 1.25rem; }
+    .cs-quote { font-size: 1.15rem; color: #ddd; font-weight: 500; line-height: 1.45; max-width: 34rem; }
+    .cs-quote::before { content: '\201C'; } .cs-quote::after { content: '\201D'; }
+    .cs-quote + .cs-note { margin-top: 0.6rem; }
+
+    /* long page: keep the deck's tipped cards from counting as page length (see /5/) */
+    .page-wrapper { overflow-y: clip; }
+    /* ...but a leaving card lags the scroll, so the hero's and the last section's bottom edges can
+       slip past their container; clip 120px lower (padding, cancelled by the margin; -121 keeps the
+       1px overlap that merges two cards' edges into one line) so those edges are never cut off */
+    .page-wrapper:has(> .case-study-section), .page-wrapper:has(> .deck-top) { padding-bottom: 120px; margin-bottom: -121px; }
+
+    /* steps and before/after: figures in a row, each with a small caption above */
+    .cs-ba { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 1rem; margin-top: 1.4rem; align-items: start; }
+    .cs-ba.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cs-ba.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .cs-ba figure { margin: 0; min-width: 0; }
+    .cs-ba .cs-process-img, .cs-ba .cs-process-video { margin-top: 0; width: 100%; display: block; }
+    .cs-ba figcaption { font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: #8a8a8a; margin-bottom: 0.6rem; }
+    .cs-ba .is-after figcaption { color: var(--accent); }
+    @media (max-width: 700px) { .cs-ba.is-4 { grid-template-columns: 1fr 1fr; } }
+    .cs-ba.is-solo { grid-template-columns: minmax(0, 340px); justify-content: center; margin-top: 2rem; }
+    @media (max-width: 600px) { .cs-ba.is-3 { gap: 0.6rem; } .cs-ba.is-stack { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -1322,7 +1363,7 @@
 
 <!-- ── NAV ── -->
 <nav>
-  <a href="/" class="logo" id="logo-link" aria-label="Lex Rubin, home" style="position:relative;display:inline-block;width:108px;height:108px;">
+  <a href="/work/" class="logo" id="logo-link" aria-label="Lex Rubin, home" style="position:relative;display:inline-block;width:108px;height:108px;">
     <svg id="logo-default" style="opacity:1;" width="108" height="108" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 593.83 593.83">
   <defs><style>.ld-cls-1{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;stroke-width:10px;}</style></defs>
   <path class="ld-cls-1" d="M206.75,475.25h181.4c18.39,0,33.3-12.59,33.3-28.12v-131.17c0-15.53-14.91-28.12-33.3-28.12h-181.4c-18.39,0-33.3,12.59-33.3,28.12v131.17c0,15.53,14.91,28.12,33.3,28.12Z"/>
@@ -1332,8 +1373,36 @@
   <line class="ld-cls-1" x1="294.81" y1="415.38" x2="356.43" y2="415.38"/>
 </svg>
     <svg id="logo-hover" style="opacity:0;position:absolute;top:0;left:0;" width="108" height="108" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 593.83 593.83">
-  <defs><style>.lh-cls-1{stroke-width:13px;}.lh-cls-1,.lh-cls-2{fill:#fff;stroke:#fff;stroke-miterlimit:10;}.lh-cls-3{fill:none;stroke:#231f20;stroke-linecap:round;stroke-linejoin:round;stroke-width:6px;}.lh-cls-2{stroke-width:18px;}</style></defs>
-  <path class="lh-cls-2" d="M388.15,284.82h-67.51l100.96-126.47c8.65-10.83,7.79-25.09-2.09-34.66-33.33-32.27-110.11,41.61-122.6,54.07-12.48-12.46-89.26-86.34-122.59-54.07-9.88,9.57-10.75,23.83-2.09,34.66l100.96,126.47h-66.44c-20.02,0-36.3,13.96-36.3,31.12v131.17c0,17.16,16.28,31.12,36.3,31.12h181.4c20.02,0,36.3-13.96,36.3-31.12v-131.17c0-17.16-16.28-31.12-36.3-31.12Z"/>
+  <defs>
+    <style>
+      .lh-cls-1 {
+        stroke-width: 13px;
+      }
+
+      .lh-cls-1, .lh-cls-2 {
+        fill: #fff;
+        stroke: #fff;
+        stroke-miterlimit: 10;
+      }
+
+      .lh-cls-3 {
+        fill: none;
+        stroke: #231f20;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 6px;
+      }
+
+      .lh-cls-2 {
+        stroke-width: 18px;
+      }
+    </style>
+  </defs>
+  <path class="lh-cls-2" d="M388.15,284.82h-67.51l100.96-126.47c8.65-10.83,7.79-25.09-2.09-34.66-33.33-32.27-110.11,41.61-122.6,54.07-12.48-12.46-89.26-86.34-122.59-54.07-9.88,9.57-10.75,23.83-2.09,34.66l100.96,126.47h-66.44c-20.02,0-36.3,13.96-36.3,31.12v131.17c0,17.16,16.28,31.12,36.3,31.12h181.4c20.02,0,36.3-13.96,36.3-31.12v-131.17c0-17.16-16.28-31.12-36.3-31.12ZM300.45,182.71c4.23-4.22,23.62-23.22,46.02-38.87,22.58-15.78,52.86-31.34,68.86-15.84,7.58,7.34,8.23,18.28,1.58,26.61l-103.95,130.21h-12.51v-102.11ZM176.92,154.61c-6.65-8.33-6-19.27,1.58-26.61,15.99-15.49,46.24.04,68.8,15.8,22.41,15.65,41.85,34.68,46.08,38.91v102.11h-12.51l-103.95-130.21ZM291.81,472.23h-85.06c-16.71,0-30.3-11.27-30.3-25.12v-131.17c0-13.85,13.59-25.12,30.3-25.12h84.33l-73.72,123c-.55.93-.57,2.08-.03,3.02.53.94,1.53,1.52,2.61,1.52h71.87v53.87ZM291.81,358.84v53.52h-66.58l71.15-118.7,37.27,62.18h-38.84c-1.66,0-3,1.34-3,3ZM418.45,447.11c0,13.85-13.59,25.12-30.3,25.12h-90.34v-53.87h58.62c1.66,0,3-1.34,3-3s-1.34-3-3-3h-58.62v-50.52h41.13c.07,0,.13-.01.2-.02.1,0,.21-.01.31-.03.1-.02.2-.04.3-.07.09-.03.18-.05.27-.08.1-.05.2-.1.3-.15.05-.03.11-.04.17-.08.02-.01.04-.03.06-.04.09-.06.17-.13.26-.2.07-.05.14-.11.21-.17.07-.07.13-.14.19-.21.06-.08.13-.15.19-.23.05-.08.09-.16.14-.25.05-.08.1-.16.14-.25.04-.09.07-.18.1-.27.03-.09.06-.19.08-.28.02-.09.03-.18.04-.27.02-.11.03-.21.04-.32v-.08c0-.06-.01-.12-.02-.19,0-.11-.01-.21-.03-.32-.02-.1-.04-.19-.07-.29-.02-.09-.05-.18-.08-.27-.04-.11-.09-.21-.15-.3-.02-.06-.04-.12-.07-.17l-39.85-66.48h86.48c16.71,0,30.3,11.27,30.3,25.12v131.17Z"/>
+  <path class="lh-cls-1" d="M291.81,418.36v53.87h-85.06c-16.71,0-30.3-11.27-30.3-25.12v-131.17c0-13.85,13.59-25.12,30.3-25.12h84.33l-73.72,123c-.55.93-.57,2.08-.03,3.02.53.94,1.53,1.52,2.61,1.52h71.87Z"/>
+  <path class="lh-cls-1" d="M418.45,315.94v131.17c0,13.85-13.59,25.12-30.3,25.12h-90.34v-53.87h58.62c1.66,0,3-1.34,3-3s-1.34-3-3-3h-58.62v-50.52h41.13c.07,0,.13-.01.2-.02.1,0,.21-.01.31-.03.1-.02.2-.04.3-.07.09-.03.18-.05.27-.08.1-.05.2-.1.3-.15.05-.03.11-.04.17-.08.02-.01.04-.03.06-.04.09-.06.17-.13.26-.2.07-.05.14-.11.21-.17.07-.07.13-.14.19-.21.06-.08.13-.15.19-.23.05-.08.09-.16.14-.25.05-.08.1-.16.14-.25.04-.09.07-.18.1-.27.03-.09.06-.19.08-.28.02-.09.03-.18.04-.27.02-.11.03-.21.04-.32v-.08c0-.06-.01-.12-.02-.19,0-.11-.01-.21-.03-.32-.02-.1-.04-.19-.07-.29-.02-.09-.05-.18-.08-.27-.04-.11-.09-.21-.15-.3-.02-.06-.04-.12-.07-.17l-39.85-66.48h86.48c16.71,0,30.3,11.27,30.3,25.12Z"/>
+  <path class="lh-cls-1" d="M416.91,154.61l-103.95,130.21h-12.51v-102.11c4.23-4.22,23.62-23.22,46.02-38.87,22.58-15.78,52.86-31.34,68.86-15.84,7.58,7.34,8.23,18.28,1.58,26.61Z"/>
+  <path class="lh-cls-1" d="M293.38,182.71v102.11h-12.51l-103.95-130.21c-6.65-8.33-6-19.27,1.58-26.61,15.99-15.49,46.24.04,68.8,15.8,22.41,15.65,41.85,34.68,46.08,38.91Z"/>
   <path class="lh-cls-3" d="M206.75,475.23h181.4c18.39,0,33.3-12.59,33.3-28.12v-131.17c0-15.53-14.91-28.12-33.3-28.12h-181.4c-18.39,0-33.3,12.59-33.3,28.12v131.17c0,15.53,14.91,28.12,33.3,28.12Z"/>
   <path class="lh-cls-3" d="M294.81,415.36h-74.87l76.44-127.54h-16.95l-104.85-131.34c-7.52-9.42-7.01-22.07,1.84-30.64,33.82-32.75,119.97,55.63,119.97,55.63v106.34l42.57,71.02"/>
   <polyline class="lh-cls-3" points="294.81 475.23 294.81 415.36 294.81 358.84 338.95 358.84"/>
@@ -1342,10 +1411,10 @@
 </svg>
   </a>
   <div class="nav-links" id="nav-links">
-      <a href="/" class="active">Portfolio</a>
-      <a href="/#artwork">Artwork</a>
-      <a href="/#contact">Contact</a>
-      <a href="/Resume.pdf?v=2026-10" target="_blank">Resume<span class="nav-link-icon" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
+      <a href="/work/" class="active">Portfolio</a>
+      <a href="/work/#artwork">Artwork</a>
+      <a href="/work/#contact">Contact</a>
+      <a href="/Resume.pdf?v=2026-12d" target="_blank">Resume<span class="nav-link-icon" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
   </div>
   <button class="nav-hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
 </nav>
@@ -1354,24 +1423,24 @@
 <div class="page-wrapper">
   <div class="deck-top">
   <div class="artwork-hero">
-    <a href="/" class="project-cover-link" aria-label="Go to homepage"><video class="project-cover" src="../pyxd-cover-1800.mp4" poster="../pyxd-cover.jpg?v=2" autoplay muted loop playsinline aria-label="Two people wearing the PyxMagic t-shirt beside the PyxMagic logo"></video><span class="cover-label" aria-hidden="true">Go to homepage</span></a>
+    <a href="/work/" class="project-cover-link" aria-label="Go to homepage"><video class="project-cover" src="../pyxd-cover-1800.mp4" poster="../pyxd-cover.jpg?v=2" autoplay muted loop playsinline aria-label="Two people wearing the PyxMagic t-shirt beside the PyxMagic logo"></video><span class="cover-label" aria-hidden="true">Go to homepage</span></a>
     <div class="artwork-title-row">
       <div class="hero-title-col">
-        <h1 class="artwork-main-title">PyxMagic<span class="title-sub">Design systems &amp; brand&nbsp;identity</span></h1>
+        <h1 class="artwork-main-title">PyxMagic<span class="title-sub">Web graphics, icons &amp;&nbsp;apparel</span></h1>
       </div>
-      <p class="hero-desc">A cohesive UI and brand language spanning app, web, and apparel for an AI photography product</p>
+      <p class="hero-desc">Website sections, a home-goods icon set and a conference t-shirt for an AI product-photo company, built to a creative director&rsquo;s briefs</p>
     </div>
     <div class="hero-meta-row">
       <div class="hero-tags">
-        <span class="hero-tag">UI/UX</span>
-        <span class="hero-tag">Systems</span>
+        <span class="hero-tag">Web Design</span>
+        <span class="hero-tag">Icons</span>
         <span class="hero-tag">Branding</span>
       </div>
       <div class="hero-tools"><strong>Tools used:</strong> Illustrator, Figma, Photoshop</div>
       <div class="hero-type">Paid Work</div>
     </div>
-    <p class="hero-skip"><em>Don’t feel like reading the case study? <a href="#artwork-grid" class="hero-gallery-link">Go through the finished project gallery here</a></em></p>
   </div>
+
   <!-- ── SECTION ARROWS ── -->
   <div class="section-arrows">
     <div class="arrow-cell">∨</div>
@@ -1384,21 +1453,59 @@
 <div class="page-wrapper">
   <div class="case-study-section">
 
+    <!-- 001 OVERVIEW -->
     <div class="cs-body">
       <div class="cs-col-label">
         <div class="cs-process-num">001</div>
-        <div class="cs-section-label">Ideation</div>
+        <div class="cs-section-label">Overview</div>
       </div>
       <div class="cs-col-content">
         <div class="cs-process-group">
           <div class="cs-brief">
             <div>
-              <div class="cs-brief-label">Business Name</div>
-              <div class="cs-brief-value">PyxMagic</div>
+              <div class="cs-brief-label">Role</div>
+              <div class="cs-brief-value is-small">Freelance designer, working with the creative director</div>
             </div>
             <div>
+              <div class="cs-brief-label">Timeline</div>
+              <div class="cs-brief-value is-small">March &ndash; September 2024</div>
+            </div>
+            <div>
+              <div class="cs-brief-label">Client</div>
+              <div class="cs-brief-value is-small">Pyxd Inc., maker of PyxMagic</div>
+            </div>
+            <div>
+              <div class="cs-brief-label">What I made</div>
+              <div class="cs-brief-value is-small">Website sections, icons, illustration, a t-shirt</div>
+            </div>
+          </div>
+          <div class="cs-client">
+            <div class="cs-client-title">The product</div>
+            <p class="cs-text">PyxMagic turns iPhone photos of furniture into store-ready product images. A retailer or manufacturer shoots a piece in a showroom or warehouse, and the app masks it out, adds a shadow, swaps the background and gets it ready to post. It sells to furniture retailers and manufacturers who would otherwise pay for studio photo shoots.</p>
+            <p class="cs-text">Every job came from the creative director as a written brief, by email or in a doc. I designed to those briefs, inside a palette and typeface I was given.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 002 THE BRIEF -->
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">002</div>
+        <div class="cs-section-label">The Brief</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <p class="cs-quote">A visual ID that is clean, and emphasizes the simplicity of the solution&hellip; but to make sure it&rsquo;s not too generic, finding ways&hellip; to capture the magic of the technology.</p>
+          <p class="cs-note">From the creative brief for the third version of the website.</p>
+          <p class="cs-text">Simple, with a little magic. The product takes a hard job, product photography, and makes it easy. The website had to show that without looking like every other tech site.</p>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">What I was given</div>
+          <div class="cs-brief">
+            <div>
               <div class="cs-brief-label">Keywords</div>
-              <div class="cs-brief-value">Simple, Illustrative, Hi-Tech, Professional</div>
+              <div class="cs-brief-value">Simple, Illustrative, Hi&#8209;Tech, Professional</div>
             </div>
             <div>
               <div class="cs-brief-label">Typeface</div>
@@ -1407,58 +1514,152 @@
             <div>
               <div class="cs-brief-label">Color Palette</div>
               <div class="cs-brief-value">
-                <div class="cs-swatch-row"><div class="cs-swatch" style="background:#3FEE7F"></div>#3FEE7F</div>
-                <div class="cs-swatch-row"><div class="cs-swatch" style="background:#333333"></div>#333333</div>
                 <div class="cs-swatch-row"><div class="cs-swatch" style="background:#6A20E9"></div>#6A20E9</div>
+                <div class="cs-swatch-row"><div class="cs-swatch" style="background:#333333; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18)"></div>#333333</div>
+                <div class="cs-swatch-row"><div class="cs-swatch" style="background:#3FEE7F"></div>#3FEE7F</div>
               </div>
             </div>
           </div>
-          <div class="cs-client">
-            <div class="cs-client-title">Meet Your Client</div>
-            <p class="cs-text">We help furniture retailers and manufacturers create, visualize and configure products more easily and at scale. PyxMagic Pro transforms ordinary iPhone product capture into complete ecommerce-ready imagery, including professional silhouettes, lifestyle scenes, dimensioned images and high-resolution assets. PyxMagic Draping presents furniture dynamically in different fabrics, leathers and finishes, while our Sectional Configurator lets shoppers and sales associates build photoreal sectional arrangements with accurate views, dimensions and tear sheets.</p>
-          </div>
-          <img class="cs-process-img is-medium is-zoomable" src="process-ideation-color.png" alt="PyxMagic highlight color, #3FEE7F (RGB 63/238/127, CMYK 74/0/47/7), shown as a swatch and set against a dark background and against the PyxMagic purple background">
+          <p class="cs-note">The keywords, typeface and colors came from Pyxd.</p>
         </div>
-      </div>
-    </div>
-
-    <div class="cs-body">
-      <div class="cs-col-label">
-        <div class="cs-process-num">002</div>
-        <div class="cs-section-label">Refine Concepts</div>
-      </div>
-      <div class="cs-col-content">
         <div class="cs-process-group">
-          <div class="cs-board">
-            <div class="cs-board-art">
-              <img class="cs-process-img" src="process-refine-concepts.png" alt="Refining the PyxMagic concept: a showroom chair photo sketched into phone-capture illustrations, then built up step by step into the final &quot;Shoot for something better.&quot; graphic with the Masking, Shadow, Background and Post steps">
-              <button type="button" class="cs-board-hit" data-src="process-refine-piece-1.png" aria-label="Enlarge: Showroom chair photo" style="left:0.00%;top:0.92%;width:25.28%;height:11.60%"></button>
-              <button type="button" class="cs-board-hit" data-src="process-refine-piece-2.png" aria-label="Enlarge: Phone-capture sketch, outlined" style="left:28.82%;top:0.59%;width:36.07%;height:13.11%"></button>
-              <button type="button" class="cs-board-hit" data-src="process-refine-piece-3.png" aria-label="Enlarge: Phone-capture sketch, filled" style="left:66.37%;top:0.00%;width:33.63%;height:11.85%"></button>
-              <button type="button" class="cs-board-hit" data-src="process-refine-piece-4.png" aria-label="Enlarge: Illustrated scene of the app isolating the chair" style="left:35.62%;top:16.39%;width:54.99%;height:20.00%"></button>
-              <button type="button" class="cs-board-hit" data-src="process-refine-piece-5.png" aria-label="Enlarge: T-shirt design, step 1: blocks" style="left:1.33%;top:48.99%;width:27.79%;height:19.50%"></button>
-              <button type="button" class="cs-board-hit" data-src="process-refine-piece-6.png" aria-label="Enlarge: T-shirt design, step 2: phone and hand" style="left:35.62%;top:48.82%;width:28.38%;height:19.83%"></button>
-              <button type="button" class="cs-board-hit" data-src="process-refine-piece-7.png" aria-label="Enlarge: T-shirt design, step 3: headline and scene" style="left:69.03%;top:48.49%;width:29.56%;height:20.67%"></button>
-              <button type="button" class="cs-board-hit" data-src="process-refine-piece-8.png" aria-label="Enlarge: Final t-shirt graphic: Shoot for something better." style="left:52.48%;top:71.01%;width:41.69%;height:28.99%"></button>
-            </div>
-            <p class="cs-text cs-board-note" style="top: 16.5%; height: 19.5%;">I worked in Illustrator to showcase the functionality of the app in an easy to understand way. I started with an image of a piece of furniture and then worked around it to illustrate a realistic scene that shows how the app actually isolates furniture.</p>
-            <p class="cs-text cs-board-note" style="top: 72%; height: 28%; width: 46%;">I was tasked with creating a t-shirt design for an upcoming conference for PyxMagic to showcase their product. My idea was to use the two main colors of the palette to create a high contrast, eye-catching design that showcases the functionality of the product. I started with simple blocks and then slowly added relevant elements pertaining to the product. I then added half-tone, sunray and typographical flourishes to enhance the design.</p>
-          </div>
+          <div class="cs-h">My briefs</div>
+          <ul class="cs-list">
+            <li><strong>Website.</strong> New and redesigned sections for the third version of the site, due in July.</li>
+            <li><strong>Icons.</strong> Six home-goods icons to replace the retail icons on the homepage.</li>
+            <li><strong>T-shirt.</strong> A shirt for an upcoming conference that shows off the product.</li>
+          </ul>
         </div>
       </div>
     </div>
 
+    <!-- 003 WEBSITE -->
     <div class="cs-body">
       <div class="cs-col-label">
         <div class="cs-process-num">003</div>
-        <div class="cs-section-label">Final Design</div>
+        <div class="cs-section-label">Website</div>
       </div>
       <div class="cs-col-content">
         <div class="cs-process-group">
-          <div class="cs-media-pair">
-            <video class="cs-process-video is-zoomable" src="process-final-video.mp4" autoplay loop muted playsinline aria-label="PyxMagic t-shirt design animation"></video>
-            <img class="cs-process-img is-zoomable" src="process-final-shirt.png" alt="Final PyxMagic t-shirt graphic: &quot;Shoot for something better.&quot; over a halftone showroom chair, a hand holding the PyxMagic app, and the Masking, Shadow, Background and Post steps on a sunray background">
+          <div class="cs-h">Shoot, Create, Sell</div>
+          <p class="cs-text">The company&rsquo;s line is &ldquo;Shoot, Create, Sell.&rdquo; I gave each word a card, on the device where that step happens: a phone shooting a showroom, a laptop with the chair cut out of its background, and a desktop showing the finished product page.</p>
+          <div class="cs-ba is-3">
+            <figure><figcaption>1 · Shoot</figcaption><img class="cs-process-img is-zoomable" src="img1.png" alt="Shoot.: an iPhone, held sideways, capturing a bedroom set in a showroom"></figure>
+            <figure><figcaption>2 · Create</figcaption><img class="cs-process-img is-zoomable" src="img2.png" alt="Create.: a laptop showing an armchair cut out onto a transparent background"></figure>
+            <figure><figcaption>3 · Sell</figcaption><img class="cs-process-img is-zoomable" src="img3.png" alt="Sell.: a desktop monitor showing the armchair on a store&rsquo;s product page"></figure>
           </div>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Benefits</div>
+          <p class="cs-text">A new section near the top of the page, saying what the product is for. The brief asked for three boxes, each with a simple icon, a short headline and a line of copy.</p>
+          <img class="cs-process-img is-medium is-zoomable" src="img10.png" alt="Purpose Built for Retailers &amp; Manufacturers: three columns with line icons, Quickly Merchandise Products, Create A Unique Brand, and Accelerate Sales &amp; Marketing">
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Manufacturers</div>
+          <p class="cs-text">The old Manufacturers section was dark and techy. The brief asked me to make it match the Retailers section, with a friendlier globe, a lighter background and more white space, or to call out real photos of the places manufacturers shoot. I did both: a flat purple globe on a light background, with photo callouts for a tradeshow, a showroom and a warehouse.</p>
+          <div class="cs-ba is-stack">
+            <figure><figcaption>Retailers · the section to match</figcaption><img class="cs-process-img is-zoomable" src="img11.png" alt="Retailers section: Merchandise &amp; Promote More Products, Faster, with phone screens of a product listing over a living-room photo"></figure>
+            <figure class="is-after"><figcaption>Manufacturers · redesigned</figcaption><img class="cs-process-img is-zoomable" src="img9.png" alt="Manufacturers section: Accelerate Time to Market &amp; Sales Enablement, with a purple globe and round photo callouts labeled Tradeshow, Showroom and Warehouse"></figure>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 004 ICON SET -->
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">004</div>
+        <div class="cs-section-label">Icon Set</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <p class="cs-text">The homepage had six retail icons: a backpack, a sneaker, a shirt, a bag, a sofa and a coffee maker. PyxMagic sells to furniture stores, so the brief asked for home goods instead: tables, rugs, case goods (cabinets and bookshelves), decorative accessories and lighting, plus chairs, where the old sofa could stay. They had to look like the icons already on the site.</p>
+          <p class="cs-text">For each category I gathered reference pictures, then drew the icon on its own artboard.</p>
+          <img class="cs-process-img is-zoomable" src="px-icons-process.webp" alt="Illustrator workspace: the icon brief, reference pictures of tables, rugs, bookshelves, vases and lamps, and below them six artboards with the finished purple line icons">
+        </div>
+        <div class="cs-process-group">
+          <p class="cs-text">The new set keeps the old one&rsquo;s line weight, rounded line ends and purple, so it fits the same row on the page.</p>
+          <img class="cs-process-img is-zoomable" src="px-icons-oldnew.webp" alt="Old icons: backpack, sneaker, shirt, bag, sofa, coffee maker. New icons: table, rug, cabinet with shelves, vase with a flower, lamp, sofa">
+        </div>
+      </div>
+    </div>
+
+    <!-- 005 ILLUSTRATION -->
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">005</div>
+        <div class="cs-section-label">Illustration</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <p class="cs-text">I worked in Illustrator to show what the app does in a way that&rsquo;s easy to understand. I started with a photo of a chair in a showroom, then drew a realistic scene around it that shows the app picking the chair out of the room.</p>
+          <div class="cs-ba">
+            <figure><figcaption>1 · The photo</figcaption><img class="cs-process-img is-zoomable" src="process-refine-piece-1.png" alt="Photo of a grey armchair in a furniture showroom"></figure>
+            <figure><figcaption>2 · Outlines</figcaption><img class="cs-process-img is-zoomable" src="process-refine-piece-2.png" alt="Purple outline drawing of a hand holding a phone sideways, with the chair photo on the phone&rsquo;s screen"></figure>
+            <figure><figcaption>3 · Color</figcaption><img class="cs-process-img is-zoomable" src="process-refine-piece-3.png" alt="The same drawing filled in: a lilac hand holding a black phone, the PyxMagic controls down its side"></figure>
+            <figure class="is-after"><figcaption>4 · The scene</figcaption><img class="cs-process-img is-zoomable" src="process-refine-piece-4.png" alt="Finished illustration: a showroom drawn in purples, a hand holding up a phone whose screen shows the chair picked out of the room"></figure>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 006 T-SHIRT -->
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">006</div>
+        <div class="cs-section-label">T-Shirt</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <p class="cs-text">The brief was a t-shirt for PyxMagic to bring to an upcoming conference, one that shows off the product. The concepts doc I was given had six front taglines, 18 back headlines and five ideas for the back image. I built the image idea of an iPhone with a chair in its viewfinder, seen through the app.</p>
+          <p class="cs-text">My idea was to use the two main colors of the palette, purple and green, for a high-contrast design that catches the eye and shows what the product does. I started with simple blocks and slowly added pieces of the product, then finished with halftone, sunrays and type.</p>
+          <div class="cs-ba is-4">
+            <figure><figcaption>1 · Blocks</figcaption><img class="cs-process-img is-zoomable" src="process-refine-piece-5.png" alt="Step 1: a green block over a dark purple shape, with four green arrow tabs along the bottom"></figure>
+            <figure><figcaption>2 · Phone</figcaption><img class="cs-process-img is-zoomable" src="process-refine-piece-6.png" alt="Step 2: a hand holding a phone added, and the arrow tabs labeled Masking, Shadow, Background, Post"></figure>
+            <figure><figcaption>3 · Scene</figcaption><img class="cs-process-img is-zoomable" src="process-refine-piece-7.png" alt="Step 3: the headline in black on the green block, and a purple-tinted showroom with the chair behind the phone"></figure>
+            <figure class="is-after"><figcaption>4 · Finish</figcaption><img class="cs-process-img is-zoomable" src="process-refine-piece-8.png" alt="Step 4: the headline in purple with halftone texture, sunrays behind the scene"></figure>
+          </div>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Changing the headline</div>
+          <p class="cs-text">My first version said &ldquo;Unleash your iPhone&rsquo;s inner photo studio.&rdquo; The owners wanted &ldquo;Shoot for something better.&rdquo; from the concepts doc instead, so the final uses that.</p>
+          <div class="cs-ba">
+            <figure><figcaption>First version</figcaption><img class="cs-process-img is-zoomable" src="img7.png" alt="First version of the shirt graphic, headlined Unleash your iPhone&rsquo;s inner photo studio, with Magic Pyx app from Pyxd Inc. along the bottom"></figure>
+            <figure class="is-after"><figcaption>Final</figcaption><img class="cs-process-img is-zoomable" src="process-final-shirt.png" alt="Final shirt graphic: Shoot for something better. over a halftone showroom chair, a hand holding the PyxMagic app, and the Masking, Shadow, Background and Post steps on a sunray background"></figure>
+          </div>
+          <div class="cs-ba is-solo">
+            <figure><figcaption>Mockup</figcaption><video class="cs-process-video is-zoomable" src="process-final-video.mp4" autoplay loop muted playsinline aria-label="Mockup: a model wearing the white PyxMagic t-shirt with the final graphic"></video></figure>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 007 WHAT I LEARNED -->
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">007</div>
+        <div class="cs-section-label">What I Learned</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <div class="cs-h">Designing to someone else&rsquo;s brief</div>
+          <p class="cs-text">My classes had strict guidelines too, so working to a brief wasn&rsquo;t a shock. The hard part was sending off something I thought looked great and hearing it wasn&rsquo;t what the creative director wanted, when I felt I&rsquo;d followed the prompt. I got used to the cycle: I design something, the creative director sees it, I make changes from their notes. That cycle worked.</p>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">More talking than designing</div>
+          <p class="cs-text">The job took a lot of communication and a lot of back and forth, probably more talking than designing. I was used to repeating the design loop on my own, but checking in with someone after every change was new, and it took patience.</p>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Their company, their call</div>
+          <p class="cs-text">I disagreed with some directions, but it&rsquo;s not my company, so I happily made the changes. For some pieces I made several versions, and the creative director picked the one that fit best. When the owners swapped my headline, I took it as: I&rsquo;d done the job I was hired for, so what they do with their site is up to them.</p>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Small details</div>
+          <p class="cs-text">I&rsquo;m happy with how the icons came out, but getting small details to look good and stay readable was tricky, like the lines on the table that give it a 3D feel, or the flower on the shelf.</p>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">What I&rsquo;d do differently</div>
+          <p class="cs-text">I&rsquo;d use Claude to put the new pieces on a test site, so the directors could put themselves in a visitor&rsquo;s shoes and see whether the new elements fit.</p>
         </div>
       </div>
     </div>
@@ -1471,73 +1672,46 @@
   <div class="artworks-section">
     <div class="cs-chapter"><span class="cs-chapter-title">Project Gallery</span></div>
     <div class="artworks-grid" id="artwork-grid">
-
-      <!-- Card 1 -->
       <div class="artwork-card" data-category="product">
         <img class="artwork-card-img" src="img1.png" alt="Shoot">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
-
-      <!-- Card 2 -->
       <div class="artwork-card" data-category="product">
         <img class="artwork-card-img" src="img2.png" alt="Create">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
-
-      <!-- Card 3 -->
       <div class="artwork-card" data-category="product">
         <img class="artwork-card-img" src="img3.png" alt="Sell">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
-
-      <!-- Card 4 -->
       <div class="artwork-card" data-category="promo">
         <img class="artwork-card-img" src="img4.png" alt="Unleash your iPhone">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
-
-      <!-- Card 5 -->
       <div class="artwork-card" data-category="icons">
         <img class="artwork-card-img" src="img5.png" alt="Icons">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
-
-      <!-- Card 6 -->
       <div class="artwork-card" data-category="app">
         <img class="artwork-card-img" src="img6.png" alt="pyxMAGIC app">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
-
-      <!-- Card 7 -->
-      <div class="artwork-card" data-category="promo">
-        <img class="artwork-card-img" src="img7.png" alt="iPhone photo studio">
-        <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
-      </div>
-
-      <!-- Card 8 -->
       <div class="artwork-card" data-category="promo">
         <img class="artwork-card-img" src="img8.png" alt="T-shirt mockup">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
-
-      <!-- Card 9 -->
       <div class="artwork-card" data-category="marketing">
         <img class="artwork-card-img" src="img9.png" alt="Manufacturers">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
-
-      <!-- Card 10 -->
       <div class="artwork-card" data-category="marketing">
         <img class="artwork-card-img" src="img10.png" alt="Purpose Built">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
-
-      <!-- Card 11 -->
       <div class="artwork-card" data-category="marketing">
         <img class="artwork-card-img" src="img11.png" alt="Retailers">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
-
     </div>
   </div>
 </div>
@@ -1550,7 +1724,7 @@
     <div class="footer-links">
       <span class="footer-copy">© 2026 Lex Rubin</span>
       <a href="https://www.linkedin.com/in/lex-rubin-21093a306/" target="_blank">LinkedIn<span class="footer-arrow" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
-      <a href="/">Home Page</a>
+      <a href="/work/">Home Page</a>
       <a href="#" class="footer-top" onclick="window.scrollTo({top:0,behavior:'smooth'}); return false;">Back to Top</a>
     </div>
     <button class="footer-scroll-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">⇕</button>

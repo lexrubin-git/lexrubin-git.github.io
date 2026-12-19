@@ -21,7 +21,7 @@
   const style = document.createElement('style');
   style.textContent =
     '.click-ring{position:fixed;left:0;top:0;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);' +
-    'border-radius:50%;border:1px solid var(--accent,#c8b89a);background:radial-gradient(circle,rgba(200,184,154,.18) 0,rgba(200,184,154,0) 70%);' +
+    'border-radius:50%;border:1px solid var(--accent,#fff);background:radial-gradient(circle,rgba(255,255,255,.18) 0,rgba(255,255,255,0) 70%);' +
     'pointer-events:none;z-index:9996;}' +
     // images that open in the lightbox: an open hand, closing into a fist while pressed
     LIGHTBOX.split(', ').map(s => s + ',' + s + ' *').join(',') + '{cursor:grab}' +

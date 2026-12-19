@@ -14,7 +14,7 @@
       --white: #f0ede8;
       --gray: #aaa;
       --border: rgba(255,255,255,0.1);
-      --accent: #c8b89a;
+      --accent: #ffffff;
     }
 
     html {
@@ -34,7 +34,7 @@
       background: rgba(255,255,255,0.16);
       border: 3px solid #000;
     }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(200,184,154,0.55); }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.55); }
     ::-webkit-scrollbar-corner { background: #000; }
 
     body {
@@ -1348,6 +1348,49 @@
       pointer-events: none;
       background: linear-gradient(to bottom, rgba(0,0,0,0) 33.34%, rgba(0,0,0,0.75) 66.66%) 0 calc(var(--far, 0) * 100%) / 100% 300% no-repeat;
     }
+
+    /* ── APPLE WATCH: pieces this case study adds (shared ones match /1/, /2/ and /5/) ── */
+    /* readable text: every line here is at least 4.5:1 on the black background */
+    .cs-text, .cs-list li { color: #8f8f8f; }
+    .cs-text strong, .cs-list li strong { color: #c9c9c9; font-weight: 500; }
+    .cs-section-label { color: #7d7d7d; }
+    .cs-process-num { color: #5e5e5e; }   /* large text: 3.2:1 */
+    .cs-brief-label, .cs-mockup-sub { color: #8a8a8a; }
+    .cs-text + .cs-text { margin-top: 1rem; }
+    .cs-client .cs-text { max-width: none; }
+    .cs-brief-value.is-small { font-size: 0.95rem; }
+    .cs-process-group + .cs-process-group { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--border); }
+    .cs-h { font-size: 1.05rem; text-transform: uppercase; color: #ccc; font-weight: 400; margin-bottom: 0.75rem; }
+    .cs-note { font-size: 0.78rem; line-height: 1.7; color: #8a8a8a; margin-top: 0.85rem; }
+    .cs-h + .cs-brief { margin-top: 1.25rem; }
+    .cs-brief + .cs-note { margin-top: 1.5rem; }
+    .cs-note + .cs-text, .cs-text + .cs-list, .cs-text + .cs-process-img { margin-top: 1.25rem; }
+    .cs-quote { font-size: 1.15rem; color: #ddd; font-weight: 500; line-height: 1.45; max-width: 34rem; }
+    .cs-quote::before { content: '\201C'; } .cs-quote::after { content: '\201D'; }
+    .cs-quote + .cs-note { margin-top: 0.6rem; }
+
+    /* long page: keep the deck's tipped cards from counting as page length (see /5/) */
+    .page-wrapper { overflow-y: clip; }
+    /* ...but a leaving card lags the scroll, so the hero's and the last section's bottom edges can
+       slip past their container; clip 120px lower (padding, cancelled by the margin; -121 keeps the
+       1px overlap that merges two cards' edges into one line) so those edges are never cut off */
+    .page-wrapper:has(> .case-study-section), .page-wrapper:has(> .deck-top) { padding-bottom: 120px; margin-bottom: -121px; }
+
+    /* steps and before/after: figures in a row, each with a small caption above */
+    .cs-ba { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 1rem; margin-top: 1.4rem; align-items: start; }
+    .cs-ba.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cs-ba.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .cs-ba figure { margin: 0; min-width: 0; }
+    .cs-ba .cs-process-img, .cs-ba .cs-process-video { margin-top: 0; width: 100%; display: block; }
+    .cs-ba figcaption { font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: #8a8a8a; margin-bottom: 0.6rem; }
+    .cs-ba .is-after figcaption { color: var(--accent); }
+    @media (max-width: 700px) { .cs-ba.is-4 { grid-template-columns: 1fr 1fr; } }
+    .cs-ba.is-solo { grid-template-columns: minmax(0, 340px); justify-content: center; margin-top: 2rem; }
+    @media (max-width: 600px) { .cs-ba.is-3 { gap: 0.6rem; } .cs-ba.is-stack { grid-template-columns: 1fr; } }
+    .cs-ba.is-solo.is-left { justify-content: start; }
+    .cs-process-img.is-framed { box-shadow: 0 0 0 1px rgba(255,255,255,0.18); }   /* a black artboard on the black page */
+    .cs-process-img.is-medium { max-width: 600px; margin-left: auto; margin-right: auto; }
+    .cs-process-video { display: block; width: 100%; height: auto; margin-top: 1.25rem; }
 </style>
 </head>
 <body>
@@ -1358,7 +1401,7 @@
 
 <!-- ── NAV ── -->
 <nav>
-  <a href="/" class="logo" id="logo-link" aria-label="Lex Rubin, home" style="position:relative;display:inline-block;width:108px;height:108px;">
+  <a href="/work/" class="logo" id="logo-link" aria-label="Lex Rubin, home" style="position:relative;display:inline-block;width:108px;height:108px;">
     <svg id="logo-default" style="opacity:1;" width="108" height="108" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 593.83 593.83">
   <defs><style>.ld-cls-1{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;stroke-width:10px;}</style></defs>
   <path class="ld-cls-1" d="M206.75,475.25h181.4c18.39,0,33.3-12.59,33.3-28.12v-131.17c0-15.53-14.91-28.12-33.3-28.12h-181.4c-18.39,0-33.3,12.59-33.3,28.12v131.17c0,15.53,14.91,28.12,33.3,28.12Z"/>
@@ -1368,8 +1411,36 @@
   <line class="ld-cls-1" x1="294.81" y1="415.38" x2="356.43" y2="415.38"/>
 </svg>
     <svg id="logo-hover" style="opacity:0;position:absolute;top:0;left:0;" width="108" height="108" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 593.83 593.83">
-  <defs><style>.lh-cls-1{stroke-width:13px;}.lh-cls-1,.lh-cls-2{fill:#fff;stroke:#fff;stroke-miterlimit:10;}.lh-cls-3{fill:none;stroke:#231f20;stroke-linecap:round;stroke-linejoin:round;stroke-width:6px;}.lh-cls-2{stroke-width:18px;}</style></defs>
-  <path class="lh-cls-2" d="M388.15,284.82h-67.51l100.96-126.47c8.65-10.83,7.79-25.09-2.09-34.66-33.33-32.27-110.11,41.61-122.6,54.07-12.48-12.46-89.26-86.34-122.59-54.07-9.88,9.57-10.75,23.83-2.09,34.66l100.96,126.47h-66.44c-20.02,0-36.3,13.96-36.3,31.12v131.17c0,17.16,16.28,31.12,36.3,31.12h181.4c20.02,0,36.3-13.96,36.3-31.12v-131.17c0-17.16-16.28-31.12-36.3-31.12Z"/>
+  <defs>
+    <style>
+      .lh-cls-1 {
+        stroke-width: 13px;
+      }
+
+      .lh-cls-1, .lh-cls-2 {
+        fill: #fff;
+        stroke: #fff;
+        stroke-miterlimit: 10;
+      }
+
+      .lh-cls-3 {
+        fill: none;
+        stroke: #231f20;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 6px;
+      }
+
+      .lh-cls-2 {
+        stroke-width: 18px;
+      }
+    </style>
+  </defs>
+  <path class="lh-cls-2" d="M388.15,284.82h-67.51l100.96-126.47c8.65-10.83,7.79-25.09-2.09-34.66-33.33-32.27-110.11,41.61-122.6,54.07-12.48-12.46-89.26-86.34-122.59-54.07-9.88,9.57-10.75,23.83-2.09,34.66l100.96,126.47h-66.44c-20.02,0-36.3,13.96-36.3,31.12v131.17c0,17.16,16.28,31.12,36.3,31.12h181.4c20.02,0,36.3-13.96,36.3-31.12v-131.17c0-17.16-16.28-31.12-36.3-31.12ZM300.45,182.71c4.23-4.22,23.62-23.22,46.02-38.87,22.58-15.78,52.86-31.34,68.86-15.84,7.58,7.34,8.23,18.28,1.58,26.61l-103.95,130.21h-12.51v-102.11ZM176.92,154.61c-6.65-8.33-6-19.27,1.58-26.61,15.99-15.49,46.24.04,68.8,15.8,22.41,15.65,41.85,34.68,46.08,38.91v102.11h-12.51l-103.95-130.21ZM291.81,472.23h-85.06c-16.71,0-30.3-11.27-30.3-25.12v-131.17c0-13.85,13.59-25.12,30.3-25.12h84.33l-73.72,123c-.55.93-.57,2.08-.03,3.02.53.94,1.53,1.52,2.61,1.52h71.87v53.87ZM291.81,358.84v53.52h-66.58l71.15-118.7,37.27,62.18h-38.84c-1.66,0-3,1.34-3,3ZM418.45,447.11c0,13.85-13.59,25.12-30.3,25.12h-90.34v-53.87h58.62c1.66,0,3-1.34,3-3s-1.34-3-3-3h-58.62v-50.52h41.13c.07,0,.13-.01.2-.02.1,0,.21-.01.31-.03.1-.02.2-.04.3-.07.09-.03.18-.05.27-.08.1-.05.2-.1.3-.15.05-.03.11-.04.17-.08.02-.01.04-.03.06-.04.09-.06.17-.13.26-.2.07-.05.14-.11.21-.17.07-.07.13-.14.19-.21.06-.08.13-.15.19-.23.05-.08.09-.16.14-.25.05-.08.1-.16.14-.25.04-.09.07-.18.1-.27.03-.09.06-.19.08-.28.02-.09.03-.18.04-.27.02-.11.03-.21.04-.32v-.08c0-.06-.01-.12-.02-.19,0-.11-.01-.21-.03-.32-.02-.1-.04-.19-.07-.29-.02-.09-.05-.18-.08-.27-.04-.11-.09-.21-.15-.3-.02-.06-.04-.12-.07-.17l-39.85-66.48h86.48c16.71,0,30.3,11.27,30.3,25.12v131.17Z"/>
+  <path class="lh-cls-1" d="M291.81,418.36v53.87h-85.06c-16.71,0-30.3-11.27-30.3-25.12v-131.17c0-13.85,13.59-25.12,30.3-25.12h84.33l-73.72,123c-.55.93-.57,2.08-.03,3.02.53.94,1.53,1.52,2.61,1.52h71.87Z"/>
+  <path class="lh-cls-1" d="M418.45,315.94v131.17c0,13.85-13.59,25.12-30.3,25.12h-90.34v-53.87h58.62c1.66,0,3-1.34,3-3s-1.34-3-3-3h-58.62v-50.52h41.13c.07,0,.13-.01.2-.02.1,0,.21-.01.31-.03.1-.02.2-.04.3-.07.09-.03.18-.05.27-.08.1-.05.2-.1.3-.15.05-.03.11-.04.17-.08.02-.01.04-.03.06-.04.09-.06.17-.13.26-.2.07-.05.14-.11.21-.17.07-.07.13-.14.19-.21.06-.08.13-.15.19-.23.05-.08.09-.16.14-.25.05-.08.1-.16.14-.25.04-.09.07-.18.1-.27.03-.09.06-.19.08-.28.02-.09.03-.18.04-.27.02-.11.03-.21.04-.32v-.08c0-.06-.01-.12-.02-.19,0-.11-.01-.21-.03-.32-.02-.1-.04-.19-.07-.29-.02-.09-.05-.18-.08-.27-.04-.11-.09-.21-.15-.3-.02-.06-.04-.12-.07-.17l-39.85-66.48h86.48c16.71,0,30.3,11.27,30.3,25.12Z"/>
+  <path class="lh-cls-1" d="M416.91,154.61l-103.95,130.21h-12.51v-102.11c4.23-4.22,23.62-23.22,46.02-38.87,22.58-15.78,52.86-31.34,68.86-15.84,7.58,7.34,8.23,18.28,1.58,26.61Z"/>
+  <path class="lh-cls-1" d="M293.38,182.71v102.11h-12.51l-103.95-130.21c-6.65-8.33-6-19.27,1.58-26.61,15.99-15.49,46.24.04,68.8,15.8,22.41,15.65,41.85,34.68,46.08,38.91Z"/>
   <path class="lh-cls-3" d="M206.75,475.23h181.4c18.39,0,33.3-12.59,33.3-28.12v-131.17c0-15.53-14.91-28.12-33.3-28.12h-181.4c-18.39,0-33.3,12.59-33.3,28.12v131.17c0,15.53,14.91,28.12,33.3,28.12Z"/>
   <path class="lh-cls-3" d="M294.81,415.36h-74.87l76.44-127.54h-16.95l-104.85-131.34c-7.52-9.42-7.01-22.07,1.84-30.64,33.82-32.75,119.97,55.63,119.97,55.63v106.34l42.57,71.02"/>
   <polyline class="lh-cls-3" points="294.81 475.23 294.81 415.36 294.81 358.84 338.95 358.84"/>
@@ -1378,10 +1449,10 @@
 </svg>
   </a>
   <div class="nav-links" id="nav-links">
-      <a href="/" class="active">Portfolio</a>
-      <a href="/#artwork">Artwork</a>
-      <a href="/#contact">Contact</a>
-      <a href="/Resume.pdf?v=2026-10" target="_blank">Resume<span class="nav-link-icon" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
+      <a href="/work/" class="active">Portfolio</a>
+      <a href="/work/#artwork">Artwork</a>
+      <a href="/work/#contact">Contact</a>
+      <a href="/Resume.pdf?v=2026-12d" target="_blank">Resume<span class="nav-link-icon" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
   </div>
   <button class="nav-hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
 </nav>
@@ -1390,24 +1461,24 @@
 <div class="page-wrapper">
   <div class="deck-top">
   <div class="artwork-hero">
-    <a href="/" class="project-cover-link" aria-label="Go to homepage"><video class="project-cover" src="../watch-cover-1800.mp4" poster="../watch-cover.jpg" autoplay muted loop playsinline aria-label="Three Apple Watch faces animating"></video><span class="cover-label" aria-hidden="true">Go to homepage</span></a>
+    <a href="/work/" class="project-cover-link" aria-label="Go to homepage"><video class="project-cover" src="../watch-cover-1800.mp4" poster="../watch-cover.jpg" autoplay muted loop playsinline aria-label="Three Apple Watch faces animating"></video><span class="cover-label" aria-hidden="true">Go to homepage</span></a>
     <div class="artwork-title-row">
       <div class="hero-title-col">
-        <h1 class="artwork-main-title">Apple Watch face<span class="title-sub">Glanceable UI design</span></h1>
+        <h1 class="artwork-main-title">Apple Watch face<span class="title-sub">Typeface &amp; watch&nbsp;face</span></h1>
       </div>
-      <p class="hero-desc">A wearable interface system built for information that has to register in under a second</p>
+      <p class="hero-desc">An original 3D block typeface and a psychedelic watch face that blends an analog dial with a digital clock</p>
     </div>
     <div class="hero-meta-row">
       <div class="hero-tags">
-        <span class="hero-tag">UI/UX</span>
-        <span class="hero-tag">Motion</span>
         <span class="hero-tag">Typography</span>
+        <span class="hero-tag">UI Design</span>
+        <span class="hero-tag">Motion</span>
       </div>
       <div class="hero-tools"><strong>Tools used:</strong> After Effects, Illustrator</div>
-      <div class="hero-type">Personal Project</div>
+      <div class="hero-type">Class Project</div>
     </div>
-    <p class="hero-skip"><em>Don’t feel like reading the case study? <a href="#artwork-grid" class="hero-gallery-link">Go through the finished project gallery here</a></em></p>
   </div>
+
   <!-- ── SECTION ARROWS ── -->
   <div class="section-arrows">
     <div class="arrow-cell">∨</div>
@@ -1420,17 +1491,64 @@
 <div class="page-wrapper">
   <div class="case-study-section">
 
+    <!-- 001 OVERVIEW -->
     <div class="cs-body">
       <div class="cs-col-label">
         <div class="cs-process-num">001</div>
-        <div class="cs-section-label">Ideation</div>
+        <div class="cs-section-label">Overview</div>
       </div>
       <div class="cs-col-content">
         <div class="cs-process-group">
           <div class="cs-brief">
             <div>
+              <div class="cs-brief-label">Role</div>
+              <div class="cs-brief-value is-small">Solo: typeface, watch face and animation</div>
+            </div>
+            <div>
+              <div class="cs-brief-label">Timeline</div>
+              <div class="cs-brief-value is-small">A few weeks</div>
+            </div>
+            <div>
+              <div class="cs-brief-label">Context</div>
+              <div class="cs-brief-value is-small">Typography class project</div>
+            </div>
+            <div>
+              <div class="cs-brief-label">Platform</div>
+              <div class="cs-brief-value is-small">Apple Watch &middot; concept</div>
+            </div>
+          </div>
+          <div class="cs-client">
+            <div class="cs-client-title">The assignment</div>
+            <p class="cs-text">Create an original typeface and a watch face design. Everything else was up to me, including the keywords and the colors.</p>
+            <p class="cs-text">I created every element from scratch in Illustrator, including the typeface, then made a realistic mockup animation in After Effects.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 002 THE IDEA -->
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">002</div>
+        <div class="cs-section-label">The Idea</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <div class="cs-h">Old school meets new school</div>
+          <p class="cs-text">I wanted the watch to mix old school and new school. The analog dial and the psychedelic patterns are the old school. The digital time and the clean, minimal layout are the new school. I thought blending the two would make an interesting look.</p>
+          <div class="cs-ba is-solo is-left">
+            <figure><figcaption>Inspiration</figcaption><img class="cs-process-img is-zoomable" src="aw-inspiration.webp" alt="One of Apple&rsquo;s own watch faces: an analog dial with large numerals and small readouts for Music, Mindfulness and New Workout"></figure>
+          </div>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-brief">
+            <div>
+              <div class="cs-brief-label">Keywords</div>
+              <div class="cs-brief-value">Psychedelic<br>Pattern<br>Repetitive<br>Movement<br>Cubist</div>
+            </div>
+            <div>
               <div class="cs-brief-label">Typeface</div>
-              <div class="cs-brief-value">Original Typeface</div>
+              <div class="cs-brief-value">Original 3D block type</div>
             </div>
             <div>
               <div class="cs-brief-label">Color Palette</div>
@@ -1443,58 +1561,130 @@
                 <div class="cs-swatch-row"><div class="cs-swatch" style="background:#ff9600"></div>#ff9600</div>
               </div>
             </div>
-            <div>
-              <div class="cs-brief-label">Keywords</div>
-              <div class="cs-brief-value">Psychedelic<br>Pattern<br>Repetitive<br>Movement<br>Cubist</div>
-            </div>
           </div>
-          <div class="cs-client">
-            <div class="cs-client-title">Project Brief</div>
-            <p class="cs-text">I was tasked with creating a watchface for the Apple Watch. I created every single element from scratch in Illustrator, including the typeface, and then created a realistic mockup animation in After Effects.</p>
-          </div>
+          <p class="cs-note">I chose the keywords and the palette myself.</p>
         </div>
       </div>
     </div>
 
-    <div class="cs-body">
-      <div class="cs-col-label">
-        <div class="cs-process-num">002</div>
-        <div class="cs-section-label">Refine Concepts</div>
-      </div>
-      <div class="cs-col-content">
-        <div class="cs-process-group">
-          <div class="cs-board">
-            <div class="cs-board-art">
-              <img class="cs-process-img" src="process-refine-concepts.png" alt="Refining the watch face: block-letter 10:09 type studies built up into 3D, three pattern backgrounds, the type set on each pattern, and the three finished watch faces on black">
-              <button type="button" class="cs-board-hit" data-src="process-refine-piece-1.png" aria-label="Enlarge: Type study 1: flat block lettering" style="left:0.07%;top:3.69%;width:23.79%;height:3.36%"></button>
-              <button type="button" class="cs-board-hit" data-src="process-refine-piece-2.png" aria-label="Enlarge: Type study 2: block lettering with depth" style="left:29.21%;top:3.32%;width:24.57%;height:3.73%"></button>
-              <button type="button" class="cs-board-hit" data-src="process-refine-piece-3.png" aria-label="Enlarge: Type study 3: final 3D lettering" style="left:14.07%;top:8.99%;width:28.00%;height:4.90%"></button>
-              <button type="button" class="cs-board-hit" data-src="process-refine-piece-4.png" aria-label="Enlarge: Pattern 1: checkerboard" style="left:65.50%;top:0.33%;width:12.43%;height:7.31%"></button>
-              <button type="button" class="cs-board-hit" data-src="process-refine-piece-5.png" aria-label="Enlarge: Pattern 2: purple swirl" style="left:79.29%;top:0.00%;width:16.00%;height:8.07%"></button>
-              <button type="button" class="cs-board-hit" data-src="process-refine-piece-6.png" aria-label="Enlarge: Pattern 3: black and white swirl" style="left:67.93%;top:8.48%;width:25.71%;height:7.23%"></button>
-              <button type="button" class="cs-board-hit" data-src="process-refine-piece-7.png" aria-label="Enlarge: Type on pattern 1: green and pink" style="left:2.21%;top:26.96%;width:31.57%;height:18.49%"></button>
-              <button type="button" class="cs-board-hit" data-src="process-refine-piece-8.png" aria-label="Enlarge: Type on pattern 2: purple and yellow" style="left:33.93%;top:26.96%;width:31.43%;height:18.49%"></button>
-              <button type="button" class="cs-board-hit" data-src="process-refine-piece-9.png" aria-label="Enlarge: Type on pattern 3: black and white" style="left:65.50%;top:26.96%;width:31.43%;height:18.49%"></button>
-              <button type="button" class="cs-board-hit" data-src="process-refine-piece-10.png" aria-label="Enlarge: Watch face 1: green and pink" style="left:0.00%;top:60.07%;width:31.36%;height:18.63%"></button>
-              <button type="button" class="cs-board-hit" data-src="process-refine-piece-11.png" aria-label="Enlarge: Watch face 2: purple and yellow" style="left:34.64%;top:60.07%;width:31.57%;height:18.63%"></button>
-              <button type="button" class="cs-board-hit" data-src="process-refine-piece-12.png" aria-label="Enlarge: Watch face 3: orange and purple" style="left:68.64%;top:60.07%;width:31.36%;height:18.63%"></button>
-            </div>
-            <p class="cs-text cs-board-note" style="top: 16%; height: 10.5%;">For the typeface, I started with simple block lettering and then added 3D elements to create depth and dimension. For the background of the typeface I played around with different 3D tools in Illustrator until I created 3 cohesive, but visually distinct designs.</p>
-            <p class="cs-text cs-board-note" style="top: 46.5%; height: 13%;">Once I finished both elements I put the type on the patterned background and varied the color of the type to appropriately match with the background.</p>
-            <p class="cs-text cs-board-note" style="top: 79.5%; height: 20%;">To finalize the design, I used a clipping mask of the patterned designs over the clock-face element of the watch, and then decided to go with just black/white for the background and readable elements to contrast the fun and colorful design of the actual moving watch face.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
+    <!-- 003 TYPEFACE -->
     <div class="cs-body">
       <div class="cs-col-label">
         <div class="cs-process-num">003</div>
+        <div class="cs-section-label">Typeface</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <p class="cs-text">For the typeface, I started with simple block lettering, then added 3D elements to give it depth and dimension.</p>
+          <div class="cs-ba is-3">
+            <figure><figcaption>1 · Blocks</figcaption><img class="cs-process-img is-zoomable" src="process-refine-piece-1.png" alt="10:09 in flat white block lettering"></figure>
+            <figure><figcaption>2 · Depth</figcaption><img class="cs-process-img is-zoomable" src="process-refine-piece-2.png" alt="The same 10:09 with a first 3D edge added to each character"></figure>
+            <figure class="is-after"><figcaption>3 · 3D</figcaption><img class="cs-process-img is-zoomable" src="process-refine-piece-3.png" alt="10:09 in the finished 3D block type, each character drawn as an outlined block"></figure>
+          </div>
+        </div>
+        <div class="cs-process-group">
+          <p class="cs-text">Along the way I tried other kinds of 3D in Illustrator: isometric blocks, an impossible triangle and an extruded, slanted 10:09.</p>
+          <div class="cs-ba is-solo is-left">
+            <figure><figcaption>Experiments</figcaption><img class="cs-process-img is-zoomable" src="aw-type-experiments.webp" alt="An Illustrator artboard of 3D experiments: an impossible triangle, stacked isometric blocks, and 10:09 in pink extruded, slanted letters"></figure>
+          </div>
+        </div>
+        <div class="cs-process-group">
+          <p class="cs-text">The date got the same treatment. I only drew the characters the face shows, since this was a concept and not a typeface to publish.</p>
+          <img class="cs-process-img is-medium is-zoomable" src="aw-date-type.webp" alt="OCT 10 in flat white block letters, and below it the same letters in the 3D block style">
+        </div>
+      </div>
+    </div>
+
+    <!-- 004 PATTERNS -->
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">004</div>
+        <div class="cs-section-label">Patterns</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <p class="cs-text">For the background of the typeface, I played around with different 3D tools in Illustrator until I had three designs that were cohesive but visually distinct: a checkerboard, a spiral of squares and warped stripes.</p>
+          <img class="cs-process-img is-medium is-zoomable" src="aw-patterns-wip.webp" alt="Patterns in progress: warped black stripes, a green and pink checkerboard, and a spiral of rotated purple squares">
+        </div>
+      </div>
+    </div>
+
+    <!-- 005 PUTTING IT TOGETHER -->
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">005</div>
+        <div class="cs-section-label">Putting It Together</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <p class="cs-text">Once both were finished, I put the type on the patterns and changed the color of the type to match each background.</p>
+          <div class="cs-ba is-3">
+            <figure><figcaption>Green &amp; pink</figcaption><img class="cs-process-img is-zoomable" src="process-refine-piece-7.png" alt="10:09 in black 3D type over the warped green and pink checkerboard"></figure>
+            <figure><figcaption>Blue &amp; yellow</figcaption><img class="cs-process-img is-zoomable" src="process-refine-piece-8.png" alt="10:09 in white 3D type over the blue and yellow spiral"></figure>
+            <figure><figcaption>Black &amp; white</figcaption><img class="cs-process-img is-zoomable" src="process-refine-piece-9.png" alt="10:09 in orange 3D type over the warped black and white stripes"></figure>
+          </div>
+        </div>
+        <div class="cs-process-group">
+          <p class="cs-text">I also tried a layout with the pattern in a square window behind the hands, and the time, date and weather around it. I didn&rsquo;t use it.</p>
+          <div class="cs-ba is-solo is-left">
+            <figure><figcaption>A layout I tried</figcaption><img class="cs-process-img is-zoomable is-framed" src="aw-layout-dropped.webp" alt="An alternate layout: 10:09 at the top right, the checkerboard pattern in a square with analog hands, OCT 10 and the weather running down the right edge"></figure>
+          </div>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Keeping it readable</div>
+          <p class="cs-text">To finish the design, I used the patterns as a clipping mask over the clock-face elements of the watch: the rim, the ticks and the hands. I went with just black and white for the background and the parts you read, to contrast with the fun, colorful moving parts of the face.</p>
+          <div class="cs-ba">
+            <figure><figcaption>1 · Black and white</figcaption><img class="cs-process-img is-zoomable" src="aw-bw-mockup.webp" alt="The watch face in plain black and white on an Apple Watch mockup: white rim, ticks and hands, the 3D time, the weather and OCT 10"></figure>
+            <figure class="is-after"><figcaption>2 · Patterns clipped in</figcaption><img class="cs-process-img is-zoomable" src="process-refine-piece-10.png" alt="The same face with the green and pink pattern clipped into the rim, ticks and hands, and the time, weather and date still white on black"></figure>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 006 FINAL DESIGN -->
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">006</div>
         <div class="cs-section-label">Final Design</div>
       </div>
       <div class="cs-col-content">
         <div class="cs-process-group">
-          <img class="cs-process-img is-zoomable" src="watch_1.png" alt="The three finished watch faces, in green and pink, orange and purple, and blue and yellow, shown on Apple Watch mockups">
+          <p class="cs-text">One face, three colorways, one for each pattern.</p>
+          <img class="cs-process-img is-zoomable" src="watch_2.png" alt="The three finished faces side by side: green and pink, orange and purple, and blue and yellow">
+        </div>
+        <div class="cs-process-group">
+          <p class="cs-text">The mockup animation, made in After Effects: the second hand sweeps and the time ticks over.</p>
+          <video class="cs-process-video" src="watch_4.mp4" autoplay loop muted playsinline aria-label="Animation: the green and pink face on an Apple Watch, the second hand sweeping as the time changes from 10:09 to 10:10"></video>
+        </div>
+        <div class="cs-process-group">
+          <p class="cs-text">I mocked the design up on photos of people wearing Apple Watches to see how it looked on a wrist.</p>
+          <img class="cs-process-img is-medium is-zoomable" src="watch_3.png" alt="A person in an orange sweater tapping an Apple Watch showing the face">
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Critique</div>
+          <p class="cs-text">In class critiques, people said they liked how cohesive the three faces were as a set, and the design elements themselves: the blocky text and the blocky shapes.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 007 WHAT I'D CHANGE -->
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">007</div>
+        <div class="cs-section-label">What I&rsquo;d Change</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <div class="cs-h">Test it at real size</div>
+          <p class="cs-text">I only saw the face on mockup photos. A watch face gets read in a quick glance at a small screen, so next time I&rsquo;d check it on a real watch, or on a phone held at arm&rsquo;s length.</p>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Keep the hands off the numbers</div>
+          <p class="cs-text">The hour and minute hands sweep across the big digits, so for part of every hour they cover the time they&rsquo;re showing. I&rsquo;d shorten the hands or move the digits out of their path.</p>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Draw the full set</div>
+          <p class="cs-text">I only drew the characters the face shows. A working face needs every digit from 0 to 9 and every month, so that&rsquo;s the next part of the typeface I&rsquo;d draw.</p>
         </div>
       </div>
     </div>
@@ -1507,35 +1697,25 @@
   <div class="artworks-section">
     <div class="cs-chapter"><span class="cs-chapter-title">Project Gallery</span></div>
     <div class="artworks-grid" id="artwork-grid">
-
-      <!-- Card 1 -->
       <div class="artwork-card">
-        <img class="artwork-card-img" src="watch_1.png" alt="Image 1">
+        <img class="artwork-card-img" src="watch_1.png" alt="The three faces on Apple Watch mockups">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
-
-      <!-- Card 2 -->
       <div class="artwork-card">
-        <img class="artwork-card-img" src="watch_2.png" alt="Image 2">
+        <img class="artwork-card-img" src="watch_2.png" alt="The three faces side by side">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
-
-      <!-- Card 3 -->
       <div class="artwork-card">
-        <img class="artwork-card-img" src="watch_3.png" alt="Image 3">
+        <img class="artwork-card-img" src="watch_3.png" alt="The face on a wrist">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
-
-      <!-- Card 4 -->
       <div class="artwork-card">
-        <video class="artwork-card-img" src="watch_4.mp4" autoplay loop muted playsinline></video>
+        <video class="artwork-card-img" src="watch_4.mp4" autoplay loop muted playsinline aria-label="Animation of the green and pink face"></video>
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
-
     </div>
   </div>
 </div>
-
 
 <!-- ── FOOTER ── -->
 <footer>
@@ -1545,7 +1725,7 @@
     <div class="footer-links">
       <span class="footer-copy">© 2026 Lex Rubin</span>
       <a href="https://www.linkedin.com/in/lex-rubin-21093a306/" target="_blank">LinkedIn<span class="footer-arrow" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
-      <a href="/">Home Page</a>
+      <a href="/work/">Home Page</a>
       <a href="#" class="footer-top" onclick="window.scrollTo({top:0,behavior:'smooth'}); return false;">Back to Top</a>
     </div>
     <button class="footer-scroll-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">⇕</button>

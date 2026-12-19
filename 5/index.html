@@ -1,0 +1,3046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CrosswordLeague</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #000000;
+      --white: #f0ede8;
+      --gray: #aaa;
+      --border: rgba(255,255,255,0.1);
+      --accent: #ffffff;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      /* no sideways scrolling on any page: cards that tilt or drift (the card deck, the scroll wind)
+         can poke past the screen edge mid-animation. clip, unlike hidden, doesn't break the sticky header;
+         hidden on html is the fallback for older Safari (on the root it doesn't affect sticky either) */
+      overflow-x: hidden;
+      overflow-x: clip;
+    }
+    body { overflow-x: clip; }
+
+    /* ── CUSTOM SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 12px; height: 12px; }
+    ::-webkit-scrollbar-track { background: #000; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.16);
+      border: 3px solid #000;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.55); }
+    ::-webkit-scrollbar-corner { background: #000; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      min-height: 100vh;
+      padding-top: 110px;   /* room for the fixed header */
+    }
+
+    /* ── NAV ── */
+    /* fixed (not sticky) so it stays on the screen's top edge when a phone's bounce pulls the page down */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      /* line the logo and links up with the 900px content column at any screen width */
+      padding: 0 max(4rem, calc((100% - 900px) / 2));
+      height: 110px;
+      background: var(--black);
+      border-bottom: 1px solid var(--border);
+      animation: fadeDown 0.5s ease forwards;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to   { opacity: 1; }
+    }
+
+    .logo { position: relative; display: flex; }
+    #logo-default, #logo-hover { transition: opacity 0.3s ease; }
+    #logo-hover { position: absolute; top: 0; left: 0; }
+
+    .logo-text {
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--white);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .logo-text:hover { color: var(--accent); }
+
+    .nav-links { display: flex; gap: 2.5rem; }
+    @media (max-width: 1000px) { .nav-links { gap: 1.5rem; } }   /* room for five links next to the logo */
+    .nav-links a {
+      text-decoration: none;
+      color: #444;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 1px;
+      background: #aaa;
+      transition: width 0.3s ease;
+    }
+    .nav-links a:hover { color: #aaa; }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-links a.active { color: #aaa; }
+    .nav-links a.active::after { width: 100%; background: #aaa; }
+    .nav-link-icon {
+      display: inline-block;
+      margin-left: 5px;
+      font-size: 0.95em;
+      line-height: 1;
+      letter-spacing: 0;
+      opacity: 0;
+      transform: translate(-4px, 2px) scale(0.85);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .nav-links a:hover .nav-link-icon { opacity: 1; transform: translate(0, 0) scale(1); }
+
+    /* ── PAGE WRAPPER ── */
+    .page-wrapper { padding: 0 4rem; max-width: 1350px; margin: 0 auto; }
+
+    .content-col {
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      background: var(--black);
+    }
+
+    /* ── HERO HEADER ── */
+    .artwork-hero {
+      max-width: 900px;
+      margin: 0 auto;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.1s forwards;
+      background: var(--black);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; }
+    }
+
+    .artwork-label {
+      border-bottom: 1px solid var(--border);
+      padding: 1.8rem 2.5rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.45em;
+      text-transform: uppercase;
+      color: #444;
+      font-weight: 400;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .artwork-label-count {
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      color: #333;
+    }
+
+    .artwork-title-row {
+      padding: 3rem 2.5rem;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .hero-type {
+      margin-top: 0.7rem;
+      font-size: 0.68rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #555;
+      font-weight: 500;
+    }
+
+    .hero-tags-col { display: flex; flex-direction: column; align-items: flex-end; }
+
+    .hero-tools {
+      margin-top: 0.9rem;
+      color: #777;
+      font-size: 0.75rem;
+    }
+    .hero-tools strong { color: #999; font-weight: 500; }
+
+    .artwork-main-title {
+      font-size: 2.1rem;
+      font-weight: 600;
+      color: #ccc;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      max-width: 32rem;
+    }
+
+    /* description on its own line below the project name, a touch dimmer */
+    .title-sub {
+      display: block;
+      opacity: 0.68;
+    }
+
+    /* ── HERO SUMMARY ── */
+    .hero-summary { padding: 1.75rem 2.5rem 2rem; }
+    .hero-subtitle {
+      font-size: 0.95rem;
+      line-height: 1.75;
+      color: #888;
+      font-weight: 400;
+      max-width: 34rem;
+    }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 0.6rem; flex-shrink: 0; justify-content: flex-end; }
+    .hero-tag {
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #999;
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.8rem;
+      white-space: nowrap;
+    }
+
+    .artwork-subtitle {
+      font-size: 0.85rem;
+      color: #555;
+      line-height: 1.9;
+      font-weight: 400;
+    }
+
+    /* ── FILTER BAR ── */
+    .filter-bar {
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      overflow-x: auto;
+      scrollbar-width: none;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.2s forwards;
+      background: var(--black);
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+
+    .filter-btn {
+      flex-shrink: 0;
+      padding: 1.2rem 2rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #444;
+      background: none;
+      border: none;
+      border-right: 1px solid var(--border);
+      transition: color 0.2s, background 0.2s;
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+    }
+    .filter-btn:last-child { border-right: none; }
+    .filter-btn:hover { color: #aaa; }
+    .filter-btn.active { color: var(--white); background: rgba(255,255,255,0.03); }
+
+    /* ── SECTION ARROWS ── */
+    .section-arrows {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.25s forwards;
+      background: var(--black);
+    }
+    .arrow-cell {
+      display: flex; align-items: center; justify-content: center;
+      padding: 1.6rem 0; color: #333; font-size: 0.9rem;
+      border-right: 1px solid var(--border);
+    }
+    .arrow-cell:last-child { border-right: none; }
+
+    /* ── ARTWORK GRID ── */
+    .artworks-section {
+      max-width: 900px;
+      margin: 0 auto;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.3s forwards;
+      background: var(--black);
+    }
+
+    .artworks-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .artwork-card {
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      background: #050505;
+    }
+    .artwork-card:nth-child(1n) { border-right: none; }
+    .artwork-card:last-child { border-bottom: none; }
+    .artwork-card:last-child { border-bottom: none; }
+
+    .artwork-card-img {
+      width: 100%;
+      aspect-ratio: 16/7;
+      object-fit: cover;
+      display: block;
+      filter: brightness(0.75) blur(0.5px);
+      transition: filter 0.5s ease, transform 0.6s ease;
+    }
+
+    .artwork-card-placeholder {
+      width: 100%;
+      aspect-ratio: 16/7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      color: #1e1e1e;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      border: 1px dashed #111;
+      background: #030303;
+      transition: border-color 0.3s, color 0.3s;
+    }
+    .artwork-card:hover .artwork-card-placeholder {
+      border-color: #222;
+      color: #333;
+    }
+    .artwork-card-placeholder svg { opacity: 0.15; }
+
+    .artwork-card:hover .artwork-card-img {
+      filter: brightness(1) blur(0px);
+      transform: scale(1.03);
+    }
+
+    .artwork-card-overlay {
+      position: absolute;
+      inset: 0;
+      background: transparent;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 1.4rem;
+    }
+    .artwork-card:hover .artwork-card-overlay { opacity: 1; }
+
+    .artwork-card-title {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--white);
+      letter-spacing: 0.04em;
+      margin-bottom: 0.3rem;
+      transform: translateY(6px);
+      transition: transform 0.3s ease;
+    }
+    .artwork-card:hover .artwork-card-title { transform: translateY(0); }
+
+    .artwork-card-meta {
+      font-size: 0.65rem;
+      color: rgba(240,237,232,0.5);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transform: translateY(6px);
+      transition: transform 0.35s ease;
+    }
+    .artwork-card:hover .artwork-card-meta { transform: translateY(0); }
+
+    /* ── FEATURED WORK ── */
+    .featured-section {
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.35s forwards;
+      margin-top: 3rem;
+      background: var(--black);
+    }
+
+    .featured-label {
+      border-bottom: 1px solid var(--border);
+      padding: 1.8rem 2.5rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.45em;
+      text-transform: uppercase;
+      color: #444;
+      font-weight: 400;
+    }
+
+    .featured-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .featured-img-col {
+      border-right: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+      background: #050505;
+      min-height: 340px;
+    }
+
+    .featured-img-col-placeholder {
+      width: 100%;
+      height: 100%;
+      min-height: 340px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      color: #1e1e1e;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      border: 1px dashed #111;
+    }
+    .featured-img-col-placeholder svg { opacity: 0.15; }
+
+    .featured-img-col img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: brightness(0.8);
+      transition: filter 0.5s ease, transform 0.6s ease;
+    }
+    .featured-img-col:hover img {
+      filter: brightness(1);
+      transform: scale(1.03);
+    }
+
+    .featured-info-col {
+      padding: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .featured-tag {
+      font-size: 0.7rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: #444;
+      margin-bottom: 1.2rem;
+    }
+
+    .featured-title {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: var(--white);
+      line-height: 1.2;
+      margin-bottom: 1.4rem;
+    }
+
+    .featured-desc {
+      font-size: 0.85rem;
+      line-height: 1.85;
+      color: #666;
+      flex: 1;
+      margin-bottom: 2rem;
+    }
+
+    .featured-desc strong { color: #999; font-weight: 500; }
+
+    .featured-details {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1.4rem;
+    }
+
+    .featured-detail-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+    }
+    .featured-detail-label { color: #444; text-transform: uppercase; letter-spacing: 0.15em; font-size: 0.68rem; }
+    .featured-detail-val { color: #777; }
+
+    /* ── MEDIUM STATS ── */
+    .stats-section {
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.4s forwards;
+      background: var(--black);
+    }
+
+    .stat-cell {
+      padding: 2.2rem 2rem;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .stat-cell:last-child { border-right: none; }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--white);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #444;
+    }
+
+    /* ── PROCESS TICKER ── */
+    .ticker-section {
+      border: 1px solid var(--border);
+      margin-top: 3rem;
+      margin-bottom: 4rem;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.45s forwards;
+      background: var(--black);
+    }
+
+    .ticker-row {
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      height: 52px;
+    }
+    .ticker-row:last-child { border-bottom: none; }
+
+    .ticker-label {
+      flex-shrink: 0;
+      width: 180px;
+      padding: 0 1.5rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #aaa;
+      font-weight: 600;
+      border-right: 1px solid var(--border);
+      height: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .ticker-track {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+      height: 100%;
+      mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+    }
+
+    .ticker-inner {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      white-space: nowrap;
+      will-change: transform;
+    }
+
+    .ticker-row:nth-child(1) .ticker-inner { animation: tickerLeft 22s linear infinite; }
+    .ticker-row:nth-child(2) .ticker-inner { animation: tickerRight 28s linear infinite; }
+    .ticker-row:nth-child(3) .ticker-inner { animation: tickerLeft 20s linear infinite; }
+
+    @keyframes tickerLeft {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes tickerRight {
+      0%   { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.2rem;
+      padding: 0 1.6rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      color: #555;
+      text-transform: uppercase;
+    }
+    .ticker-dot {
+      width: 3px; height: 3px;
+      border-radius: 50%;
+      background: #333;
+      flex-shrink: 0;
+    }
+    .ticker-item.highlight { color: #999; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--black);
+      padding: 0;
+      position: relative;
+      text-align: center;
+    }
+
+    .footer-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2.5rem 0 3.5rem;
+      gap: 1.4rem;
+    }
+
+    .footer-reached {
+      font-style: italic;
+      font-size: 1rem;
+      color: #444;
+      letter-spacing: 0.90em;
+      word-spacing: 1.3em;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 4rem;
+      font-size: 0.85rem;
+      color: #444;
+      letter-spacing: 0.1em;
+      word-spacing: 0.7em;
+    }
+
+    .footer-bottom span {
+      font-style: normal;
+    }
+
+    .footer-bottom a {
+      color: #444;
+      /* underline drawn as one line under the whole link: iOS Safari leaves gaps
+         under the wide word spacing when it's a text-decoration */
+      text-decoration: none;
+      background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat;
+      padding-bottom: 3px;
+      font-style: normal;
+      letter-spacing: 0.1em;
+      word-spacing: 0.7em;
+      transition: color 0.2s;
+    }
+    .footer-bottom a:hover { color: #888; }
+
+    .footer-scroll-btn { display: none; }
+
+
+    .artwork-enlarge-label {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%) translateY(6px);
+      background: rgba(0,0,0,0.72);
+      color: var(--white);
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border: 1px solid rgba(255,255,255,0.18);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 20;
+      pointer-events: none;
+    }
+    .artwork-card:hover .artwork-enlarge-label {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    /* ── HIDDEN FILTER STATE ── */
+
+    .artwork-card[data-hidden="true"] { display: none; }
+
+    /* ── CASE STUDY ── */
+    .case-study-section {
+      max-width: 900px;
+      margin: 0 auto;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.28s forwards;
+      background: var(--black);
+    }
+    .cs-meta-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+    }
+    .cs-meta-cell {
+      padding: 1.6rem 1.5rem;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .cs-meta-cell:last-child { border-right: none; }
+    .cs-meta-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #444;
+    }
+    .cs-meta-val {
+      font-size: 0.85rem;
+      color: #888;
+      font-weight: 400;
+    }
+    .cs-body {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      border-bottom: 1px solid var(--border);
+    }
+    .cs-body:last-child { border-bottom: none; }
+
+    /* ── CHAPTER HEADER (Process / Gallery dividers) ── */
+    .cs-chapter {
+      padding: 1.3rem 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .cs-chapter-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #aaa;
+      letter-spacing: 0.02em;
+    }
+
+    .cs-col-label {
+      border-right: 1px solid var(--border);
+      padding: 2rem 1.5rem;
+    }
+    .cs-process-num {
+      font-size: 1.5rem;
+      font-weight: 300;
+      color: #3a3a3a;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .cs-section-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #444;
+      font-weight: 600;
+    }
+    .cs-col-content { padding: 2rem; }
+    .cs-process-img { display: block; width: 100%; height: auto; margin-top: 1.25rem; }
+    .cs-process-img.is-medium { max-width: 600px; margin-left: auto; margin-right: auto; }
+    .cs-process-img.is-narrow { max-width: 360px; margin-left: auto; margin-right: auto; }
+    .cs-process-img.is-zoomable { outline: 1px solid transparent; outline-offset: 2px; transition: outline-color 0.2s ease, background-color 0.2s ease; }
+    .cs-process-img.is-zoomable:hover { outline-color: rgba(255,255,255,0.22); background-color: rgba(255,255,255,0.03); }
+    .cs-process-img-link { display: block; margin: 1.25rem auto 0; outline: 1px solid transparent; outline-offset: 2px; transition: outline-color 0.2s ease, transform 0.3s ease; }
+    .cs-process-img-link.is-narrow { max-width: 360px; }
+    .cs-process-img-link .cs-process-img { margin-top: 0; }
+    .cs-process-img-link:hover { outline-color: rgba(255,255,255,0.22); transform: translateY(-4px); }
+    .cs-mockup-link {
+      display: inline-block;
+      margin-top: 1.75rem;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #ccc;
+      text-decoration: none;
+    }
+    .cs-mockup-arrow { display: inline-block; transition: transform 0.3s ease; }
+    .cs-mockup-link:hover .cs-mockup-arrow { transform: translateX(8px); }
+    .cs-mockup-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2.5rem;
+      margin-top: 1.75rem;
+      padding-right: 1.5rem;
+    }
+    .cs-mockup-row .cs-mockup-link { margin-top: 0; }
+    .cs-mockup-row .cs-process-img-link { flex: 0 1 360px; margin: 0; }
+    .cs-mockup-sub { font-size: 0.78rem; color: #555; line-height: 1.9; letter-spacing: 0.04em; margin-top: 0.35rem; }
+    .cs-caption-frame {
+      display: inline-block;
+      border-top: 1px solid var(--accent);
+      border-right: 1px solid var(--accent);
+      padding: 0.9rem 1.5rem 0 0;
+    }
+    .cs-process-group + .cs-process-group {
+      margin-top: 2.5rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+    }
+    .cs-text {
+      font-size: 0.875rem;
+      line-height: 1.9;
+      color: #666;
+      font-weight: 400;
+    }
+    .cs-text strong { color: #999; font-weight: 500; }
+    .cs-brief {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem 2.5rem;
+      max-width: 34rem;
+    }
+    @media (max-width: 480px) { .cs-brief { grid-template-columns: 1fr; gap: 1.5rem; } }
+    .cs-brief-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #666;
+      font-weight: 500;
+      margin-bottom: 0.75rem;
+    }
+    .cs-brief-value {
+      font-size: 1.05rem;
+      line-height: 1.35;
+      text-transform: uppercase;
+      color: #ccc;
+      font-weight: 400;
+    }
+    .cs-client { max-width: 34rem; margin-top: 2.75rem; }
+    .cs-client-title {
+      font-size: 1.05rem;
+      text-transform: uppercase;
+      color: #ccc;
+      font-weight: 400;
+      margin-bottom: 0.75rem;
+    }
+    .cs-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding: 0;
+    }
+    .cs-list li {
+      font-size: 0.875rem;
+      line-height: 1.8;
+      color: #666;
+    }
+    .cs-list li strong { color: #999; font-weight: 500; }
+    .cs-tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      padding: 1.4rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .cs-tag {
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #999;
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.8rem;
+      white-space: nowrap;
+    }
+
+    @media (pointer: coarse) { .cursor, .cursor-ring { display: none !important; } }
+    a, button { pointer-events: auto; }
+
+    .cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: #fff;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      mix-blend-mode: difference;
+      filter: grayscale(1);
+      transition: width 0.35s cubic-bezier(0.16,1,0.3,1),
+                  height 0.35s cubic-bezier(0.16,1,0.3,1),
+                  border-radius 0.35s, background 0.2s;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid #fff;
+      pointer-events: none;
+      z-index: 9997;
+      transform: translate(-50%, -50%);
+      opacity: 0.8;
+      mix-blend-mode: difference;
+      filter: grayscale(1);
+      transition: width 0.4s cubic-bezier(0.16,1,0.3,1),
+                  height 0.4s cubic-bezier(0.16,1,0.3,1),
+                  border-radius 0.4s, opacity 0.2s, border-width 0.2s;
+    }
+    .cursor.clicking { transform: translate(-50%, -50%) scale(0.6); }
+    /* ── NAV HAMBURGER ── */
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      background: none;
+      border: none;
+      padding: 0.5rem;
+      cursor: pointer;
+      z-index: 200;
+    }
+    .nav-hamburger span {
+      display: block;
+      width: 22px;
+      height: 1.5px;
+      background: #666;
+      transition: transform 0.3s ease, opacity 0.3s ease, background 0.2s;
+    }
+    .nav-hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); background: #aaa; }
+    .nav-hamburger.open span:nth-child(2) { opacity: 0; }
+    .nav-hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); background: #aaa; }
+
+    /* ── MOBILE NAV ── */
+    @media (max-width: 768px) {
+      nav { padding: 0 1.25rem; height: 70px; }
+      body { padding-top: 70px; }
+      #logo-link { max-width: 70px !important; max-height: 70px !important; overflow: hidden !important; }
+      .logo { width: 70px !important; height: 70px !important; }
+      .logo svg { width: 70px !important; height: 70px !important; }
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%; left: -1.25rem; right: -1.25rem;
+        background: #000;
+        border-bottom: 1px solid var(--border);
+        flex-direction: column;
+        gap: 0;
+        z-index: 150;
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 1.1rem 1.5rem 1.1rem 2.5rem; border-bottom: 1px solid var(--border); font-size: 0.8rem; }
+      .nav-links a::after { display: none; }
+      .nav-hamburger { display: flex; position: absolute; right: 1.25rem; top: 50%; transform: translateY(-50%); }
+      .footer-links { flex-wrap: wrap; gap: 0.9rem 1.75rem; justify-content: center; font-size: 0.78rem; word-spacing: 0.3em; }
+      .footer-links > * { white-space: nowrap; }
+      /* Back to Top leads and the © line comes last */
+      .footer-links > .footer-top { order: -1; }
+      .footer-links > .footer-copy { order: 1; }
+      .footer-reached { letter-spacing: 0.3em; word-spacing: 0.5em; font-size: 0.85rem; }
+
+      /* page layout */
+      .page-wrapper { padding: 0 0.75rem; }
+      .artwork-hero, .artworks-section, .case-study-section, .section-arrows { max-width: 100%; }
+
+      /* hero */
+      .artwork-title-row { padding: 2rem 1.5rem; flex-direction: column; align-items: flex-start; gap: 1.25rem; }
+      .artwork-main-title { font-size: 1.6rem; }
+      .hero-tags { justify-content: flex-start; }
+      .hero-tags-col { align-items: flex-start; }
+      .hero-summary { padding: 1.25rem 1.5rem 1.75rem; }
+      .hero-subtitle { font-size: 0.9rem; }
+
+      /* case study */
+      .cs-meta-cell { padding: 1.2rem 1rem; }
+      .cs-body { grid-template-columns: 1fr; }
+      .cs-col-label { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.05); padding: 1rem 1.25rem 0.5rem; }
+      .cs-col-content { padding: 1rem 1.25rem 1.5rem; }
+      .cs-chapter { padding: 1rem 1.25rem; }
+      .cs-mockup-row { flex-direction: column; align-items: flex-start; gap: 1.25rem; padding-right: 0; }
+      .cs-mockup-row .cs-process-img-link { flex: none; width: 100%; max-width: 360px; margin: 0 auto; }
+
+      /* footer */
+      .footer-bottom { padding: 2rem 1rem 2.5rem; }
+    }
+
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.92);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .lightbox.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .lightbox-inner {
+      display: block;
+      line-height: 0;
+      padding: 0;
+      margin: 0;
+      font-size: 0;
+    }
+    .lightbox-img {
+      display: block;
+      max-width: 90vw;
+      max-height: calc(90vh - 60px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+    .lightbox-placeholder {
+      display: contents;
+    }
+    .lightbox-placeholder svg { opacity: 0.2; }
+    /* ── BOTTOM NAV BAR ── */
+    .bottom-nav-wrap {
+      max-width: 1350px;
+      margin: 3rem auto 0;
+      padding: 0 4rem;
+    }
+
+    .bottom-nav {
+      display: flex;
+      border: 1px solid var(--border);
+      background: #000;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.5s forwards;
+    }
+
+    .bottom-nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 1.4rem 0.5rem;
+      text-decoration: none;
+      color: #444;
+      border-right: 1px solid var(--border);
+      transition: color 0.25s ease, background 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .bottom-nav-item:last-child { border-right: none; }
+
+    .bottom-nav-item::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.03);
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);
+    }
+    .bottom-nav-item:hover::before { transform: translateY(0); }
+
+    .bottom-nav-item:hover { color: var(--white); }
+
+    .bottom-nav-item svg {
+      width: 22px;
+      height: 22px;
+      transition: transform 0.3s cubic-bezier(0.16,1,0.3,1), stroke 0.25s;
+    }
+    .bottom-nav-item:hover svg { transform: translateY(-3px); }
+
+    .bottom-nav-item span {
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      font-family: 'Inter', sans-serif;
+      transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);
+    }
+    .bottom-nav-item:hover span { transform: translateY(-2px); }
+
+    /* ── AMBIENT BACKGROUND HALFTONE ── */
+    .bg-halftone {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.6s ease;
+    }
+  
+    /* SVGs have no built-in pixel size, so size them in the lightbox (board is ~1.17:1) */
+    .lightbox-img[src$=".svg"] { width: min(90vw, 1000px, calc((90vh - 60px) * 1.168)); height: auto; }
+
+    /* ── LIGHTBOX CLOSE: a horizontal strip under the image, same look as the slideshow arrows ── */
+    .lightbox .lightbox-close {
+      position: relative;
+      top: auto;
+      right: auto;
+      transform: none;
+      flex-shrink: 0;
+      width: 320px;
+      max-width: calc(100vw - 2rem);
+      height: 40px;
+      margin: 1rem auto 0;
+      border-radius: 3px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(0,0,0,0.55);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      cursor: pointer;
+      opacity: 0.85;
+      transition: background 0.2s, opacity 0.2s, border-color 0.2s;
+      z-index: 1002;
+    }
+    .lightbox .lightbox-close:hover { background: rgba(0,0,0,0.8); border-color: rgba(255,255,255,0.35); opacity: 1; }
+    .lightbox .lightbox-close:focus-visible { outline: 1px solid var(--white); outline-offset: 3px; }
+    @media (max-width: 768px) {
+      .lightbox .lightbox-close { width: 240px; height: 36px; }
+    }
+  
+    /* ── PAGE SCROLLBAR: drawn on the content column's right edge (desktop only) ── */
+    @media (pointer: fine) {
+      html { scrollbar-width: none; }
+      html::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    }
+    .page-scroll { position: fixed; width: 9px; z-index: 90; cursor: pointer; transition: width 0.2s ease; }
+    .page-scroll:hover, .page-scroll.dragging { width: 13.5px; }   /* grows outward from the column edge */
+    .page-scroll-thumb {
+      position: absolute; left: 0; top: 0; width: 100%;
+      background: rgba(255,255,255,0.16);
+      transition: background 0.2s;
+    }
+    /* little arrow triangles riding just above and below the thumb */
+    .page-scroll-thumb::before, .page-scroll-thumb::after {
+      content: ""; position: absolute; left: 0; width: 100%; height: 6px;
+      background: inherit;
+      transition: height 0.2s ease;
+    }
+    /* when the bar widens 1.5x the triangles grow 1.5x taller too, tips moving outward */
+    .page-scroll:hover .page-scroll-thumb::before, .page-scroll:hover .page-scroll-thumb::after,
+    .page-scroll.dragging .page-scroll-thumb::before, .page-scroll.dragging .page-scroll-thumb::after { height: 9px; }
+    .page-scroll-thumb::before { bottom: calc(100% + 4px); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+    .page-scroll-thumb::after  { top: calc(100% + 4px);    clip-path: polygon(0 0, 100% 0, 50% 100%); }
+    .page-scroll:hover .page-scroll-thumb { background: #3a3a3a; }   /* the resting grey, made opaque and a little brighter */
+    .page-scroll.dragging .page-scroll-thumb { background: #444; }
+    footer { position: relative; z-index: 95; }   /* the footer covers the bar at the bottom, like the header at the top */
+    footer.pinned { position: fixed; left: 0; right: 0; }   /* during a bounce past the bottom (top set by script) */
+    body.scroll-dragging { user-select: none; -webkit-user-select: none; }
+  
+    /* project description, above the tags */
+    .hero-desc {
+      margin: 0 0 1rem;
+      max-width: 23rem;
+      color: #9a9a9a;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      text-align: right;
+      text-wrap: balance;
+    }
+    @media (max-width: 768px) { .hero-desc { text-align: left; max-width: none; } }
+  
+    /* cover image across the top of the title card: the home thumbnail, a little shorter */
+    .project-cover {
+      display: block;
+      width: 100%;
+      aspect-ratio: 3 / 1;
+      object-fit: cover;
+      object-position: center;
+      border-bottom: 1px solid var(--border);
+    }
+    @media (max-width: 768px) { .project-cover { aspect-ratio: 8 / 3; } }
+    /* the cover links back to the home page */
+    .project-cover-link { display: block; position: relative; cursor: pointer; }
+    /* hover label, same as the home thumbnails' "View Project" */
+    .cover-label {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%) translateY(6px);
+      background: rgba(0, 0, 0, 0.72);
+      color: #f0ede8;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 20;
+      pointer-events: none;
+    }
+    .project-cover-link:hover .cover-label, .project-cover-link:focus-visible .cover-label {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .project-cover-link .project-cover { transition: filter 0.3s ease; }
+    .project-cover-link:hover .project-cover { filter: brightness(1.12); }
+    .project-cover-link:focus-visible { outline: 1px solid var(--white); outline-offset: -2px; }   /* full banner on phones, like the home thumbnails */
+  
+    /* footer LinkedIn: the arrow slides in on hover, sitting just past the word so the row doesn't shift */
+    .footer-bottom a:has(.footer-arrow) { position: relative; }
+    .footer-arrow {
+      position: absolute;
+      left: 100%;
+      bottom: 0;
+      margin-left: 0.3em;
+      opacity: 0;
+      transform: translate(-4px, 2px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      pointer-events: none;
+    }
+    .footer-bottom a:hover .footer-arrow { opacity: 1; transform: translate(0, 0); }
+  
+    /* ── PROJECT GALLERY: endless horizontal scroller, pauses on hover ── */
+    .artworks-grid.marquee { display: block; overflow: hidden; }
+    .marquee-track { display: flex; width: max-content; animation: gallery-marquee var(--marquee-dur, 60s) linear infinite; }
+    .artworks-grid.marquee:hover .marquee-track { animation-play-state: paused; }
+    /* the gallery can be dragged: open hand over it, closed while dragging */
+    .artworks-grid.marquee { touch-action: pan-y; cursor: grab; }
+    .artworks-grid.marquee.dragging, .artworks-grid.marquee.dragging * { cursor: grabbing !important; user-select: none; }
+    /* arrows over the ends of the gallery row, same look as the home Artwork arrows */
+    .artworks-grid.marquee { position: relative; }
+    .marquee-btn {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 5;
+      width: 52px; height: 96px; border-radius: 3px;
+      border: 1px solid rgba(255,255,255,0.18); background: rgba(0,0,0,0.55);
+      color: var(--white); font-size: 1.1rem; font-family: 'Inter', sans-serif;
+      display: flex; align-items: center; justify-content: center; padding: 0;
+      cursor: pointer; opacity: 0.85; transition: background 0.2s, opacity 0.2s, border-color 0.2s;
+    }
+    .marquee-btn:hover { background: rgba(0,0,0,0.8); border-color: rgba(255,255,255,0.35); opacity: 1; }
+    .marquee-prev { left: 8px; }
+    .marquee-next { right: 8px; }
+    @media (max-width: 768px) { .marquee-btn { width: 38px; height: 64px; font-size: 0.9rem; } }
+    @keyframes gallery-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .marquee-track .artwork-card {
+      flex: 0 0 auto;
+      width: 360px;
+      border: 0 !important;
+      border-right: 1px solid var(--border) !important;
+      grid-column: auto !important;
+    }
+    .marquee-track .artwork-card-img,
+    .marquee-track .slideshow-img {
+      width: 100% !important;
+      height: 270px !important;
+      aspect-ratio: auto !important;
+      object-fit: cover;
+    }
+    .marquee-track .slideshow-btn, .marquee-track .slideshow-counter { display: none; }
+    @media (max-width: 768px) {
+      .marquee-track .artwork-card { width: 240px; }
+      .marquee-track .artwork-card-img, .marquee-track .slideshow-img { height: 180px !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .marquee-track { animation: none; }
+    }
+      /* up-right "opens elsewhere" arrow: drawn, so phones don't swap in the emoji */
+    .ur-arrow { display: inline-block; width: 0.78em; height: 0.78em; vertical-align: -0.04em; }
+  
+    /* ── GALLERY LIGHTBOX ARROWS (same look as the home page artwork lightbox) ── */
+    .lightbox .lb-g-btn {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 56px; height: 140px; border-radius: 3px;
+      border: 1px solid rgba(255,255,255,0.18); background: rgba(0,0,0,0.55);
+      color: var(--white); font-size: 1.4rem; font-family: 'Inter', sans-serif;
+      display: none; align-items: center; justify-content: center; padding: 0;
+      cursor: pointer; opacity: 0.85; z-index: 1001;
+      transition: background 0.2s, opacity 0.2s, border-color 0.2s;
+    }
+    .lightbox.lb-gallery .lb-g-btn { display: flex; }
+    .lightbox .lb-g-btn:hover { background: rgba(0,0,0,0.8); border-color: rgba(255,255,255,0.35); opacity: 1; }
+    .lightbox .lb-g-prev { left: calc(50% - min(500px, 50%) + 24px); }
+    .lightbox .lb-g-next { right: calc(50% - min(500px, 50%) + 24px); }
+    @media (max-width: 768px) {
+      .lightbox .lb-g-btn { width: 38px; height: 88px; font-size: 1.1rem; }
+      .lightbox .lb-g-prev { left: 10px; }
+      .lightbox .lb-g-next { right: 10px; }
+    }
+  
+    /* a closed lightbox never catches clicks (the global a, button rule would otherwise leave its buttons live) */
+    .lightbox:not(.open), .lightbox:not(.open) * { pointer-events: none !important; }
+      /* ── HERO LAYOUT: title + description side by side (the description is sized to match the
+       title's height, see HERO DESCRIPTION FIT), then tags, tools and project type in one centred row ── */
+    .artwork-title-row { align-items: flex-start; padding-bottom: 1.1rem; gap: 2.5rem; }
+    .artwork-title-row .hero-title-col { flex: 1 1 auto; }
+    .artwork-title-row .hero-desc { flex: 0 0 min(25rem, 44%); margin: 0; max-width: none; line-height: 1.45; text-align: right; }
+    /* tags flush left under the title, tools centred, project type flush right under the description */
+    .hero-meta-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.9rem 1.75rem; padding: 0 2.5rem 2.5rem; }
+    .hero-meta-row .hero-tags { justify-content: flex-start; flex-wrap: nowrap; }
+    .hero-meta-row .hero-tools, .hero-meta-row .hero-type { margin: 0; }
+    /* "Tools used" and the project type get the same outline as the tags */
+    .hero-meta-row .hero-tools, .hero-meta-row .hero-type { border: 1px solid var(--border); padding: 0.4rem 0.8rem; line-height: 1.4; white-space: nowrap; }
+    .hero-meta-row .hero-tools { font-size: 0.72rem; }
+    .hero-meta-row .hero-type { color: #777; }
+    @media (max-width: 768px) {
+      .artwork-title-row { padding-bottom: 1.25rem; gap: 1rem; }
+      .artwork-title-row .hero-desc { flex: none; font-size: 1rem; text-align: left; }
+      .hero-meta-row { padding: 0 1.5rem 2rem; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+      .hero-meta-row .hero-tags { flex-wrap: wrap; }
+    }
+    /* "Don't feel like reading…": a quiet italic line under the tags row that opens the gallery */
+    /* below the tags row, a dotted rule across the card; the line sits centred in the strip under it */
+    .hero-meta-row { padding-bottom: 1.6rem; }
+    .hero-skip { padding: 1.3rem 2.5rem; background: linear-gradient(to right, rgba(255,255,255,0.3) 1px, transparent 1px) left top / 6px 1px repeat-x;   /* a dot every 6px */ text-align: center; color: #6f6f6f; font-size: 0.85rem; line-height: 1.5; }
+    .hero-skip a { color: #9a9a9a; text-decoration: none; background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat; padding-bottom: 1px; transition: color 0.25s; }
+    .hero-skip a:hover, .hero-skip a:focus-visible { color: var(--white); }
+    @media (max-width: 768px) { .hero-meta-row { padding-bottom: 1.25rem; } .hero-skip { padding: 1.1rem 1.5rem; } }
+    /* a gallery card that links out (the Figma mockup) rather than opening the lightbox */
+    a.artwork-card-link { display: block; color: inherit; text-decoration: none; }
+    .artwork-card-link, .artwork-card-link * { cursor: pointer !important; }
+    /* the Figma card in the lightbox: the image and a label both open the mockup */
+    .lightbox-out { display: block; position: relative; color: inherit; text-decoration: none; }
+    .lightbox-out, .lightbox-out * { cursor: pointer !important; }
+    .lightbox-out-label {
+      position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+      background: rgba(0,0,0,0.72); color: var(--white); border: 1px solid rgba(255,255,255,0.22);
+      font-size: 0.75rem; letter-spacing: 0.06em; line-height: 1.4; padding: 6px 14px; white-space: nowrap; transition: background 0.25s;
+    }
+    .lightbox-out-label .ur-arrow { width: 0.9em; height: 0.9em; vertical-align: -0.1em; }
+    .lightbox-out:hover .lightbox-out-label { background: rgba(0,0,0,0.9); }
+
+    /* ── CARD DECK (as on the home page): the hero + arrows, each of the 001/002/003 sections and the
+       gallery are dealt in as cards on scroll. Each section carries its own side borders so it can
+       move on its own, and the containers drop their one-time fade-ins (which would otherwise stack
+       the sections above their neighbours). ── */
+    .deck-top { max-width: 900px; margin: 0 auto; }
+    .deck-top > .artwork-hero, .deck-top > .section-arrows { opacity: 1; animation: none; }
+    .case-study-section.case-study-section { opacity: 1; animation: none; border-left: 0; border-right: 0; border-bottom: 0; background: transparent; }
+    /* card edges: the top card and the gallery are outlined all round; the 001/002/003 sections only
+       where they don't meet another section (001 top, 003 bottom). Cards that touch overlap by 1px, so
+       at rest two meeting edges read as one line */
+    .case-study-section > .cs-body { border: 1px solid var(--border); border-top: 0; border-bottom: 0; background: var(--black); }
+    .case-study-section > .cs-body:first-child { border-top: 1px solid var(--border); }
+    .case-study-section > .cs-body:last-child { border-bottom: 1px solid var(--border); }
+    .case-study-section.case-study-section { margin-top: -1px; }
+    .deck-top { margin-top: -1px; }   /* its top edge tucks under the header's own line */
+    .deck-top > .artwork-hero { border-top: 1px solid var(--border); }
+    .artworks-section.artworks-section { border: 1px solid var(--border); margin-top: -1px; }
+    .deck-card.deck-card {   /* doubled class: outranks each card's own entrance animation */
+      opacity: 1;
+      transform: none;
+      animation: deck-fade 0.6s ease backwards;
+      transform-origin: 50% 0;
+      will-change: transform;
+    }
+    @keyframes deck-fade { from { opacity: 0; } }
+    /* distance shade: a card still coming up from below is dark, lightening from the top as it rises */
+    .deck-card.deck-card::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      z-index: 5;
+      pointer-events: none;
+      background: linear-gradient(to bottom, rgba(0,0,0,0) 33.34%, rgba(0,0,0,0.75) 66.66%) 0 calc(var(--far, 0) * 100%) / 100% 300% no-repeat;
+    }
+
+    /* ── CROSSWORDLEAGUE: pieces this case study adds ── */
+    /* readable text: every line here is at least 4.5:1 on the black background */
+    .cs-text, .cs-list li { color: #8f8f8f; }
+    .cs-text strong, .cs-list li strong { color: #c9c9c9; font-weight: 500; }
+    .cs-section-label { color: #7d7d7d; }
+    .cs-process-num { color: #5e5e5e; }   /* large text: 3.2:1 */
+    .cs-brief-label, .cs-mockup-sub { color: #8a8a8a; }
+    .cs-text + .cs-text { margin-top: 1rem; }
+    .cs-text a { color: #c9c9c9; text-decoration: none; background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat; transition: color 0.25s; }
+    .cs-text a:hover, .cs-text a:focus-visible { color: var(--white); }
+    .cs-brief-value.is-small { font-size: 0.95rem; }
+    .cs-h { font-size: 1.05rem; text-transform: uppercase; color: #ccc; font-weight: 400; margin-bottom: 0.75rem; }
+    .cs-note { font-size: 0.78rem; line-height: 1.7; color: #8a8a8a; margin-top: 0.85rem; }
+    .cs-note + .cs-text, .cs-process-img + .cs-list { margin-top: 1.25rem; }
+
+    /* The card deck tips cards back in 3D while they wait below the screen. On a page this long the
+       tall cards' tipped lower halves were counted as page length (about 5000px past the footer),
+       which made the custom scrollbar's track collapse at the top right. Clipping each wrapper's
+       vertical overflow keeps the page as long as its content; it isn't a scroll container, so
+       nothing sticky inside is affected, and the clipped part is only ever below the screen. */
+    .page-wrapper { overflow-y: clip; }
+    /* ...but a leaving card lags the scroll, so the hero's and the last section's bottom edges can
+       slip past their container; clip 120px lower (padding, cancelled by the margin; -121 keeps the
+       1px overlap that merges two cards' edges into one line) so those edges are never cut off */
+    .page-wrapper:has(> .case-study-section), .page-wrapper:has(> .deck-top) { padding-bottom: 120px; margin-bottom: -121px; }
+
+    /* 009: the gameplay video in its own player. The controls sit in a bar under the picture (always
+       shown, so they work on phones and never cover the game), and the seek bar's hit area is the
+       bar's full height even though the line itself is thin. */
+    .cs-player { margin-top: 1.25rem; border: 1px solid var(--border); background: #000; }
+    .cs-player-stage { position: relative; background: #0e111a; }
+    .cs-player-video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; cursor: pointer; }
+    .cs-player-big {
+      position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px;
+      display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+      background: rgba(0,0,0,0.62); border: 1px solid rgba(255,255,255,0.28); color: #f0ede8;
+      transition: opacity 0.2s, transform 0.2s, background 0.2s;
+    }
+    .cs-player-big svg { width: 30px; height: 30px; margin-left: 3px; }
+    .cs-player-big:hover { background: rgba(0,0,0,0.8); transform: scale(1.06); }
+    .cs-player.is-playing .cs-player-big, .cs-player.is-seeking .cs-player-big { opacity: 0; transform: scale(0.85); pointer-events: none; }
+    .cs-player-bar { display: flex; align-items: center; height: 46px; padding: 0 0.35rem; border-top: 1px solid var(--border); }
+    .cs-player-btn {
+      flex: none; width: 40px; height: 40px; display: grid; place-items: center;
+      background: none; border: 0; padding: 0; color: #bdb8b0; cursor: pointer; transition: color 0.15s;
+    }
+    .cs-player-btn:hover { color: #fff; }
+    .cs-player-btn svg { width: 19px; height: 19px; }
+    .cs-player-btn:focus-visible, .cs-player-big:focus-visible, .cs-player-seek:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+    .cs-player .i-pause, .cs-player.is-playing .i-play,
+    .cs-player .i-sound, .cs-player.is-sound .i-muted,
+    .cs-player .i-exit, .cs-player.is-full .i-full { display: none; }
+    .cs-player.is-playing .i-pause, .cs-player.is-sound .i-sound, .cs-player.is-full .i-exit { display: block; }
+    .cs-player-time { flex: none; padding: 0 0.6rem 0 0.25rem; font-size: 0.75rem; color: #9a9a9a; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .cs-player-seek { position: relative; flex: 1; align-self: stretch; display: flex; align-items: center; margin: 0 0.6rem; cursor: pointer; touch-action: none; }
+    .cs-player-track { position: relative; width: 100%; height: 4px; background: #2c2c2c; border-radius: 2px; transition: height 0.15s; }
+    .cs-player-seek:hover .cs-player-track, .cs-player.is-seeking .cs-player-track { height: 6px; }
+    .cs-player-buffered, .cs-player-played { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: inherit; }
+    .cs-player-buffered { background: #4a4a4a; }
+    .cs-player-played { background: var(--accent); }
+    .cs-player-knob {
+      position: absolute; top: 50%; left: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+      border-radius: 50%; background: #f0ede8; transform: scale(0); transition: transform 0.15s;
+    }
+    .cs-player-seek:hover .cs-player-knob, .cs-player.is-seeking .cs-player-knob, .cs-player-seek:focus-visible .cs-player-knob { transform: scale(1); }
+    /* over the seek bar: a preview frame of that moment (once the frame strip has loaded) and its time */
+    .cs-player-tip {
+      position: absolute; bottom: calc(100% - 4px); left: 0; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      pointer-events: none; opacity: 0; transition: opacity 0.15s;
+    }
+    .cs-player-tip-time {
+      padding: 2px 7px; font-size: 0.7rem; color: #e6e3de; background: rgba(0,0,0,0.88); border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .cs-player-thumb {
+      display: none; width: 160px; height: 90px; background: #0e111a no-repeat;
+      border: 1px solid rgba(255,255,255,0.3); box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+    }
+    .cs-player.has-sprite .cs-player-thumb { display: block; }
+    .cs-player-seek:hover .cs-player-tip, .cs-player.is-seeking .cs-player-tip { opacity: 1; }
+    /* while you hold and drag, the picture follows instantly from the frame strip; the real video
+       takes over as soon as it has caught up with where you are */
+    .cs-player-scrub { position: absolute; inset: 0; background: no-repeat; opacity: 0; pointer-events: none; }
+    .cs-player.is-scrubbing .cs-player-scrub { opacity: 1; }
+    html.cs-scrubbing, html.cs-scrubbing * { -webkit-user-select: none !important; user-select: none !important; }
+    /* volume: next to the sound button */
+    .cs-player-vol {
+      --v: 0%; flex: none; width: 76px; height: 40px; margin: 0 0.6rem 0 0; padding: 0;
+      background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none;
+    }
+    .cs-player-vol:focus { outline: none; }
+    .cs-player-vol:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+    .cs-player-vol::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--v), #2c2c2c var(--v)); }
+    .cs-player-vol::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4px; border: 0; border-radius: 50%; background: #f0ede8; }
+    .cs-player-vol::-moz-range-track { height: 4px; border-radius: 2px; background: #2c2c2c; }
+    .cs-player-vol::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
+    .cs-player-vol::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #f0ede8; }
+    /* full screen: the picture fills the screen above the same control bar */
+    .cs-player:fullscreen { display: flex; flex-direction: column; border: 0; width: 100%; height: 100%; }
+    .cs-player:fullscreen .cs-player-stage { flex: 1; min-height: 0; }
+    .cs-player:fullscreen .cs-player-video { width: 100%; height: 100%; aspect-ratio: auto; object-fit: contain; }
+    .cs-player:-webkit-full-screen { display: flex; flex-direction: column; border: 0; width: 100%; height: 100%; }
+    .cs-player:-webkit-full-screen .cs-player-stage { flex: 1; min-height: 0; }
+    .cs-player:-webkit-full-screen .cs-player-video { width: 100%; height: 100%; aspect-ratio: auto; object-fit: contain; }
+    .cs-player:fullscreen .cs-player-scrub { width: min(100%, calc((100vh - 46px) * 16 / 9)); height: auto; aspect-ratio: 16 / 9; margin: auto; }
+    .cs-player:-webkit-full-screen .cs-player-scrub { width: min(100%, calc((100vh - 46px) * 16 / 9)); height: auto; aspect-ratio: 16 / 9; margin: auto; }
+    @media (max-width: 600px) {
+      .cs-player-bar { padding: 0 0.15rem; }
+      .cs-player-btn { width: 38px; }
+      .cs-player-time { font-size: 0.7rem; padding-right: 0.35rem; }
+      .cs-player-of { display: none; }   /* phones: just the current time, so the seek bar gets the room */
+      .cs-player-vol { display: none; }  /* phones set volume with their own buttons (iPhones don't let a page change it) */
+      .cs-player-thumb { width: 128px; height: 72px; }
+      .cs-player-seek { margin: 0 0.45rem; }
+      .cs-player-big { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+      .cs-player-big svg { width: 24px; height: 24px; }
+    }
+
+    /* the top line under the tags: the live site first, the gallery second */
+    .hero-skip { color: #8a8a8a; }
+    .hero-skip a { color: #c9c9c9; }
+    .hero-skip .hero-live { font-weight: 500; }
+    /* "Play it live ---->" with the address it points at, on one line */
+    .cs-live-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 1.1rem; }
+    .cs-live-url { font-size: 1rem; color: #c9c9c9; text-decoration: none; letter-spacing: 0.02em; background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat; padding-bottom: 1px; transition: color 0.25s; }
+    .cs-live-url:hover, .cs-live-url:focus-visible { color: var(--white); }
+
+    /* numbered working steps */
+    .cs-steps { counter-reset: step; margin-top: 1.25rem; }
+    .cs-steps li { counter-increment: step; position: relative; padding-left: 2.6rem; }
+    .cs-steps li::before { content: counter(step, decimal-leading-zero); position: absolute; left: 0; top: 0; color: #6f6f6f; font-variant-numeric: tabular-nums; }
+
+    /* a player's words, as the heading of each change */
+    .cs-quote { font-size: 1.15rem; color: #ddd; font-weight: 500; line-height: 1.45; margin-bottom: 0.8rem; max-width: 34rem; }
+    .cs-quote::before { content: '\201C'; } .cs-quote::after { content: '\201D'; }
+
+    /* before / after, side by side (stacked on phones) */
+    .cs-ba { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.4rem; align-items: start; }
+    .cs-ba figure { margin: 0; min-width: 0; }
+    .cs-ba .cs-process-img { margin-top: 0; }
+    .cs-ba figcaption { font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: #8a8a8a; margin-bottom: 0.6rem; }
+    .cs-ba .is-after figcaption { color: var(--accent); }
+    .cs-ba .is-wide { grid-column: 1 / -1; margin-top: 0.5rem; }
+    @media (max-width: 600px) { .cs-ba { grid-template-columns: 1fr; gap: 1.5rem; } .cs-ba .is-wide { margin-top: 0; } }
+    .cs-process-img.is-phone { max-width: 280px; margin-left: auto; margin-right: auto; }
+    .cs-process-img.is-small { max-width: 410px; }
+
+    /* headline numbers */
+    .cs-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--border); margin-top: 1.4rem; }
+    .cs-kpi { padding: 1.1rem 1.1rem 1.2rem; border-right: 1px solid var(--border); }
+    .cs-kpi:last-child { border-right: 0; }
+    .cs-kpi-label { font-size: 0.75rem; line-height: 1.4; color: #8a8a8a; }
+    .cs-kpi-value { font-size: 1.75rem; font-weight: 600; line-height: 1.1; color: #e6e3de; margin-top: 0.5rem; }
+    @media (max-width: 600px) {
+      .cs-kpis { grid-template-columns: 1fr 1fr; }
+      .cs-kpi:nth-child(2) { border-right: 0; }
+      .cs-kpi:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
+    }
+
+    /* games by mode: ranked bars on one baseline, the co-op bar in the accent, the rest gray */
+    .cs-chart { margin: 2rem 0 0; }
+    .cs-chart-title { font-size: 0.875rem; color: #c9c9c9; margin-bottom: 0.2rem; }
+    .cs-chart-sub { font-size: 0.75rem; color: #8a8a8a; margin-bottom: 1rem; }
+    .cs-bars { list-style: none; padding: 0; margin: 0; border-left: 1px solid #2a2a2a; }
+    .cs-bar { position: relative; display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); align-items: center; gap: 0.9rem; padding: 0.35rem 0.6rem 0.35rem 0; outline: none; }
+    .cs-bar-name { font-size: 0.8rem; color: #a8a8a8; text-align: right; }
+    .cs-bar-plot { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
+    .cs-bar-fill { display: block; height: 14px; width: calc(var(--v) * (100% - 3.5rem)); min-width: 2px; background: #6b6b6b; border-radius: 0 4px 4px 0; transition: filter 0.2s; }
+    .cs-bar.is-key .cs-bar-fill { background: var(--accent); }
+    .cs-bar-val { font-size: 0.8rem; color: #c9c9c9; font-variant-numeric: tabular-nums; }
+    .cs-bar-tip { position: absolute; left: 9.4rem; bottom: calc(100% - 6px); z-index: 2; font-size: 0.72rem; color: var(--white); background: #161616; border: 1px solid rgba(255,255,255,0.16); padding: 2px 8px; opacity: 0; transition: opacity 0.2s; pointer-events: none; white-space: nowrap; }
+    .cs-bar:hover, .cs-bar:focus-visible { background: rgba(255,255,255,0.035); }
+    .cs-bar:hover .cs-bar-fill, .cs-bar:focus-visible .cs-bar-fill { filter: brightness(1.18); }
+    .cs-bar:hover .cs-bar-tip, .cs-bar:focus-visible .cs-bar-tip { opacity: 1; }
+    @media (max-width: 600px) { .cs-bar { grid-template-columns: 6.6rem minmax(0, 1fr); gap: 0.6rem; } .cs-bar-name { font-size: 0.75rem; } .cs-bar-tip { left: 7.2rem; } }
+</style>
+</head>
+<body>
+
+<canvas id="bgHalftone" class="bg-halftone"></canvas>
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="ring0"></div>
+
+<!-- ── NAV ── -->
+<nav>
+  <a href="/work/" class="logo" id="logo-link" aria-label="Lex Rubin, home" style="position:relative;display:inline-block;width:108px;height:108px;">
+    <svg id="logo-default" style="opacity:1;" width="108" height="108" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 593.83 593.83">
+  <defs><style>.ld-cls-1{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;stroke-width:10px;}</style></defs>
+  <path class="ld-cls-1" d="M206.75,475.25h181.4c18.39,0,33.3-12.59,33.3-28.12v-131.17c0-15.53-14.91-28.12-33.3-28.12h-181.4c-18.39,0-33.3,12.59-33.3,28.12v131.17c0,15.53,14.91,28.12,33.3,28.12Z"/>
+  <path class="ld-cls-1" d="M294.81,415.38h-74.87l76.44-127.54h-16.95l-104.85-131.34c-7.52-9.42-7.01-22.07,1.84-30.64,33.82-32.75,119.97,55.63,119.97,55.63v106.34l42.57,71.02"/>
+  <polyline class="ld-cls-1" points="294.81 475.25 294.81 415.38 294.81 358.86 338.95 358.86"/>
+  <path class="ld-cls-1" d="M297.45,287.84h16.95l104.85-131.34c7.52-9.42,7.01-22.07-1.84-30.64-33.82-32.75-119.97,55.63-119.97,55.63v106.34"/>
+  <line class="ld-cls-1" x1="294.81" y1="415.38" x2="356.43" y2="415.38"/>
+</svg>
+    <svg id="logo-hover" style="opacity:0;position:absolute;top:0;left:0;" width="108" height="108" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 593.83 593.83">
+  <defs>
+    <style>
+      .lh-cls-1 {
+        stroke-width: 13px;
+      }
+
+      .lh-cls-1, .lh-cls-2 {
+        fill: #fff;
+        stroke: #fff;
+        stroke-miterlimit: 10;
+      }
+
+      .lh-cls-3 {
+        fill: none;
+        stroke: #231f20;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 6px;
+      }
+
+      .lh-cls-2 {
+        stroke-width: 18px;
+      }
+    </style>
+  </defs>
+  <path class="lh-cls-2" d="M388.15,284.82h-67.51l100.96-126.47c8.65-10.83,7.79-25.09-2.09-34.66-33.33-32.27-110.11,41.61-122.6,54.07-12.48-12.46-89.26-86.34-122.59-54.07-9.88,9.57-10.75,23.83-2.09,34.66l100.96,126.47h-66.44c-20.02,0-36.3,13.96-36.3,31.12v131.17c0,17.16,16.28,31.12,36.3,31.12h181.4c20.02,0,36.3-13.96,36.3-31.12v-131.17c0-17.16-16.28-31.12-36.3-31.12ZM300.45,182.71c4.23-4.22,23.62-23.22,46.02-38.87,22.58-15.78,52.86-31.34,68.86-15.84,7.58,7.34,8.23,18.28,1.58,26.61l-103.95,130.21h-12.51v-102.11ZM176.92,154.61c-6.65-8.33-6-19.27,1.58-26.61,15.99-15.49,46.24.04,68.8,15.8,22.41,15.65,41.85,34.68,46.08,38.91v102.11h-12.51l-103.95-130.21ZM291.81,472.23h-85.06c-16.71,0-30.3-11.27-30.3-25.12v-131.17c0-13.85,13.59-25.12,30.3-25.12h84.33l-73.72,123c-.55.93-.57,2.08-.03,3.02.53.94,1.53,1.52,2.61,1.52h71.87v53.87ZM291.81,358.84v53.52h-66.58l71.15-118.7,37.27,62.18h-38.84c-1.66,0-3,1.34-3,3ZM418.45,447.11c0,13.85-13.59,25.12-30.3,25.12h-90.34v-53.87h58.62c1.66,0,3-1.34,3-3s-1.34-3-3-3h-58.62v-50.52h41.13c.07,0,.13-.01.2-.02.1,0,.21-.01.31-.03.1-.02.2-.04.3-.07.09-.03.18-.05.27-.08.1-.05.2-.1.3-.15.05-.03.11-.04.17-.08.02-.01.04-.03.06-.04.09-.06.17-.13.26-.2.07-.05.14-.11.21-.17.07-.07.13-.14.19-.21.06-.08.13-.15.19-.23.05-.08.09-.16.14-.25.05-.08.1-.16.14-.25.04-.09.07-.18.1-.27.03-.09.06-.19.08-.28.02-.09.03-.18.04-.27.02-.11.03-.21.04-.32v-.08c0-.06-.01-.12-.02-.19,0-.11-.01-.21-.03-.32-.02-.1-.04-.19-.07-.29-.02-.09-.05-.18-.08-.27-.04-.11-.09-.21-.15-.3-.02-.06-.04-.12-.07-.17l-39.85-66.48h86.48c16.71,0,30.3,11.27,30.3,25.12v131.17Z"/>
+  <path class="lh-cls-1" d="M291.81,418.36v53.87h-85.06c-16.71,0-30.3-11.27-30.3-25.12v-131.17c0-13.85,13.59-25.12,30.3-25.12h84.33l-73.72,123c-.55.93-.57,2.08-.03,3.02.53.94,1.53,1.52,2.61,1.52h71.87Z"/>
+  <path class="lh-cls-1" d="M418.45,315.94v131.17c0,13.85-13.59,25.12-30.3,25.12h-90.34v-53.87h58.62c1.66,0,3-1.34,3-3s-1.34-3-3-3h-58.62v-50.52h41.13c.07,0,.13-.01.2-.02.1,0,.21-.01.31-.03.1-.02.2-.04.3-.07.09-.03.18-.05.27-.08.1-.05.2-.1.3-.15.05-.03.11-.04.17-.08.02-.01.04-.03.06-.04.09-.06.17-.13.26-.2.07-.05.14-.11.21-.17.07-.07.13-.14.19-.21.06-.08.13-.15.19-.23.05-.08.09-.16.14-.25.05-.08.1-.16.14-.25.04-.09.07-.18.1-.27.03-.09.06-.19.08-.28.02-.09.03-.18.04-.27.02-.11.03-.21.04-.32v-.08c0-.06-.01-.12-.02-.19,0-.11-.01-.21-.03-.32-.02-.1-.04-.19-.07-.29-.02-.09-.05-.18-.08-.27-.04-.11-.09-.21-.15-.3-.02-.06-.04-.12-.07-.17l-39.85-66.48h86.48c16.71,0,30.3,11.27,30.3,25.12Z"/>
+  <path class="lh-cls-1" d="M416.91,154.61l-103.95,130.21h-12.51v-102.11c4.23-4.22,23.62-23.22,46.02-38.87,22.58-15.78,52.86-31.34,68.86-15.84,7.58,7.34,8.23,18.28,1.58,26.61Z"/>
+  <path class="lh-cls-1" d="M293.38,182.71v102.11h-12.51l-103.95-130.21c-6.65-8.33-6-19.27,1.58-26.61,15.99-15.49,46.24.04,68.8,15.8,22.41,15.65,41.85,34.68,46.08,38.91Z"/>
+  <path class="lh-cls-3" d="M206.75,475.23h181.4c18.39,0,33.3-12.59,33.3-28.12v-131.17c0-15.53-14.91-28.12-33.3-28.12h-181.4c-18.39,0-33.3,12.59-33.3,28.12v131.17c0,15.53,14.91,28.12,33.3,28.12Z"/>
+  <path class="lh-cls-3" d="M294.81,415.36h-74.87l76.44-127.54h-16.95l-104.85-131.34c-7.52-9.42-7.01-22.07,1.84-30.64,33.82-32.75,119.97,55.63,119.97,55.63v106.34l42.57,71.02"/>
+  <polyline class="lh-cls-3" points="294.81 475.23 294.81 415.36 294.81 358.84 338.95 358.84"/>
+  <path class="lh-cls-3" d="M297.45,287.82h16.95l104.85-131.34c7.52-9.42,7.01-22.07-1.84-30.64-33.82-32.75-119.97,55.63-119.97,55.63v106.34"/>
+  <line class="lh-cls-3" x1="294.81" y1="415.36" x2="356.43" y2="415.36"/>
+</svg>
+  </a>
+  <div class="nav-links" id="nav-links">
+      <a href="/work/" class="active">Portfolio</a>
+      <a href="/work/#artwork">Artwork</a>
+      <a href="/work/#contact">Contact</a>
+      <a href="/Resume.pdf?v=2026-12d" target="_blank">Resume<span class="nav-link-icon" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
+  </div>
+  <button class="nav-hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- ── HERO ── -->
+<div class="page-wrapper">
+  <div class="deck-top">
+  <div class="artwork-hero">
+    <a href="/work/" class="project-cover-link" aria-label="Go to homepage"><video class="project-cover" src="../crossword-cover-1800.mp4" poster="../crossword-cover.jpg" autoplay muted loop playsinline aria-label="CrosswordLeague.com animation with a laptop and two phones showing the game"></video><span class="cover-label" aria-hidden="true">Go to homepage</span></a>
+    <div class="artwork-title-row">
+      <div class="hero-title-col">
+        <h1 class="artwork-main-title">CrosswordLeague<span class="title-sub">Multiplayer crossword game</span></h1>
+      </div>
+      <p class="hero-desc">A free, live crossword game for parties of up to 10</p>
+    </div>
+    <div class="hero-meta-row">
+      <div class="hero-tags">
+        <span class="hero-tag">Product Design</span>
+        <span class="hero-tag">UI/UX</span>
+        <span class="hero-tag">Game Design</span>
+      </div>
+      <div class="hero-tools"><strong>Tools used:</strong> Photoshop, Claude</div>
+      <div class="hero-type">Personal Project</div>
+    </div>
+    <p class="hero-skip"><a class="hero-live" href="https://crosswordleague.com" target="_blank" rel="noopener">Play it at crosswordleague.com <svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></p>
+  </div>
+  <!-- ── SECTION ARROWS ── -->
+  <div class="section-arrows">
+    <div class="arrow-cell">∨</div>
+    <div class="arrow-cell">∨</div>
+    <div class="arrow-cell">∨</div>
+  </div>
+  </div>
+</div>
+
+<div class="page-wrapper">
+  <div class="case-study-section">
+
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">001</div>
+        <div class="cs-section-label">Overview</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <div class="cs-brief">
+            <div>
+              <div class="cs-brief-label">Role</div>
+              <div class="cs-brief-value">Solo designer &amp; product owner</div>
+            </div>
+            <div>
+              <div class="cs-brief-label">Timeline</div>
+              <div class="cs-brief-value">Apr&ndash;Dec 2026 &middot; 8 months</div>
+            </div>
+            <div>
+              <div class="cs-brief-label">Platform</div>
+              <div class="cs-brief-value">Web, desktop &amp; phone</div>
+            </div>
+            <div>
+              <div class="cs-brief-label">Status</div>
+              <div class="cs-brief-value">Live &middot; free &middot; no ads</div>
+            </div>
+          </div>
+          <div class="cs-client">
+            <p class="cs-text">CrosswordLeague is a free multiplayer crossword game. Friends join a lobby with a code and solve the same grid at the same time: they see each other&rsquo;s cursors, talk in chat, and earn XP toward rewards for their profile. There are no ads, nothing to buy, and no account needed to play.</p>
+            <p class="cs-text">I designed the product and everything you see in it, and directed Claude, an AI model, to write the code: <strong>1,743 commits over 8 months</strong>. The most important design work came after launch, when I watched real players use it and changed what confused them.</p>
+          </div>
+          <div class="cs-mockup-row">
+            <div class="cs-mockup-text">
+              <div class="cs-live-line"><a class="cs-mockup-link" href="https://crosswordleague.com" target="_blank" rel="noopener">Play it live <span class="cs-mockup-arrow">----&gt;</span></a><a class="cs-live-url" href="https://crosswordleague.com" target="_blank" rel="noopener">crosswordleague.com</a></div>
+              <p class="cs-mockup-sub">*No sign-up, works on desktop and phone.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">002</div>
+        <div class="cs-section-label">The Problem</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <p class="cs-text">Crosswords started as a solo habit, but plenty of people like solving with someone: a partner reading clues out loud, friends on a call. Online, there was nowhere good to do it. Down for a Cross, the site a lot of groups used, has shut down. Most of what&rsquo;s left is either a bare-bones page where you can&rsquo;t feel anyone else is there, or a phone app full of ads, weak puzzles and paywalls.</p>
+          <div class="cs-client">
+            <div class="cs-client-title">Who it&rsquo;s for</div>
+            <p class="cs-text">Friends who want to spend time together over a puzzle. Most crossword players I know are laid back: they want to work together and talk, not race. Some also want a challenge and something to work toward.</p>
+          </div>
+          <div class="cs-client">
+            <div class="cs-client-title">The goal</div>
+            <p class="cs-text">Make a crossword feel like a game you play together: live, social and good to look at, with reasons to come back. Keep it free, with no ads and no sign-up in the way.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">003</div>
+        <div class="cs-section-label">My Role</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <p class="cs-text">I designed every screen, the badges, the home-screen animation and the visual system, and I decided what got built. I don&rsquo;t write code. Claude wrote it from my direction, and this is how I kept the design mine:</p>
+          <ol class="cs-list cs-steps">
+            <li><strong>Describe.</strong> I wrote out the screen or feature I wanted, and Claude built a first version.</li>
+            <li><strong>Refine in the browser.</strong> I used it, found what felt wrong, and asked for specific changes.</li>
+            <li><strong>Paint over it.</strong> When the details still weren&rsquo;t right, I screenshotted the page, redesigned it in Photoshop, and gave Claude the edited image to match.</li>
+            <li><strong>Test with people.</strong> Friends played each version, and I went back to them after every fix (see 006).</li>
+          </ol>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">One paint-over, start to finish</div>
+          <p class="cs-text">Here&rsquo;s one round of step 3, on the lobby. What changed between the first and last screenshots:</p>
+          <ul class="cs-list">
+            <li><strong>Votes moved into the players card.</strong> The separate Puzzle Votes section is gone; each player&rsquo;s vote now sits on the right of their row.</li>
+            <li><strong>Compact social buttons.</strong> I added an Items button (the backpack) and turned Items, Weekly Challenges and Friends into three small squares under the chat.</li>
+            <li><strong>A shorter main card.</strong> The lobby has less empty space.</li>
+            <li><strong>A clearer start.</strong> Start game now spans the two columns above it, and a Players Voted count sits to its left, so the host can see when everyone has voted and it&rsquo;s time to start.</li>
+          </ul>
+          <div class="cs-ba">
+            <figure><figcaption>1 &middot; Before</figcaption><img class="cs-process-img is-zoomable" src="paintover-lobby-1.webp?v=3" width="1177" height="800" alt="Before: the lobby with a separate Puzzle Votes section under the size cards, two wide buttons under the chat, a tall main card with empty space, and a small Start game button below it"></figure>
+            <figure><figcaption>2 &middot; My paint-over</figcaption><img class="cs-process-img is-zoomable" src="paintover-lobby-2.webp?v=3" width="1130" height="678" alt="My Photoshop paint-over of the lobby: a footer row with a red block labeled player voted card, a wide gray block labeled start game button, and three colored squares marked X"></figure>
+            <figure class="is-after is-wide"><figcaption>3 &middot; Shipped</figcaption><img class="cs-process-img is-zoomable" src="paintover-lobby-3.webp?v=3" width="1183" height="732" alt="Shipped: votes in the players card, Items, Weekly Challenges and Friends as three small squares under the chat, and a red Players Voted (0 of 1) count beside a wide Start game button"></figure>
+          </div>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Squares everywhere</div>
+          <p class="cs-text">The whole look comes from the shape of a crossword. Cards and buttons are plain rectangles, the background is full of floating squares and grids, and the logo is set in crossword tiles.</p>
+          <img class="cs-process-img is-medium is-zoomable" src="now-home.webp" alt="CrosswordLeague home screen: the logo set in crossword tiles, Create Game and Join Game buttons, and a background of faint floating squares and grids">
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Credits</div>
+          <ul class="cs-list">
+            <li><strong>Design, product direction and testing:</strong> me</li>
+            <li><strong>Code:</strong> written by Claude from my direction; my sister, a programmer, helped with parts of it</li>
+            <li><strong>Music:</strong> original songs I commissioned from a friend</li>
+            <li><strong>Icons:</strong> open-source sets, credited on the site</li>
+            <li><strong>Puzzles:</strong> I write the Gauntlet&rsquo;s; the rest are by independent puzzle makers, credited in every game</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">004</div>
+        <div class="cs-section-label">The Product</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <div class="cs-h">The lobby</div>
+          <p class="cs-text">Share a code or open a public room. The host picks the mode and puzzle size, everyone can chat, and players vote to start.</p>
+          <img class="cs-process-img is-zoomable" src="now-lobby.webp" alt="Lobby with three players listed on the left, mode and puzzle size choices in the middle, and chat on the right">
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Solving together</div>
+          <p class="cs-text">Everyone fills the same grid live. Each answer appears in the color of whoever typed it, named cursors show where each person is working, and the chat runs alongside.</p>
+          <img class="cs-process-img is-zoomable" src="now-game.webp" alt="A game in progress: solved clues crossed out in the lists on the left; the grid&rsquo;s top and bottom-left filled in with whole answers in red, blue and green for the three players, 37-Across half typed, two other players&rsquo; named cursors; scores and chat on the right">
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">On a phone</div>
+          <p class="cs-text">About half my time on the project went into making it playable on phones. As in the New York Times app, the clue you&rsquo;re on sits in a thin bar above the keyboard, so the grid keeps most of the screen.</p>
+          <img class="cs-process-img is-phone is-zoomable" src="now-game-phone.webp" alt="The game on a phone: the grid fills the width, and a bar above the keyboard reads &lsquo;27 Across. Military group&rsquo; with a Done button">
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Reasons to come back</div>
+          <p class="cs-text">Solving earns XP. Levels unlock cosmetic rewards for your profile, and weekly challenges add goals. The Gauntlet is a 100-level path that climbs from easy minis to hard full-size puzzles, with a reward based on how few you skip.</p>
+          <p class="cs-text">Nine levels have puzzles so far. I wrote eight of them from scratch and lightly edited the ninth, a puzzle by someone new to making crosswords.</p>
+          <img class="cs-process-img is-zoomable" src="now-gauntlet.webp" alt="The Gauntlet: a winding path of numbered level tiles, level 1 highlighted with the player&rsquo;s avatar above it, and Skip and Play buttons">
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">005</div>
+        <div class="cs-section-label">Key Decisions</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <div class="cs-h">No account needed to play</div>
+          <p class="cs-text">The quickest way to get a friend into a game is a code, not a sign-up form, so guests can play everything except the Gauntlet. An account keeps your progress.</p>
+          <p class="cs-text"><strong>The trade-off:</strong> most players never sign up. In recorded games there were 44 guests to 14 signed-in players. Players told me why: an account only matters if you care about progress, and on a small site, signing in with Google can feel sketchy.</p>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Together first, competition second</div>
+          <p class="cs-text">There are four modes: Play Together, plus three competitive ones (Versus, Race the Clock and Battle Royale). I expected most crossword players to want to relax with friends rather than race, so co-op is the default and the biggest choice in the lobby. The numbers agree: <strong>77% of recorded games are Play Together</strong>, and the three competitive modes add up to 10% (chart in 007). Playing it alone is fine too; crosswords have always been a solo activity as well.</p>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Progress worth coming back for</div>
+          <p class="cs-text">A good puzzle is fun once. To give people reasons to return, I added levels with cosmetic rewards, weekly challenges, and the Gauntlet. People like working toward finishing something, especially when it gets harder as they go. The Gauntlet launched on December 5; in the last week it was <strong>18 of 60 games</strong>, second only to Play Together.</p>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Accessibility built in</div>
+          <p class="cs-text">Settings include colorblind grid colors, a high-contrast grid, a dyslexia-friendly font, reduced motion and a screen-reader mode. I&rsquo;ve tested that each one works, but I haven&rsquo;t yet tested them with people who rely on them. That&rsquo;s next.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">006</div>
+        <div class="cs-section-label">Learning From Players</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <p class="cs-text">Most of the design changed after launch. I watched friends play, wrote down where they got stuck or annoyed, made a change, and went back to the same person to ask if it was better. Usually they said yes, or pointed at the next problem. At least 27 commits in the history are marked as made by request.</p>
+          <p class="cs-text">Players can also report a problem from a form at the end of every game and in the menu and lobby footers. Two profile badges, Playtester and Bugger, thank them for it.</p>
+          <img class="cs-process-img is-small is-zoomable" src="feedback-form.webp" alt="Feedback popup: &lsquo;Have a complaint, suggestion, or bug to report?&rsquo; with a text box, and a note that valid reports earn the Playtester and Bugger badges">
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Three suggestions in one message</div>
+          <p class="cs-text">In October a player messaged me on Discord to say they loved the site, then listed three suggestions. I acted on all three.</p>
+          <img class="cs-process-img is-medium is-zoomable" src="feedback-message.webp" alt="Discord message from a player, with their name and avatar pixelated: &lsquo;Hey I saw your site. I love it. But I do have some suggestions&rsquo;, followed by three points about an about page, bad scrolling, and a title for each grid">
+          <ul class="cs-list">
+            <li><strong>&ldquo;I had no idea what it was.&rdquo;</strong> Instead of an about page, I added a blue banner under the logo on the home page that says what the game is: &ldquo;Try four different gamemodes with up to 10 people in real time.&rdquo; It went live a week later.</li>
+            <li><strong>Cut-off scrolling.</strong> The chat ran under their taskbar, and clicking a square only scrolled its clue part of the way. I fixed both five days later, then spent a lot of time making the layout resize to fit any screen size so it doesn&rsquo;t come back.</li>
+            <li><strong>Grids without an identity.</strong> This one led to the game screen change below: the header now names the puzzle and its author.</li>
+          </ul>
+          <img class="cs-process-img is-medium is-zoomable" src="home-banner.webp" alt="The CrosswordLeague logo on the home page with a blue banner under it reading &lsquo;Try four different gamemodes with up to 10 people in real time&rsquo;">
+          <p class="cs-note">The banner under the logo on the home page.</p>
+        </div>
+        <div class="cs-process-group">
+          <p class="cs-quote">I can&rsquo;t tell what I&rsquo;m playing.</p>
+          <p class="cs-text">Players weren&rsquo;t sure which mode, difficulty or puzzle they were in. In September the puzzle&rsquo;s name was a small gray line, the mode only showed in a corner of the sidebar, and every setting sat open under the grid. Now the header names the puzzle and its author and shows the clue you&rsquo;re on, a row of labels under the grid gives the mode, how you&rsquo;re entering answers and the difficulty, and the settings fold away.</p>
+          <div class="cs-ba">
+            <figure><figcaption>September</figcaption><img class="cs-process-img is-zoomable" src="game-before.webp" alt="Before, September: a small gray title line above the grid, and every check and reveal setting open under it"></figure>
+            <figure class="is-after"><figcaption>Now</figcaption><img class="cs-process-img is-zoomable" src="game-after.webp" alt="Now: a header with the puzzle title, author, current clue and timer, labels under the grid for Play Together, Play via grid and three-star difficulty, and settings collapsed"></figure>
+          </div>
+        </div>
+        <div class="cs-process-group">
+          <p class="cs-quote">Which one is me? And what does my level mean?</p>
+          <p class="cs-text">People couldn&rsquo;t find their own profile, and the level badge didn&rsquo;t show XP. Avatars are now bigger and square, your own row has an outline, and more places open your profile. The level badge now shows how close you are to the next level.</p>
+          <div class="cs-ba">
+            <figure><figcaption>September</figcaption><img class="cs-process-img is-zoomable" src="lobby-before.webp" alt="Before, September: a small round avatar, a plain LVL 23 badge, and a narrow player row"></figure>
+            <figure class="is-after"><figcaption>Now</figcaption><img class="cs-process-img is-zoomable" src="lobby-after.webp" alt="Now: large square avatars, an outline around the player&rsquo;s own row, and a level badge reading LVL 9, 198 of 520 XP"></figure>
+          </div>
+        </div>
+        <div class="cs-process-group">
+          <p class="cs-quote">There&rsquo;s too much going on.</p>
+          <p class="cs-text">Some screens felt overwhelming, so I turned many labeled buttons into icons that name themselves when you point at them. On phones, tapping and holding does the same.</p>
+          <img class="cs-process-img is-zoomable" src="icons-hover.webp" alt="Three icon buttons under the lobby chat, shown three times: pointing at each one brings up its label, Items, Weekly Challenges or Friends">
+        </div>
+        <div class="cs-process-group">
+          <p class="cs-quote">I can&rsquo;t add friends without leaving the game.</p>
+          <p class="cs-text">Adding a friend used to mean leaving the lobby or game. Now the Friends button opens your list right where you are, and you can send requests and messages from it.</p>
+        </div>
+        <div class="cs-process-group">
+          <p class="cs-quote">The challenge didn&rsquo;t count.</p>
+          <p class="cs-text">A player finished the &ldquo;Legitimate&rdquo; weekly challenge and didn&rsquo;t get credit. They worked out why while we talked on Discord: they had switched to chat guessing and back, which disqualified them even though they never guessed in chat. Two days later the fix was live, and now only real chat guesses break the challenge.</p>
+          <img class="cs-process-img is-medium is-zoomable" src="bug-report.webp" alt="Discord conversation about the Legitimate challenge not counting, with the other player&rsquo;s name and avatar pixelated">
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">007</div>
+        <div class="cs-section-label">Results</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <p class="cs-text">CrosswordLeague is small, but people come back to it and play together for a long time.</p>
+          <div class="cs-kpis">
+            <div class="cs-kpi"><div class="cs-kpi-label">Games recorded</div><div class="cs-kpi-value">243</div></div>
+            <div class="cs-kpi"><div class="cs-kpi-label">Player accounts</div><div class="cs-kpi-value">33</div></div>
+            <div class="cs-kpi"><div class="cs-kpi-label">Average game</div><div class="cs-kpi-value">8m 13s</div></div>
+            <div class="cs-kpi"><div class="cs-kpi-label">Games played together</div><div class="cs-kpi-value">77%</div></div>
+          </div>
+          <p class="cs-note">From my admin panel. Game tracking started in November 2026, months after launch, so earlier games aren&rsquo;t counted.</p>
+          <figure class="cs-chart">
+            <figcaption>
+              <div class="cs-chart-title">Games by mode</div>
+              <div class="cs-chart-sub">243 recorded games, November to December 2026</div>
+            </figcaption>
+            <ul class="cs-bars">
+              <li class="cs-bar is-key" tabindex="0" style="--v:1"><span class="cs-bar-name">Play Together</span><span class="cs-bar-plot"><span class="cs-bar-fill"></span><span class="cs-bar-val">187</span></span><span class="cs-bar-tip">77% of games</span></li>
+              <li class="cs-bar" tabindex="0" style="--v:0.1658"><span class="cs-bar-name">Gauntlet</span><span class="cs-bar-plot"><span class="cs-bar-fill"></span><span class="cs-bar-val">31</span></span><span class="cs-bar-tip">13% of games, all since December 5</span></li>
+              <li class="cs-bar" tabindex="0" style="--v:0.0695"><span class="cs-bar-name">Race the Clock</span><span class="cs-bar-plot"><span class="cs-bar-fill"></span><span class="cs-bar-val">13</span></span><span class="cs-bar-tip">5% of games</span></li>
+              <li class="cs-bar" tabindex="0" style="--v:0.0374"><span class="cs-bar-name">Battle Royale</span><span class="cs-bar-plot"><span class="cs-bar-fill"></span><span class="cs-bar-val">7</span></span><span class="cs-bar-tip">3% of games</span></li>
+              <li class="cs-bar" tabindex="0" style="--v:0.0267"><span class="cs-bar-name">Versus</span><span class="cs-bar-plot"><span class="cs-bar-fill"></span><span class="cs-bar-val">5</span></span><span class="cs-bar-tip">2% of games</span></li>
+            </ul>
+          </figure>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Custom puzzles: a player&rsquo;s idea</div>
+          <p class="cs-text">Uploading your own puzzles started as a suggestion from a player, and it turned out to be a big success. I added it in August: the lobby host uploads a .puz file and everyone in the lobby plays it. Since then it has grown to take .ipuz files, guest hosts, circled and shaded squares, multi-letter rebus squares and art puzzles.</p>
+          <p class="cs-text">Custom games don&rsquo;t earn XP or count toward stats. In December I added an achievement, Off The Books, for completing 50 of them. Custom puzzles are also behind the best session so far, below.</p>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">The sessions that mattered most</div>
+          <p class="cs-text">On December 12, two friends started a game at 9:23 PM, a third joined, and they played 10 games in about an hour and 40 minutes, nearly all on puzzles they uploaded themselves. Straight after, one of them worked through the Gauntlet to level 8, the last level open then, in about 20 minutes.</p>
+          <img class="cs-process-img is-zoomable" src="sessions-dec12.webp" alt="Admin panel list of ten Play Together games on December 12, started between 9:23 and 10:56 PM by Player 1, Player 2 and Player 3; nine are marked Custom puzzle">
+          <img class="cs-process-img is-zoomable" src="gauntlet-dec12.webp" alt="Admin panel list of seven Gauntlet games on December 12, started between 11:07 and 11:22 PM, with Player 3 clearing levels 2 to 8">
+          <p class="cs-note">From my admin panel, with the players&rsquo; names replaced. Times are when each game started.</p>
+          <p class="cs-text">The next night, five or six people solved three full-size puzzles together, starting just before midnight. That&rsquo;s the experience I set out to make.</p>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Reading the numbers honestly</div>
+          <p class="cs-text">Site analytics count 315 visitors from October 23 to December 17. That includes my own testing, so I rely on the game numbers above instead.</p>
+          <img class="cs-process-img is-zoomable" src="analytics.webp" alt="Site analytics for October 23 to December 17: 315 visitors, 708 visits, 3.68k views, 34% bounce rate and 9m 46s visit duration, above a daily bar chart of visitors and views">
+          <ul class="cs-list">
+            <li>The last 7 days show 60 games. About 9 of them are mine, and 12 came from one player starting and quitting games over three minutes.</li>
+            <li>Nobody has used the feedback form yet. Every useful piece of feedback so far came from conversation.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">008</div>
+        <div class="cs-section-label">What I Learned</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <div class="cs-h">Feedback comes from conversation, not forms</div>
+          <p class="cs-text">Nobody has filled in the report form, but friends told me plenty when I watched them play or asked. <strong>Next:</strong> a Discord server for the game, and asking for feedback right after a game ends, while it&rsquo;s fresh.</p>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Make the account worth it</div>
+          <p class="cs-text">Guests outnumber signed-in players about 3 to 1. <strong>Next:</strong> show guests what they&rsquo;d keep by signing in (their level, rewards and Gauntlet progress) and make the sign-in step feel trustworthy.</p>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Test accessibility with the people it&rsquo;s for</div>
+          <p class="cs-text">The settings work, but working isn&rsquo;t the same as useful. <strong>Next:</strong> test them with screen-reader users, colorblind players and people with dyslexia.</p>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">AI wrote the code; the decisions were mine</div>
+          <p class="cs-text">Claude wrote the code, but deciding what to build, how it should look and when it was right was my job. Painting over screenshots in Photoshop is how I got exactly what I meant instead of the first thing that worked.</p>
+          <div class="cs-mockup-row">
+            <div class="cs-mockup-text">
+              <div class="cs-live-line"><a class="cs-mockup-link" href="https://crosswordleague.com" target="_blank" rel="noopener">Play it live <span class="cs-mockup-arrow">----&gt;</span></a><a class="cs-live-url" href="https://crosswordleague.com" target="_blank" rel="noopener">crosswordleague.com</a></div>
+              <p class="cs-mockup-sub">*Bring a friend: share the lobby code and solve together.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">009</div>
+        <div class="cs-section-label">Gameplay Demo</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <p class="cs-text">A full game of Play Together, start to finish: six players solve <em>Spill the Beans</em> in 2:08, each in their own color, talking in the chat as they go.</p>
+          <div class="cs-player" data-sprite="gameplay-scrub.webp" data-frames="140" data-cols="12" data-rows="12" data-step="1">
+            <div class="cs-player-stage">
+              <video class="cs-player-video" muted loop playsinline preload="none" poster="gameplay-poster.webp" aria-label="A full game of CrosswordLeague: six players solve Spill the Beans together, each with a named cursor on the grid, talking in the chat, until the results screen">
+                <source src="gameplay-1080.mp4" type="video/mp4" media="(min-width: 701px)">
+                <source src="gameplay-720.mp4" type="video/mp4">
+              </video>
+              <div class="cs-player-scrub" aria-hidden="true"></div>
+              <button class="cs-player-big" type="button" aria-label="Play video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button>
+            </div>
+            <div class="cs-player-bar">
+              <button class="cs-player-btn cs-player-play" type="button" aria-label="Play">
+                <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>
+                <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/></svg>
+              </button>
+              <span class="cs-player-time"><span class="cs-player-cur">0:00</span><span class="cs-player-of"> / <span class="cs-player-dur">2:20</span></span></span>
+              <div class="cs-player-seek" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="140" aria-valuenow="0" aria-valuetext="0:00 of 2:20">
+                <div class="cs-player-track"><div class="cs-player-buffered"></div><div class="cs-player-played"></div><div class="cs-player-knob"></div></div>
+                <div class="cs-player-tip" aria-hidden="true"><div class="cs-player-thumb"></div><span class="cs-player-tip-time">0:00</span></div>
+              </div>
+              <button class="cs-player-btn cs-player-mute" type="button" aria-label="Turn sound on">
+                <svg class="i-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9h4l5-4v14l-5-4h-4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <svg class="i-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9h4l5-4v14l-5-4h-4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </button>
+              <input class="cs-player-vol" type="range" min="0" max="1" step="0.05" value="0" aria-label="Volume" aria-valuetext="Muted">
+              <button class="cs-player-btn cs-player-full" type="button" aria-label="Full screen">
+                <svg class="i-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                <svg class="i-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              </button>
+            </div>
+          </div>
+          <p class="cs-note">Recorded on a test copy of the game, with simulated players standing in for friends. Turn the sound on for the game&rsquo;s audio.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── ARTWORK GRID ── -->
+<div class="page-wrapper">
+  <div class="artworks-section">
+    <div class="cs-chapter"><span class="cs-chapter-title">Project Gallery</span></div>
+    <div class="artworks-grid" id="artwork-grid">
+
+      <div class="artwork-card">
+        <img class="artwork-card-img" src="now-home.webp" alt="Home screen">
+        <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
+      </div>
+
+      <div class="artwork-card">
+        <img class="artwork-card-img" src="now-lobby.webp" alt="Lobby">
+        <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
+      </div>
+
+      <div class="artwork-card">
+        <img class="artwork-card-img" src="now-game.webp" alt="A game in progress">
+        <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
+      </div>
+
+      <div class="artwork-card">
+        <img class="artwork-card-img" src="now-game-phone.webp" alt="The game on a phone">
+        <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
+      </div>
+
+      <div class="artwork-card">
+        <img class="artwork-card-img" src="now-gauntlet.webp" alt="The Gauntlet">
+        <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
+      </div>
+
+
+    </div>
+  </div>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div style="border-top: 1px solid rgba(255,255,255,0.1);"></div>
+  <div class="footer-bottom">
+    <div class="footer-reached">You've reached the bottom</div>
+    <div class="footer-links">
+      <span class="footer-copy">© 2026 Lex Rubin</span>
+      <a href="https://www.linkedin.com/in/lex-rubin-21093a306/" target="_blank">LinkedIn<span class="footer-arrow" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
+      <a href="/work/">Home Page</a>
+      <a href="#" class="footer-top" onclick="window.scrollTo({top:0,behavior:'smooth'}); return false;">Back to Top</a>
+    </div>
+    <button class="footer-scroll-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">⇕</button>
+  </div>
+</footer>
+
+
+<!-- ── LIGHTBOX ── -->
+<div class="lightbox" id="lightbox">
+  <div class="lightbox-inner">
+    <div class="lightbox-placeholder" id="lightbox-img-wrap">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="1"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      Image Preview
+    </div>
+  </div>
+  <button class="lightbox-nav lightbox-close" id="lightbox-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"></line><line x1="19" y1="5" x2="5" y2="19"></line></svg></button>
+</div>
+
+
+<script>
+
+  // ── FILTER ──
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const cards      = document.querySelectorAll('.artwork-card');
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      cards.forEach(card => {
+        if (filter === 'all' || card.dataset.category === filter) {
+          card.removeAttribute('data-hidden');
+        } else {
+          card.setAttribute('data-hidden', 'true');
+        }
+      });
+    });
+  });
+
+  // ── LIGHTBOX ──
+
+  // ── LOGO HOVER SWAP ──
+  const logoLink    = document.getElementById('logo-link');
+  const logoDefault = document.getElementById('logo-default');
+  const logoHover   = document.getElementById('logo-hover');
+  logoLink.addEventListener('mouseenter', () => {
+    logoDefault.style.opacity = '0';
+    logoHover.style.opacity   = '1';
+  });
+  logoLink.addEventListener('mouseleave', () => {
+    logoDefault.style.opacity = '1';
+    logoHover.style.opacity   = '0';
+  });
+  logoLink.addEventListener('touchstart', function(e) {
+    if (window.matchMedia('(pointer: coarse)').matches && logoHover.style.opacity !== '1') {
+      e.preventDefault();
+      logoDefault.style.opacity = '0';
+      logoHover.style.opacity   = '1';
+      setTimeout(() => { window.location.href = logoLink.href; }, 350);
+    }
+  });
+
+
+  // ── CUSTOM CURSOR ──
+  const cur  = document.getElementById('cur');
+  const ring = document.getElementById('ring0');
+
+  let mx = 0, my = 0, rx = 0, ry = 0, dx = 0, dy = 0, seen = false, curRaf = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    if (!seen) { seen = true; dx = rx = mx; dy = ry = my; }
+    if (!curRaf) curRaf = requestAnimationFrame(animCursor);
+  });
+
+  // the dot and ring trail the mouse; once both have caught up the loop sleeps until it moves again
+  function animCursor() {
+    dx += (mx - dx) * 0.08; dy += (my - dy) * 0.08;
+    rx += (mx - rx) * 0.036; ry += (my - ry) * 0.036;
+    const settled = Math.abs(mx - rx) < 0.1 && Math.abs(my - ry) < 0.1 && Math.abs(mx - dx) < 0.1 && Math.abs(my - dy) < 0.1;
+    if (settled) { dx = rx = mx; dy = ry = my; }
+    cur.style.left = dx + 'px'; cur.style.top = dy + 'px';
+    ring.style.left = rx + 'px';
+    ring.style.top  = ry + 'px';
+    curRaf = settled ? 0 : requestAnimationFrame(animCursor);
+  }
+  animCursor();
+
+  function setCursor(dotW, dotH, dotRadius, ringW, ringH, ringRadius, ringBorder) {
+    cur.style.width         = dotW;
+    cur.style.height        = dotH;
+    cur.style.borderRadius  = dotRadius;
+    cur.style.background    = '#fff';
+    ring.style.width = ringW;
+    ring.style.height = ringH;
+    ring.style.borderRadius = ringRadius;
+    ring.style.borderWidth  = ringBorder || '1.5px';
+    ring.style.opacity      = '0.8';
+  }
+
+  function resetCursor() {
+    setCursor('10px','10px','50%','36px','36px','50%','1.5px');
+  }
+
+  document.querySelectorAll('nav a').forEach(el => {
+    el.addEventListener('mouseenter', () => setCursor('4px','4px','50%','52px','52px','50%','1px'));
+    el.addEventListener('mouseleave', resetCursor);
+  });
+
+  document.querySelectorAll('.artwork-card, .cs-process-img.is-zoomable').forEach(el => {
+    el.addEventListener('mouseenter', () => setCursor('10px','10px','50%','54px','54px','50%','1px'));
+    el.addEventListener('mouseleave', resetCursor);
+  });
+
+  document.querySelectorAll('.filter-btn').forEach(el => {
+    el.addEventListener('mouseenter', () => setCursor('4px','4px','50%','44px','44px','50%','1px'));
+    el.addEventListener('mouseleave', resetCursor);
+  });
+
+  document.querySelectorAll('h1, h2, h3, h4, p, span, label, li, .artwork-main-title, .section-label, .filter-btn, .ticker-item, .ticker-label, .stat-number, .stat-label, footer, .footer-reached').forEach(el => {
+    el.addEventListener('mouseenter', () => setCursor('2px','20px','1px','14px','14px','50%','1px'));
+    el.addEventListener('mouseleave', resetCursor);
+  });
+
+  document.querySelectorAll('footer a').forEach(el => {
+    el.addEventListener('mouseenter', () => setCursor('4px','4px','50%','44px','44px','50%','1px'));
+    el.addEventListener('mouseleave', resetCursor);
+  });
+
+  document.addEventListener('mousedown', () => cur.classList.add('clicking'));
+  document.addEventListener('mouseup',   () => cur.classList.remove('clicking'));
+
+
+  const lightbox      = document.getElementById('lightbox');
+  const lightboxTitle = document.getElementById('lightbox-title');
+  const lightboxMeta  = document.getElementById('lightbox-meta');
+
+  cards.forEach((card, index) => {
+    card.addEventListener('click', () => {
+      const imgEl = card.querySelector('.artwork-card-img');
+      const wrap  = document.getElementById('lightbox-img-wrap');
+      if (imgEl) {
+        wrap.innerHTML = '<div style="display:inline-block;line-height:0;">'
+          + '<img class="lightbox-img" src="' + imgEl.src + '" alt="Artwork" style="display:block;">'
+          + '</div>';
+      }
+      lightbox.classList.add('open');
+    });
+  });
+
+  // Process images
+  document.querySelectorAll('.cs-process-img.is-zoomable').forEach(img => {
+    img.addEventListener('click', () => {
+      document.getElementById('lightbox-img-wrap').innerHTML =
+        '<div style="display:inline-block;line-height:0;">'
+        + '<img class="lightbox-img" src="' + img.src + '" alt="" style="display:block;">'
+        + '</div>';
+      lightbox.querySelector('.lightbox-img').alt = img.alt;
+      lightbox.classList.add('open');
+    });
+  });
+
+  lightbox.addEventListener('click', e => {
+    if (e.target.closest('.lightbox-img, .lightbox-nav, .lightbox-out')) return;
+    lightbox.classList.remove('open');
+  });
+
+
+    // ── HAMBURGER ──
+    (function() {
+      var hb = document.getElementById('hamburger');
+      var nl = document.getElementById('nav-links');
+      if (!hb || !nl) return;
+      hb.addEventListener('click', function() {
+        hb.classList.toggle('open');
+        nl.classList.toggle('open');
+      });
+      nl.querySelectorAll('a').forEach(function(a) {
+        a.addEventListener('click', function() {
+          hb.classList.remove('open');
+          nl.classList.remove('open');
+        });
+      });
+    })();
+
+    // ── AMBIENT BACKGROUND HALFTONE: slow random spirals, drawn by dot swell ──
+    (function () {
+      const cv = document.getElementById('bgHalftone');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      const SPACING = 12, BASE_R = 1, MAX_R = 2.8;      // the background grid; spirals only resize these dots
+      // phones (and reduced motion) get the still dot grid only: no spirals, no scroll wind
+      const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce), (max-width: 768px), (hover: none)').matches;
+      let dots = [], W = 0, H = 0, raf = null, cols = 0, rows = 0, hot = new Set();
+
+      function build() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);   // 3x phones draw at 2x: the faint dots look the same, and a full-screen 3x canvas redrawn each frame was most of the scroll cost
+        W = window.innerWidth; H = window.innerHeight;
+        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+        cv.style.width = W + 'px'; cv.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        dots = []; hot = new Set();
+        cols = Math.ceil((W - SPACING / 2) / SPACING); rows = Math.ceil((H - SPACING / 2) / SPACING);
+        for (let ix = 0; ix < cols; ix++)
+          for (let iy = 0; iy < rows; iy++) dots.push({ x: SPACING / 2 + ix * SPACING, y: SPACING / 2 + iy * SPACING, r: BASE_R });
+        // the resting grid is drawn once; frames only redraw the cells of dots that change
+        const bp = new Path2D();
+        for (const d of dots) { bp.moveTo(d.x + BASE_R, d.y); bp.arc(d.x, d.y, BASE_R, 0, Math.PI * 2); }
+        ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fill(bp);
+        spirals = [];
+        const now = performance.now();
+        slots = [now, now, now];   // all three start immediately (already partway in, see spawn)
+        firstRun = true;
+      }
+
+      // Three spirals always running: one fixed in each half, plus a third that picks a
+      // random half each time it starts (so the split is always 2 and 1). From a random point, a
+      // head travels outward along a tight Archimedean coil, swelling the dots it passes;
+      // dots behind it shrink back gradually to draw the tail, which drains into the end.
+      // When a spiral finishes, the next one in that half starts
+      // straight away (in the same slot) while the old tail is still draining.
+      let spirals = [], slots = [], firstRun = true;
+      const TAIL = 420, REACH = 13, SAMPLES = 90, RAMP_IN = 0.06, RAMP_OUT = 0.25;
+      // Scroll wind: scrolling blows the spirals the opposite way (up when scrolling down, down when
+      // scrolling up). A gust builds quickly, stretches each coil (its far side is pushed harder,
+      // with a slight sideways ripple) and, once the scrolling stops, slowly glides them back.
+      const GUST_GAIN = 70,        // push (px) per px/ms of scroll speed
+            GUST_MAX = 160,        // strongest push (px)
+            GUST_IN = 350,         // ms for a gust to build
+            GUST_OUT = 1000,       // ms for the spirals to glide back once it eases
+            GUST_STRETCH = 0.55,   // how much more the leading side of a coil is pushed
+            GUST_RIPPLE = 0.18;    // sideways ripple, as a share of the push
+      let wind = 0, windV = 0, windScroll = window.scrollY, windT = null, sy = window.scrollY;
+      addEventListener('scroll', () => { sy = window.scrollY; }, { passive: true });   // read here, not per frame (that forced a style update)
+      function blow(now) {
+        const dt = windT === null ? 16 : Math.max(1, Math.min(now - windT, 100)); windT = now;   // never 0: two frames can share a timestamp
+        const v = (sy - windScroll) / dt; windScroll = sy;
+        windV += (v - windV) * (1 - Math.exp(-dt / 120));
+        const target = Math.max(-GUST_MAX, Math.min(GUST_MAX, -windV * GUST_GAIN));   // against the scroll
+        const building = Math.abs(target) > Math.abs(wind) && target * wind >= 0;
+        wind += (target - wind) * (1 - Math.exp(-dt / (building ? GUST_IN : GUST_OUT)));
+        if (!isFinite(wind) || !isFinite(windV)) wind = windV = 0;
+        if (Math.abs(wind) < 0.05 && !target) wind = 0;
+      }
+      const CARDS = 'nav, footer, .hero, .artwork-hero, .case-study-section, .artworks-section, .section-arrows, .portfolio-grid, .gallery-section, .content-col, .skills-section, .skill-tickers, .testimonials-section, .contact-section';
+
+      // Glide: a quick sine ramp up (so it gets going right away), a long even cruise, then a
+      // gentle ramp down. Top speed stays close to the average, so the head never rushes on
+      // the wide outer rings.
+      function glide(t) {
+        const a = RAMP_IN, b = RAMP_OUT, A = 1 - a / 2 - b / 2;
+        const ramp = (u, r) => u / 2 - r / (2 * Math.PI) * Math.sin(Math.PI * u / r);
+        const s = t < a ? ramp(t, a) : t > 1 - b ? A - ramp(1 - t, b) : a / 2 + (t - a);
+        return s / A;
+      }
+
+      function spawn(now, slot) {
+        const side = slot < 2 ? slot : (Math.random() < 0.5 ? 0 : 1);
+        const turns = 6 + Math.random() * 2, rMax = Math.min(W, H) * (0.17 + Math.random() * 0.07);
+        const thMax = turns * Math.PI * 2, b = rMax / thMax;
+        // random spot in this half, preferring the visible margins (cards cover the middle)
+        // and keeping clear of the other spirals so the coils do not overlap
+        let cx = 0, cy = 0, best = -Infinity;
+        for (let tries = 0; tries < 40; tries++) {
+          const x = W * (side ? 0.5 + Math.random() * 0.46 : 0.04 + Math.random() * 0.46);
+          const y = H * (0.1 + Math.random() * 0.8);
+          const el = document.elementFromPoint(x, y);
+          let gap = Infinity;
+          for (const o of spirals) if (!o.done) gap = Math.min(gap, Math.hypot(x - o.cx, y - o.cy) - (rMax + o.rMax));
+          const score = (el && el.closest(CARDS) ? -400 : 0) + Math.min(gap, 200);
+          if (score > best) { best = score; cx = x; cy = y; }
+          if (score >= 200) break;
+        }
+        const sp = { slot, side, rMax, cx, cy, b, rot: Math.random() * Math.PI * 2, dir: Math.random() < 0.5 ? 1 : -1,
+                     gust: 0.75 + Math.random() * 0.5,   // each spiral catches the wind a little differently
+                     len: b * thMax * thMax / 2, start: now, dur: 32000 + Math.random() * 16000, done: false,
+                     x0: cx - rMax - REACH, x1: cx + rMax + REACH, y0: cy - rMax - REACH, y1: cy + rMax + REACH,
+                     trail: null };
+        // on page load, start each spiral already partway through so there is motion at once
+        if (firstRun) sp.start = now - sp.dur * [0.12, 0.38, 0.62][slot] * (0.8 + Math.random() * 0.4);
+        spirals.push(sp);
+      }
+      // point at arc length s along the spiral (arc length of r = b*th is ~ b*th^2/2)
+      function at(sp, s) {
+        const th = Math.sqrt(2 * Math.max(s, 0) / sp.b), r = sp.b * th, a = sp.rot + sp.dir * th;
+        return [sp.cx + r * Math.cos(a), sp.cy + r * Math.sin(a)];
+      }
+      // 0..1 swell at a point from a trail [x, y, weight, ...]
+      function swell(trail, x, y) {
+        let k = 0;
+        for (let j = 0; j < trail.length; j += 3) {
+          const ex = x - trail[j], ey = y - trail[j + 1];
+          if (ex > REACH || ex < -REACH || ey > REACH || ey < -REACH) continue;
+          const u = 1 - Math.sqrt(ex * ex + ey * ey) / REACH;
+          if (u > 0) { const v = trail[j + 2] * u * u * (3 - 2 * u); if (v > k) k = v; }
+        }
+        return k;
+      }
+
+      function frame(now) {
+        raf = null;
+        if (firstRun && spirals.length >= 3) firstRun = false;
+        if (!calm) blow(now);
+        if (!calm) for (let slot = 0; slot < 3; slot++)
+          if (now >= slots[slot] && !spirals.some(sp => sp.slot === slot && !sp.done)) { spawn(now, slot); slots[slot] = Infinity; }
+
+        for (const sp of spirals) {
+          sp.trail = null;
+          if (sp.done) continue;
+          const t = (now - sp.start) / sp.dur;
+          if (t >= 1) { sp.done = true; slots[sp.slot] = now; continue; }   // next one in this slot starts right away
+          // head runs past the end by one tail length, so the tail drains into the finish
+          const head = (sp.len + TAIL) * glide(t);
+          const trail = [], push = wind * sp.gust;
+          let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+          for (let i = 0; i <= SAMPLES; i++) {
+            const s = head - TAIL * (i / SAMPLES);
+            if (s < 0 || s > sp.len) continue;
+            const w = Math.pow(1 - i / SAMPLES, 1.6);       // full at the head, fading down the tail
+            let [px, py] = at(sp, s);
+            if (push) {
+              // -1 on the side the wind comes from, +1 on the side it blows toward
+              const rel = (py - sp.cy) / sp.rMax * Math.sign(push);
+              px += push * GUST_RIPPLE * Math.sin(rel * 2.4 + sp.rot);
+              py += push * (1 + GUST_STRETCH * rel);
+            }
+            trail.push(px, py, w);
+            if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
+          }
+          sp.trail = trail;
+          // dots to redraw: around the trail as it's drawn now (dots it left keep shrinking back via hot)
+          sp.x0 = x0 - REACH; sp.x1 = x1 + REACH; sp.y0 = y0 - REACH; sp.y1 = y1 + REACH;
+        }
+
+        // Only dots inside an active spiral, or still shrinking back, are redrawn: each one's
+        // cell is cleared and the dot drawn again at its new size (the rest of the canvas is
+        // left as it is, so a frame touches a few hundred small cells, not the whole screen).
+        const touch = new Set(hot);
+        for (const sp of spirals) {
+          if (!sp.trail) continue;
+          const ix0 = Math.max(0, Math.floor((sp.x0 - SPACING / 2) / SPACING)), ix1 = Math.min(cols - 1, Math.ceil((sp.x1 - SPACING / 2) / SPACING));
+          const iy0 = Math.max(0, Math.floor((sp.y0 - SPACING / 2) / SPACING)), iy1 = Math.min(rows - 1, Math.ceil((sp.y1 - SPACING / 2) / SPACING));
+          for (let ix = ix0; ix <= ix1; ix++) for (let iy = iy0; iy <= iy1; iy++) touch.add(ix * rows + iy);
+        }
+        const path = new Path2D(), next = new Set(), half = SPACING / 2;
+        for (const i of touch) {
+          const d = dots[i];
+          let k = 0;
+          for (const sp of spirals)
+            if (sp.trail && d.x >= sp.x0 && d.x <= sp.x1 && d.y >= sp.y0 && d.y <= sp.y1) k = Math.max(k, swell(sp.trail, d.x, d.y));
+          const target = BASE_R + (MAX_R - BASE_R) * k;
+          const was = d.r;
+          d.r += (target - d.r) * 0.08;   // eases in and back slowly, which draws the tails
+          if (Math.abs(d.r - BASE_R) < 0.02) d.r = BASE_R;   // back at rest: drawn once more at the base size, then left alone
+          else next.add(i);
+          if (d.r === was) continue;   // unchanged (e.g. a resting dot inside a spiral's box): already drawn
+          ctx.clearRect(d.x - half, d.y - half, SPACING, SPACING);
+          path.moveTo(d.x + d.r, d.y);
+          path.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        }
+        hot = next;
+        ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fill(path);   // same faintness at every size
+        spirals = spirals.filter(sp => !sp.done);
+
+        if (document.visibilityState !== 'hidden' && (!calm || hot.size)) raf = requestAnimationFrame(frame);
+      }
+
+
+      function wake() {
+        if (raf === null && document.visibilityState !== 'hidden') raf = requestAnimationFrame(frame);
+      }
+
+      build();
+      wake();
+      window.addEventListener('resize', () => { build(); wake(); });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') { if (raf !== null) cancelAnimationFrame(raf); raf = null; }
+        else wake();
+      });
+    })();
+  </script>
+  <script>
+    // ── OVERSCROLL: header and footer stay on the screen's edges ──
+    // A phone's bounce past the very top or bottom pulls the page away from the screen edge. The header
+    // is fixed, so it stays put on its own. While the page is pulled past its end, the footer is pinned
+    // to the bottom of the screen and an empty slot holds its place, so the gap opens above the footer
+    // and shows the dot background, the same as the gap under the header at the top.
+    (function () {
+      var foot = document.querySelector('footer');
+      if (!foot) return;
+      var slot = document.createElement('div');
+      slot.className = 'footer-slot';
+      foot.parentNode.insertBefore(slot, foot);
+      var pinned = false, raf = 0;
+      function check() {
+        raf = 0;
+        // where the footer's bottom edge sits in the page (its slot's, while pinned)
+        var past = innerHeight - (pinned ? slot : foot).getBoundingClientRect().bottom;
+        var zoomed = window.visualViewport && visualViewport.scale > 1.01;
+        if (past > 1 && !zoomed) {
+          var h = foot.getBoundingClientRect().height;   // exact, so the slot keeps the page the same length
+          if (!pinned) { slot.style.height = h + 'px'; foot.classList.add('pinned'); pinned = true; }
+          foot.style.top = (innerHeight - h) + 'px';
+          raf = requestAnimationFrame(check);   // keep watching until the bounce settles
+        } else if (pinned) {
+          foot.classList.remove('pinned'); foot.style.top = ''; slot.style.height = ''; pinned = false;
+        }
+      }
+      function nudge() { if (raf) cancelAnimationFrame(raf); check(); }
+      ['scroll', 'resize', 'touchmove'].forEach(function (ev) { addEventListener(ev, nudge, { passive: true }); });
+      check();
+    })();
+  </script>
+
+  <script>
+    // ── LIGHTBOX CLOSE BUTTON ──
+    (function () {
+      var lb = document.getElementById('lightbox');
+      var btn = document.getElementById('lightbox-close');
+      if (!lb || !btn) return;
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        lb.classList.remove('open');
+        lb.querySelectorAll('video').forEach(function (v) { v.pause(); });
+      });
+      if (typeof setCursor === 'function' && typeof resetCursor === 'function') {
+        btn.addEventListener('mouseenter', function () { setCursor('4px','4px','50%','44px','44px','50%','1px'); });
+        btn.addEventListener('mouseleave', resetCursor);
+      }
+    })();
+  </script>
+
+  <script>
+    // ── PAGE SCROLLBAR: a custom bar on the content column's right edge, under the header ──
+    (function () {
+      if (!window.matchMedia || !matchMedia('(pointer: fine)').matches) return;
+      var bar = document.createElement('div'), thumb = document.createElement('div');
+      bar.className = 'page-scroll'; thumb.className = 'page-scroll-thumb';
+      bar.setAttribute('aria-hidden', 'true');
+      bar.appendChild(thumb); document.body.appendChild(bar);
+      var nav = document.querySelector('nav'), trackH = 0, thumbH = 0, PAD = 15, fullH = 0, navH = 0, footer = document.querySelector('footer');   // room for the triangles (4px gap + up to 9px tall)
+      function maxScroll() { return document.documentElement.scrollHeight - innerHeight; }
+      function layout() {
+        var col = document.querySelector('.hero, .artwork-hero, .content-col');
+        var right = col ? col.getBoundingClientRect().right : innerWidth - 64;
+        navH = nav ? nav.getBoundingClientRect().height : 0;
+        bar.style.left = right + 'px'; bar.style.top = navH + 'px';
+        fullH = innerHeight - navH;
+        update();
+      }
+      function update() {
+        var max = maxScroll();
+        if (max <= 0) { bar.style.display = 'none'; return; }
+        bar.style.display = '';
+        // The track ends where the content column ends: where the footer's top edge sits once
+        // the page is scrolled to the bottom. The track is invisible, so the thumb simply moves
+        // steadily down and comes to rest just above the footer, never behind it.
+        var footRef = footer && footer.classList.contains('pinned') ? footer.previousElementSibling : footer;   // its slot, while pinned in a bounce
+        var footerTopAtEnd = footRef ? footRef.getBoundingClientRect().top + scrollY - max : innerHeight;
+        trackH = Math.max(0, Math.min(innerHeight, footerTopAtEnd) - navH);
+        bar.style.height = trackH + 'px';
+        // sized as if the page were at least as long as the home page, so shorter pages (About) get the same thumb
+        thumbH = Math.max(40, (fullH - 2 * PAD) * innerHeight / Math.max(document.documentElement.scrollHeight, 3060));
+        thumb.style.height = thumbH + 'px';
+        thumb.style.transform = 'translateY(' + (PAD + Math.max(0, trackH - thumbH - 2 * PAD) * Math.min(1, scrollY / max)) + 'px)';
+      }
+      function go(y, smooth) { window.scrollTo({ top: y, behavior: smooth ? 'smooth' : 'instant' }); }
+      // drag the thumb
+      thumb.addEventListener('pointerdown', function (e) {
+        e.stopPropagation();
+        var startY = e.clientY, startScroll = scrollY, ratio = maxScroll() / Math.max(1, trackH - thumbH - 2 * PAD);
+        bar.classList.add('dragging'); document.body.classList.add('scroll-dragging'); thumb.setPointerCapture(e.pointerId);
+        function move(ev) { go(startScroll + (ev.clientY - startY) * ratio, false); }
+        function up() { bar.classList.remove('dragging'); document.body.classList.remove('scroll-dragging'); thumb.removeEventListener('pointermove', move); thumb.removeEventListener('pointerup', up); thumb.removeEventListener('pointercancel', up); }
+        thumb.addEventListener('pointermove', move); thumb.addEventListener('pointerup', up); thumb.addEventListener('pointercancel', up);
+      });
+      // click the track: jump so the thumb centers on the click
+      bar.addEventListener('pointerdown', function (e) {
+        if (e.target !== bar) return;
+        var y = e.clientY - bar.getBoundingClientRect().top - PAD - thumbH / 2;
+        go(maxScroll() * Math.max(0, Math.min(1, y / Math.max(1, trackH - thumbH - 2 * PAD))), true);
+      });
+      addEventListener('scroll', update, { passive: true });
+      addEventListener('resize', layout);
+      if (window.ResizeObserver) new ResizeObserver(update).observe(document.body);
+      layout();
+    })();
+  </script>
+  <script>
+    // reduced motion: hold the cover video on a still frame
+    (function () {
+      var v = document.querySelector("video.project-cover");
+      if (v && window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.pause(); }
+    })();
+  </script>
+
+  <script>
+    // ── PROJECT GALLERY: endless horizontal scroller ──
+    (function () {
+      var grid = document.getElementById("artwork-grid");
+      if (!grid) return;
+      var cards = Array.prototype.filter.call(grid.children, function (el) { return el.classList.contains("artwork-card"); });
+      if (!cards.length) return;
+      var track = document.createElement("div");
+      track.className = "marquee-track";
+      cards.forEach(function (c) { track.appendChild(c); });
+      grid.innerHTML = "";
+      grid.appendChild(track);
+      grid.classList.add("marquee");
+      function addCopy() {
+        cards.forEach(function (c) {
+          var k = c.cloneNode(true);
+          k.setAttribute("aria-hidden", "true");
+          k.querySelectorAll("a, button, video").forEach(function (el) { el.setAttribute("tabindex", "-1"); });
+          k.querySelectorAll("video").forEach(function (v) { v.muted = true; v.autoplay = true; v.play && v.play().catch(function () {}); });
+          k.addEventListener("click", function (e) { e.preventDefault(); c.click(); });   // copies open the same lightbox
+          k.addEventListener("mouseenter", function () { c.dispatchEvent(new Event("mouseenter")); });   // same cursor as the original
+          k.addEventListener("mouseleave", function () { c.dispatchEvent(new Event("mouseleave")); });
+          track.appendChild(k);
+        });
+      }
+      // The loop slides by half the track, so the track is two identical halves, each at
+      // least as wide as the screen: k copies of the set per half, 2k sets in total.
+      var setW = track.scrollWidth || 1, k = Math.max(1, Math.ceil(Math.max(innerWidth, 1400) / setW));
+      for (var n = 1; n < 2 * k; n++) addCopy();
+      // Driven by script (not CSS) so the arrows can step it: auto-scrolls at a steady
+      // pace, pauses while hovered, and an arrow click glides exactly one card.
+      track.style.animation = "none";
+      var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var SPEED = 40, x = 0, last = null, hover = false, tween = null;
+      var prev = document.createElement("button"), next = document.createElement("button");
+      prev.className = "marquee-btn marquee-prev"; prev.setAttribute("aria-label", "Previous image"); prev.innerHTML = "&lsaquo;";
+      next.className = "marquee-btn marquee-next"; next.setAttribute("aria-label", "Next image"); next.innerHTML = "&rsaquo;";
+      grid.appendChild(prev); grid.appendChild(next);
+      grid.addEventListener("mouseenter", function () { hover = true; });
+      grid.addEventListener("mouseleave", function () { hover = false; });
+
+      // Click and hold to drag the gallery; let go and it flings on, slowing to a stop. A drag
+      // isn't a click, so the click that follows it is swallowed (nothing opens).
+      var drag = null, dragged = false, fling = 0;
+      grid.addEventListener("pointerdown", function (e) {
+        if (e.button !== 0 || e.target.closest(".marquee-btn")) return;
+        drag = { id: e.pointerId, sx: e.clientX, x0: x, lx: e.clientX, lt: e.timeStamp, v: 0 };
+        dragged = false;
+      });
+      addEventListener("pointermove", function (e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        var dx = e.clientX - drag.sx;
+        if (!dragged && Math.abs(dx) > 6) {
+          dragged = true; tween = null; fling = 0;
+          grid.classList.add("dragging");
+          try { grid.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        if (!dragged) return;
+        x = drag.x0 - dx;
+        var dt = Math.max(1, e.timeStamp - drag.lt);
+        drag.v = 0.8 * ((drag.lx - e.clientX) / dt) + 0.2 * drag.v;   // px/ms, lightly smoothed
+        drag.lx = e.clientX; drag.lt = e.timeStamp;
+      });
+      function endDrag() {
+        if (!drag) return;
+        if (dragged) fling = Math.max(-4, Math.min(4, drag.v));
+        drag = null;
+        grid.classList.remove("dragging");
+      }
+      addEventListener("pointerup", endDrag);
+      addEventListener("pointercancel", endDrag);
+      grid.addEventListener("click", function (e) { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
+      grid.addEventListener("dragstart", function (e) { e.preventDefault(); });
+      // the track's width is cached (reading scrollWidth every frame forced a full page layout each frame)
+      var halfW = track.scrollWidth / 2 || 1;
+      function half() { return halfW; }
+      function remeasure() { halfW = track.scrollWidth / 2 || 1; }
+      addEventListener("resize", remeasure);
+      if (window.ResizeObserver) new ResizeObserver(remeasure).observe(track);
+      function step() { return cards[0].getBoundingClientRect().width || 300; }
+      function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+      function go(dir) { var from = tween ? tween.to : x; tween = { from: x, to: from + dir * step(), start: performance.now(), dur: 550 }; }
+      prev.addEventListener("click", function (e) { e.stopPropagation(); go(-1); });
+      next.addEventListener("click", function (e) { e.stopPropagation(); go(1); });
+      function frame(now) {
+        var dt = last === null ? 0 : Math.min(now - last, 100) / 1000; last = now;
+        if (drag) {
+          // held: the gallery follows the pointer
+        } else if (tween) {
+          var t = Math.min(1, (now - tween.start) / tween.dur);
+          x = tween.from + (tween.to - tween.from) * ease(t);
+          if (t >= 1) tween = null;
+        } else if (!hover && !calm && !document.hidden) x += SPEED * dt;
+        if (fling && !drag) {
+          x += fling * dt * 1000;
+          fling *= Math.exp(-dt * 1000 / 325);
+          if (Math.abs(fling) < 0.01) fling = 0;
+        }
+        var h = half(), shown = ((x % h) + h) % h;
+        track.style.transform = "translateX(" + (-shown) + "px)";
+        // off screen (and not being dragged or gliding) the gallery rests until it's back in view
+        if (onScreen || drag || tween || fling) raf = requestAnimationFrame(frame);
+        else { raf = 0; last = null; }
+      }
+      var raf = requestAnimationFrame(frame), onScreen = true;
+      if (window.IntersectionObserver) new IntersectionObserver(function (es) {
+        onScreen = es[es.length - 1].isIntersecting;
+        if (onScreen && !raf) raf = requestAnimationFrame(frame);
+      }, { rootMargin: "100px 0px" }).observe(grid);
+    })();
+  </script>
+
+  <script>
+    // ── GALLERY LIGHTBOX: step through this page's gallery with arrows / arrow keys ──
+    (function () {
+      var lb = document.getElementById("lightbox"), grid = document.getElementById("artwork-grid");
+      if (!lb || !grid) return;
+      // the original gallery cards (not the scroller's copies, not the dam slideshow card); a card that
+      // links out (the Figma mockup) is in the sequence too, shown with its link instead of followed
+      var items = Array.prototype.filter.call(grid.querySelectorAll(".artwork-card"), function (c) {
+        return !c.hasAttribute("aria-hidden") && !c.classList.contains("slideshow-card");
+      });
+      function showLink(card) {
+        var img = card.querySelector(".artwork-card-img"), href = card.getAttribute("href");
+        document.getElementById("lightbox-img-wrap").innerHTML =
+          '<div style="display:inline-block;line-height:0;position:relative;">' +
+          '<a class="lightbox-out" href="' + href + '" target="_blank" rel="noopener" aria-label="Open the interactive Figma mockup">' +
+          '<img class="lightbox-img" src="' + img.src + '" alt="' + img.alt.replace(/"/g, "&quot;") + '" style="display:block;">' +
+          '<span class="lightbox-out-label">View the Figma mockup <svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a></div>';
+        lb.classList.add("open"); lb.classList.add("lb-gallery");
+      }
+      if (items.length < 2) return;
+      var prev = document.createElement("button"), next = document.createElement("button");
+      prev.className = "lightbox-nav lb-g-btn lb-g-prev"; prev.type = "button"; prev.setAttribute("aria-label", "Previous image"); prev.innerHTML = "&lsaquo;";
+      next.className = "lightbox-nav lb-g-btn lb-g-next"; next.type = "button"; next.setAttribute("aria-label", "Next image"); next.innerHTML = "&rsaquo;";
+      lb.appendChild(prev); lb.appendChild(next);
+      var index = -1;
+      items.forEach(function (card, i) {
+        // runs after the page's own handler has opened the lightbox for this card
+        card.addEventListener("click", function () { index = i; lb.classList.add("lb-gallery"); });
+      });
+      // anything else that opens the lightbox (process images, the dam slideshow) has no arrows
+      document.addEventListener("click", function (e) {
+        var c = e.target.closest && e.target.closest(".artwork-card");
+        if ((!c || items.indexOf(c) < 0) && !(e.target.closest && e.target.closest(".lb-g-btn, .lightbox-out")) && lb.classList.contains("lb-gallery")) lb.classList.remove("lb-gallery");
+      }, true);
+      new MutationObserver(function () {
+        if (!lb.classList.contains("open") && lb.classList.contains("lb-gallery")) { lb.classList.remove("lb-gallery"); index = -1; }   // guarded: a no-op remove still fires the observer
+      }).observe(lb, { attributes: true, attributeFilter: ["class"] });
+      function step(d) {
+        if (index < 0) return;
+        lb.querySelectorAll("video").forEach(function (v) { v.pause(); });
+        var k = (index + d + items.length) % items.length;
+        if (items[k].classList.contains("artwork-card-link")) { index = k; showLink(items[k]); }
+        else items[k].click();
+      }
+      prev.addEventListener("click", function (e) { e.stopPropagation(); step(-1); });
+      next.addEventListener("click", function (e) { e.stopPropagation(); step(1); });
+      document.addEventListener("keydown", function (e) {
+        if (!lb.classList.contains("open") || !lb.classList.contains("lb-gallery")) return;
+        if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+        if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+        if (e.key === "Escape") lb.classList.remove("open");
+      });
+      if (typeof setCursor === "function" && typeof resetCursor === "function") [prev, next].forEach(function (b) {
+        b.addEventListener("mouseenter", function () { setCursor("4px","4px","50%","44px","44px","50%","1px"); });
+        b.addEventListener("mouseleave", resetCursor);
+      });
+    })();
+  </script>
+  <script>
+    // ── VIDEO STILLS: keep the poster painted behind the video, so a browser dropping/re-decoding
+    // the frames of a paused or scrolled-away video shows the still instead of a black box ──
+    document.querySelectorAll("video.item-video[poster], video.project-cover[poster]").forEach(function (v) {
+      var src = new URL(v.getAttribute("poster"), location.href).href;
+      v.style.background = "url(\"" + src + "\") " + getComputedStyle(v).objectPosition + " / cover no-repeat";
+    });
+  </script>
+  <script src="/click-fx.js" defer></script>
+  <script>
+    // ── HERO DESCRIPTION FIT: beside the title, the description gets the largest size (up to 26px)
+    // that keeps it no taller than the project name + subtitle ──
+    (function () {
+      var row = document.querySelector(".artwork-title-row"), title = row && row.querySelector(".hero-title-col"), desc = row && row.querySelector(".hero-desc");
+      if (!desc || !title) return;
+      function fit() {
+        desc.style.fontSize = "";
+        if (getComputedStyle(row).flexDirection === "column") return;   // stacked on phones: CSS size
+        var lo = 13, hi = 26;
+        for (var i = 0; i < 12; i++) {
+          var mid = (lo + hi) / 2; desc.style.fontSize = mid + "px";
+          if (desc.offsetHeight > title.offsetHeight + 1) hi = mid; else lo = mid;
+        }
+        desc.style.fontSize = lo.toFixed(2) + "px";
+        while (lo > 13 && desc.offsetHeight > title.offsetHeight + 1) { lo -= 0.25; desc.style.fontSize = lo + "px"; }
+      }
+      fit();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+      addEventListener("load", fit); addEventListener("resize", fit);
+    })();
+  </script>
+  <script>
+    // ── 009 GAMEPLAY PLAYER ──
+    // Plays muted while at least half of it is on screen and pauses when it leaves, unless the
+    // visitor paused it (then it stays paused); with reduced motion it never starts on its own.
+    // Holding and dragging on the seek bar: the picture follows the pointer at once from a strip of
+    // small frames (one a second), while the real video seeks to the newest spot each time its last
+    // seek lands and takes over as soon as it has caught up. Letting go lands on the exact spot.
+    // The drag is tracked on the whole window, so it keeps going wherever the pointer wanders.
+    (function () {
+      var root = document.querySelector(".cs-player");
+      if (!root) return;
+      var v = root.querySelector("video"), q = function (s) { return root.querySelector(s); };
+      var playBtn = q(".cs-player-play"), big = q(".cs-player-big"), muteBtn = q(".cs-player-mute"), fullBtn = q(".cs-player-full");
+      var seek = q(".cs-player-seek"), track = q(".cs-player-track"), played = q(".cs-player-played"), buffered = q(".cs-player-buffered");
+      var knob = q(".cs-player-knob"), tip = q(".cs-player-tip"), tipTime = q(".cs-player-tip-time"), thumb = q(".cs-player-thumb");
+      var scrub = q(".cs-player-scrub"), cur = q(".cs-player-cur"), durEl = q(".cs-player-dur"), vol = q(".cs-player-vol");
+      var LENGTH = 140.035;   // the file's length, so the bar works before the video has loaded
+      var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var userPaused = false, dragging = false, landing = false, resume = false, dragT = 0, want = null, lastVol = 1;
+
+      function dur() { return isFinite(v.duration) && v.duration > 0 ? v.duration : LENGTH; }
+      function fmt(t) { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2); }
+      function clampT(t) { return Math.max(0, Math.min(dur() - 0.05, t)); }
+      function paintAt(t) {
+        var pct = Math.max(0, Math.min(1, t / dur())) * 100 + "%";
+        played.style.width = pct; knob.style.left = pct;
+        cur.textContent = fmt(t);
+        seek.setAttribute("aria-valuenow", String(Math.round(t)));
+        seek.setAttribute("aria-valuetext", fmt(t) + " of " + fmt(dur()));
+      }
+      function paintBuffered() {
+        var b = v.buffered, t = v.currentTime, end = 0;
+        for (var i = 0; i < b.length; i++) if (b.start(i) <= t + 0.25 && b.end(i) > end) end = b.end(i);
+        buffered.style.width = Math.min(100, end / dur() * 100) + "%";
+      }
+      function play() { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      function wake() { if (v.preload !== "auto") v.preload = "auto"; }   // a seek before the first play loads the video
+
+      // the frame strip: loaded when the player comes near the screen
+      var S = root.dataset, FRAMES = +S.frames || 0, COLS = +S.cols || 1, ROWS = +S.rows || 1, STEP = +S.step || 1, spriteOK = false, spriteAsked = false;
+      function loadSprite() {
+        if (spriteAsked || !S.sprite || !FRAMES) return;
+        spriteAsked = true;
+        var img = new Image();
+        img.onload = function () {
+          spriteOK = true; root.classList.add("has-sprite");
+          [scrub, thumb].forEach(function (el) { el.style.backgroundImage = "url(" + S.sprite + ")"; el.style.backgroundSize = COLS * 100 + "% " + ROWS * 100 + "%"; });
+        };
+        img.src = S.sprite;
+      }
+      function frame(el, t) {
+        if (!spriteOK) return;
+        var i = Math.max(0, Math.min(FRAMES - 1, Math.round(t / STEP))), c = i % COLS, r = Math.floor(i / COLS);
+        el.style.backgroundPosition = (COLS > 1 ? c / (COLS - 1) * 100 : 0) + "% " + (ROWS > 1 ? r / (ROWS - 1) * 100 : 0) + "%";
+      }
+      // the strip covers the picture only while the real video hasn't caught up with the pointer
+      function syncScrub() {
+        var behind = dragging ? (v.seeking || want !== null || Math.abs(v.currentTime - dragT) > 0.4) : landing;
+        root.classList.toggle("is-scrubbing", spriteOK && behind);
+      }
+
+      // play / pause (button, big button, or a click on the picture)
+      function toggle() { if (v.paused) { userPaused = false; play(); } else { userPaused = true; v.pause(); } }
+      playBtn.addEventListener("click", toggle);
+      big.addEventListener("click", toggle);
+      v.addEventListener("click", toggle);
+      function syncPlaying() {
+        var on = !v.paused;
+        root.classList.toggle("is-playing", on);
+        playBtn.setAttribute("aria-label", on ? "Pause" : "Play");
+      }
+      v.addEventListener("play", syncPlaying);
+      v.addEventListener("pause", syncPlaying);
+
+      // sound: the button mutes and unmutes, the slider sets the level (0 = muted)
+      function syncSound() {
+        var level = v.muted ? 0 : v.volume;
+        root.classList.toggle("is-sound", level > 0);
+        muteBtn.setAttribute("aria-label", level > 0 ? "Turn sound off" : "Turn sound on");
+        if (vol) {
+          vol.value = String(level);
+          vol.style.setProperty("--v", level * 100 + "%");
+          vol.setAttribute("aria-valuetext", level > 0 ? Math.round(level * 100) + "%" : "Muted");
+        }
+      }
+      muteBtn.addEventListener("click", function () {
+        if (v.muted || v.volume === 0) { v.volume = lastVol > 0 ? lastVol : 1; v.muted = false; }
+        else v.muted = true;
+        syncSound();
+      });
+      if (vol) vol.addEventListener("input", function () {
+        var level = +vol.value;
+        v.volume = level; v.muted = level === 0;
+        if (level > 0) lastVol = level;
+        syncSound();
+      });
+      v.addEventListener("volumechange", syncSound);
+
+      // full screen (the whole player, so these controls come along; iPhone falls back to its own)
+      function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+      fullBtn.addEventListener("click", function () {
+        if (fsEl()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+        if (root.requestFullscreen) { var p = root.requestFullscreen(); if (p && p.catch) p.catch(function () {}); }
+        else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
+        else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+      });
+      function syncFull() { var on = fsEl() === root; root.classList.toggle("is-full", on); fullBtn.setAttribute("aria-label", on ? "Exit full screen" : "Full screen"); }
+      document.addEventListener("fullscreenchange", syncFull);
+      document.addEventListener("webkitfullscreenchange", syncFull);
+
+      // time and buffer
+      v.addEventListener("timeupdate", function () { if (!dragging) paintAt(v.currentTime); paintBuffered(); });
+      v.addEventListener("progress", paintBuffered);
+      v.addEventListener("loadedmetadata", function () {
+        durEl.textContent = fmt(dur()); seek.setAttribute("aria-valuemax", String(Math.round(dur())));
+        if (!dragging) paintAt(v.currentTime);
+      });
+
+      // seeking
+      function timeAt(x) { var r = track.getBoundingClientRect(); return Math.max(0, Math.min(1, (x - r.left) / r.width)) * dur(); }
+      function showTip(x, t) {
+        var s = seek.getBoundingClientRect(), r = track.getBoundingClientRect(), box = root.getBoundingClientRect();
+        var half = (tip.offsetWidth || 160) / 2 + 4;
+        var at = Math.max(r.left, Math.min(r.right, x));
+        at = Math.max(box.left + half, Math.min(box.right - half, at));   // kept inside the player
+        tipTime.textContent = fmt(t);
+        tip.style.left = (at - s.left) + "px";
+        frame(thumb, t);
+      }
+      function flush() {   // one seek at a time: the newest wanted spot goes next
+        if (want === null || v.seeking) return;
+        var t = want; want = null;
+        if (dragging && typeof v.fastSeek === "function") v.fastSeek(t); else v.currentTime = t;
+      }
+      v.addEventListener("seeked", function () {
+        flush();
+        if (!dragging && landing && want === null) landing = false;
+        syncScrub();
+      });
+      function dragTo(x) {
+        dragT = clampT(timeAt(x));
+        paintAt(dragT); showTip(x, dragT); frame(scrub, dragT);
+        wake(); want = dragT; flush(); syncScrub();
+      }
+      function onMove(e) { if (dragging) dragTo(e.clientX); }
+      function finish() {
+        if (!dragging) return;
+        dragging = false;
+        root.classList.remove("is-seeking"); document.documentElement.classList.remove("cs-scrubbing");
+        removeEventListener("pointermove", onMove); removeEventListener("pointerup", finish);
+        removeEventListener("pointercancel", finish); removeEventListener("blur", finish);
+        want = null; wake();
+        if (Math.abs(v.currentTime - dragT) > 0.05 || v.seeking) { landing = true; v.currentTime = dragT; }
+        paintAt(dragT); syncScrub();
+        setTimeout(function () { if (!dragging && landing) { landing = false; syncScrub(); } }, 2500);   // never left covering the picture
+        if (resume) play();
+      }
+      seek.addEventListener("pointerdown", function (e) {
+        if (e.button > 0 || dragging) return;
+        e.preventDefault();
+        loadSprite();
+        dragging = true; landing = false;
+        root.classList.add("is-seeking"); document.documentElement.classList.add("cs-scrubbing");
+        try { seek.setPointerCapture(e.pointerId); } catch (err) {}
+        addEventListener("pointermove", onMove); addEventListener("pointerup", finish);
+        addEventListener("pointercancel", finish); addEventListener("blur", finish);
+        resume = !v.paused; if (resume) v.pause();   // held still while you drag, like any player
+        dragTo(e.clientX);
+      });
+      seek.addEventListener("pointerenter", loadSprite);
+      seek.addEventListener("pointermove", function (e) { if (!dragging) showTip(e.clientX, timeAt(e.clientX)); });
+      seek.addEventListener("keydown", function (e) {
+        var step = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, PageDown: -15, PageUp: 15 }[e.key];
+        var t = null;
+        if (step) t = v.currentTime + step;
+        else if (e.key === "Home") t = 0;
+        else if (e.key === "End") t = dur();
+        else if (e.key === " " || e.key === "k") { e.preventDefault(); toggle(); return; }
+        if (t === null) return;
+        e.preventDefault(); t = clampT(t);
+        wake(); want = null; v.currentTime = t; paintAt(t);
+      });
+
+      // on screen: play (muted) unless the visitor paused it; off screen: pause. The frame strip
+      // starts loading a little before the player arrives.
+      if (window.IntersectionObserver) {
+        new IntersectionObserver(function (es) {
+          if (es[es.length - 1].isIntersecting) { if (!reduce && !userPaused && !dragging && v.paused) play(); }
+          else if (!v.paused && fsEl() !== root) v.pause();
+        }, { threshold: 0.5 }).observe(v);
+        new IntersectionObserver(function (es) { if (es[es.length - 1].isIntersecting) loadSprite(); }, { rootMargin: "600px 0px" }).observe(root);
+      } else loadSprite();
+
+      syncPlaying(); syncSound(); paintAt(0);
+    })();
+  </script>
+  <script>
+    // ── GALLERY LINK CARD: clicks on it (and on the scroller's copies of it) follow the link only;
+    // stopped here, on the way down, so the gallery's own handler never opens the lightbox for it ──
+    (function () {
+      var grid = document.getElementById("artwork-grid");
+      if (!grid) return;
+      grid.addEventListener("click", function (e) {
+        if (e.target.closest && e.target.closest(".artwork-card-link")) e.stopPropagation();
+      }, true);
+    })();
+  </script>
+  <script>
+    // ── CARD DECK (same motion as the home page): the hero + arrows, each 001/002/003 section and
+    // the project gallery are dealt onto the page as you scroll ──
+    // Coming up from below, a card is tipped back, a touch small and leaning (alternating
+    // sides, like a coin walking over knuckles) and rolls flat as it rises. Heading off the
+    // top, a card lags the scroll, shrinks and dims, so the next one slides over it like the
+    // top card of a shuffle. Everything eases toward its target, so it trails the scroll softly.
+    (function () {
+      if (!window.requestAnimationFrame) return;
+      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var cards = Array.prototype.slice.call(document.querySelectorAll(".deck-top, .case-study-section > .cs-body, .artworks-section"));
+      if (!cards.length) return;
+      cards.forEach(function (el) { el.classList.add("deck-card"); });
+
+      var NAV = 110,            // the sticky header covers this much of the top
+          RISE = 110,           // px a card starts below its spot
+          TIP = 22,             // deg it's tipped back on arrival
+          LEAN = 2,             // deg of alternating lean on arrival
+          SHRINK = 0.08,        // how much smaller it starts
+          ENTER = 0.75,         // share of the screen height a card takes to settle in
+          SHADE = 0.2,          // share of the screen height (from the bottom) a card is shaded for
+          LAG = 0.3,            // share of its height a leaving card falls behind the scroll
+          SINK = 0.07,          // how much a leaving card shrinks
+          DIM = 0.55,           // how much a leaving card fades
+          DIM_FROM = 0.5,       // share of a leaving card that's under the header before it starts to fade
+          EXIT = 1.6,           // card heights of scrolling a leaving card takes to fall back fully
+          TAU = 140;            // ms smoothing: higher = softer trail
+
+      var state = cards.map(function (el, i) {
+        el.style.position = "relative";
+        el.style.zIndex = i + 1;   // later cards land on top
+        return { el: el, top: 0, h: 0, enter: 0, exit: 0, side: i % 2 ? 1 : -1, last: i === cards.length - 1 };
+      });
+
+      // layout positions, ignoring transforms (so the motion never feeds back into itself)
+      function measure() {
+        state.forEach(function (s) {
+          var y = 0, n = s.el;
+          while (n) { y += n.offsetTop; n = n.offsetParent; }
+          s.top = y; s.h = s.el.offsetHeight; s.w = s.el.offsetWidth;
+          s.tail = Math.min(s.h, window.innerHeight * 0.6);   // a tall card keeps its top part in view until only this much is left
+        });
+      }
+
+      function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+      function targets(s, vh, sy) {
+        var top = s.top - sy;
+        // 0 while the card's top is at the bottom edge, 1 once it has risen ENTER of the screen
+        var p = clamp((vh - top) / (vh * ENTER));
+        var enter = 1 - Math.pow(1 - p, 3);
+        // the last item isn't covered by anything, so it doesn't fall behind
+        var exit = s.last ? 0 : clamp((NAV - top - (s.h - s.tail)) / (s.tail * EXIT));
+        return [enter, exit];
+      }
+
+      function paint(s) {
+        var k = 1 - s.enter, q = s.exit;
+        var y = k * RISE + q * s.tail * LAG;
+        var sc = (1 - k * SHRINK) * (1 - q * SINK);
+        // perspective in proportion to the card's width (1400px for a 900px card), so the tilt reads the same on phones
+        var tf = "perspective(" + Math.round(Math.max(420, (s.w || 900) * 1.55)) + "px) translateY(" + y.toFixed(2) + "px) rotateX(" + (k * TIP).toFixed(3) +
+          "deg) rotateZ(" + (k * LEAN * s.side).toFixed(3) + "deg) scale(" + sc.toFixed(4) + ")";
+        if (tf !== s.tf) s.el.style.transform = s.tf = tf;   // only written when changed: resting cards cost nothing
+        var fade = clamp((q * EXIT - DIM_FROM) / (EXIT - DIM_FROM));
+        var op = (1 - fade * DIM).toFixed(3);
+        if (op !== s.op) s.el.style.opacity = s.op = op;
+        // the shade only covers the first SHADE of the screen a card rises through, so it's at
+        // full brightness from there on, long before it finishes settling (--far is inherited,
+        // so each change restyles the whole card: it's left alone once settled)
+        var far = clamp(1 - (1 - Math.cbrt(k)) * ENTER / SHADE).toFixed(4);
+        if (far !== s.far) s.el.style.setProperty("--far", s.far = far);
+      }
+
+      var raf = 0, prev = 0;
+      function frame(t) {
+        var dt = prev ? Math.min(t - prev, 64) : 16;
+        prev = t;
+        var a = 1 - Math.exp(-dt / TAU), moving = false, vh = window.innerHeight, sy = window.scrollY;
+        state.forEach(function (s) {
+          var g = targets(s, vh, sy);
+          var de = g[0] - s.enter, dx = g[1] - s.exit;
+          if (Math.abs(de) > 0.0005 || Math.abs(dx) > 0.0005) {
+            s.enter += de * a; s.exit += dx * a; moving = true;
+          } else { s.enter = g[0]; s.exit = g[1]; }
+          paint(s);
+        });
+        raf = moving ? requestAnimationFrame(frame) : 0;
+        if (!raf) prev = 0;
+      }
+      function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+
+      measure();
+      // cards already on screen at load start un-dealt and settle in, alongside their fade
+      state.forEach(paint);
+      kick();
+      addEventListener("scroll", kick, { passive: true });
+      addEventListener("resize", function () { measure(); kick(); });
+      if (window.ResizeObserver) new ResizeObserver(function () { measure(); kick(); }).observe(document.body);
+      addEventListener("load", function () { measure(); kick(); });
+    })();
+  </script>
+</body>
+</html>

@@ -14,7 +14,7 @@
       --white: #f0ede8;
       --gray: #aaa;
       --border: rgba(255,255,255,0.1);
-      --accent: #c8b89a;
+      --accent: #ffffff;
     }
 
     html {
@@ -34,7 +34,7 @@
       background: rgba(255,255,255,0.16);
       border: 3px solid #000;
     }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(200,184,154,0.55); }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.55); }
     ::-webkit-scrollbar-corner { background: #000; }
 
     body {
@@ -1414,6 +1414,52 @@
       pointer-events: none;
       background: linear-gradient(to bottom, rgba(0,0,0,0) 33.34%, rgba(0,0,0,0.75) 66.66%) 0 calc(var(--far, 0) * 100%) / 100% 300% no-repeat;
     }
+
+    /* ── DAM: pieces this case study adds (shared ones match /1/, /2/ and /5/) ── */
+    /* readable text: every line here is at least 4.5:1 on the black background */
+    .cs-text, .cs-list li { color: #8f8f8f; }
+    .cs-text strong, .cs-list li strong { color: #c9c9c9; font-weight: 500; }
+    .cs-section-label { color: #7d7d7d; }
+    .cs-process-num { color: #5e5e5e; }   /* large text: 3.2:1 */
+    .cs-brief-label, .cs-mockup-sub { color: #8a8a8a; }
+    .cs-text + .cs-text { margin-top: 1rem; }
+    .cs-client .cs-text { max-width: none; }
+    .cs-brief-value.is-small { font-size: 0.95rem; }
+    .cs-process-group + .cs-process-group { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--border); }
+    .cs-h { font-size: 1.05rem; text-transform: uppercase; color: #ccc; font-weight: 400; margin-bottom: 0.75rem; }
+    .cs-note { font-size: 0.78rem; line-height: 1.7; color: #8a8a8a; margin-top: 0.85rem; }
+    .cs-h + .cs-brief { margin-top: 1.25rem; }
+    .cs-brief + .cs-note { margin-top: 1.5rem; }
+    .cs-note + .cs-text, .cs-text + .cs-list, .cs-text + .cs-process-img { margin-top: 1.25rem; }
+    .cs-quote { font-size: 1.15rem; color: #ddd; font-weight: 500; line-height: 1.45; max-width: 34rem; }
+    .cs-quote::before { content: '\201C'; } .cs-quote::after { content: '\201D'; }
+    .cs-quote + .cs-note { margin-top: 0.6rem; }
+
+    /* long page: keep the deck's tipped cards from counting as page length (see /5/) */
+    .page-wrapper { overflow-y: clip; }
+    /* ...but a leaving card lags the scroll, so the hero's and the last section's bottom edges can
+       slip past their container; clip 120px lower (padding, cancelled by the margin; -121 keeps the
+       1px overlap that merges two cards' edges into one line) so those edges are never cut off */
+    .page-wrapper:has(> .case-study-section), .page-wrapper:has(> .deck-top) { padding-bottom: 120px; margin-bottom: -121px; }
+
+    /* steps and before/after: figures in a row, each with a small caption above */
+    .cs-ba { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 1rem; margin-top: 1.4rem; align-items: start; }
+    .cs-ba.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cs-ba.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .cs-ba figure { margin: 0; min-width: 0; }
+    .cs-ba .cs-process-img, .cs-ba .cs-process-video { margin-top: 0; width: 100%; display: block; }
+    .cs-ba figcaption { font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: #8a8a8a; margin-bottom: 0.6rem; }
+    .cs-ba .is-after figcaption { color: var(--accent); }
+    @media (max-width: 700px) { .cs-ba.is-4 { grid-template-columns: 1fr 1fr; } }
+    .cs-ba.is-solo { grid-template-columns: minmax(0, 340px); justify-content: center; margin-top: 2rem; }
+    @media (max-width: 600px) { .cs-ba.is-3 { gap: 0.6rem; } .cs-ba.is-stack { grid-template-columns: 1fr; } }
+    .cs-ba.is-solo.is-left { justify-content: start; }
+    .cs-process-img.is-framed { box-shadow: 0 0 0 1px rgba(255,255,255,0.18); }   /* a black artboard on the black page */
+    .cs-process-img.is-medium { max-width: 600px; margin-left: auto; margin-right: auto; }
+    .cs-process-video { display: block; width: 100%; height: auto; margin-top: 1.25rem; }
+    .cs-text + .cs-final-trio, .cs-text + .cs-quote { margin-top: 1.25rem; }
+    .cs-text a, .cs-note a { color: #c9c9c9; text-decoration: none; background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat; transition: color 0.25s; }
+    .cs-text a:hover, .cs-text a:focus-visible, .cs-note a:hover, .cs-note a:focus-visible { color: var(--white); }
 </style>
 </head>
 <body>
@@ -1424,7 +1470,7 @@
 
 <!-- ── NAV ── -->
 <nav>
-  <a href="/" class="logo" id="logo-link" aria-label="Lex Rubin, home" style="position:relative;display:inline-block;width:108px;height:108px;">
+  <a href="/work/" class="logo" id="logo-link" aria-label="Lex Rubin, home" style="position:relative;display:inline-block;width:108px;height:108px;">
     <svg id="logo-default" style="opacity:1;" width="108" height="108" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 593.83 593.83">
   <defs><style>.ld-cls-1{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;stroke-width:10px;}</style></defs>
   <path class="ld-cls-1" d="M206.75,475.25h181.4c18.39,0,33.3-12.59,33.3-28.12v-131.17c0-15.53-14.91-28.12-33.3-28.12h-181.4c-18.39,0-33.3,12.59-33.3,28.12v131.17c0,15.53,14.91,28.12,33.3,28.12Z"/>
@@ -1434,8 +1480,36 @@
   <line class="ld-cls-1" x1="294.81" y1="415.38" x2="356.43" y2="415.38"/>
 </svg>
     <svg id="logo-hover" style="opacity:0;position:absolute;top:0;left:0;" width="108" height="108" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 593.83 593.83">
-  <defs><style>.lh-cls-1{stroke-width:13px;}.lh-cls-1,.lh-cls-2{fill:#fff;stroke:#fff;stroke-miterlimit:10;}.lh-cls-3{fill:none;stroke:#231f20;stroke-linecap:round;stroke-linejoin:round;stroke-width:6px;}.lh-cls-2{stroke-width:18px;}</style></defs>
-  <path class="lh-cls-2" d="M388.15,284.82h-67.51l100.96-126.47c8.65-10.83,7.79-25.09-2.09-34.66-33.33-32.27-110.11,41.61-122.6,54.07-12.48-12.46-89.26-86.34-122.59-54.07-9.88,9.57-10.75,23.83-2.09,34.66l100.96,126.47h-66.44c-20.02,0-36.3,13.96-36.3,31.12v131.17c0,17.16,16.28,31.12,36.3,31.12h181.4c20.02,0,36.3-13.96,36.3-31.12v-131.17c0-17.16-16.28-31.12-36.3-31.12Z"/>
+  <defs>
+    <style>
+      .lh-cls-1 {
+        stroke-width: 13px;
+      }
+
+      .lh-cls-1, .lh-cls-2 {
+        fill: #fff;
+        stroke: #fff;
+        stroke-miterlimit: 10;
+      }
+
+      .lh-cls-3 {
+        fill: none;
+        stroke: #231f20;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 6px;
+      }
+
+      .lh-cls-2 {
+        stroke-width: 18px;
+      }
+    </style>
+  </defs>
+  <path class="lh-cls-2" d="M388.15,284.82h-67.51l100.96-126.47c8.65-10.83,7.79-25.09-2.09-34.66-33.33-32.27-110.11,41.61-122.6,54.07-12.48-12.46-89.26-86.34-122.59-54.07-9.88,9.57-10.75,23.83-2.09,34.66l100.96,126.47h-66.44c-20.02,0-36.3,13.96-36.3,31.12v131.17c0,17.16,16.28,31.12,36.3,31.12h181.4c20.02,0,36.3-13.96,36.3-31.12v-131.17c0-17.16-16.28-31.12-36.3-31.12ZM300.45,182.71c4.23-4.22,23.62-23.22,46.02-38.87,22.58-15.78,52.86-31.34,68.86-15.84,7.58,7.34,8.23,18.28,1.58,26.61l-103.95,130.21h-12.51v-102.11ZM176.92,154.61c-6.65-8.33-6-19.27,1.58-26.61,15.99-15.49,46.24.04,68.8,15.8,22.41,15.65,41.85,34.68,46.08,38.91v102.11h-12.51l-103.95-130.21ZM291.81,472.23h-85.06c-16.71,0-30.3-11.27-30.3-25.12v-131.17c0-13.85,13.59-25.12,30.3-25.12h84.33l-73.72,123c-.55.93-.57,2.08-.03,3.02.53.94,1.53,1.52,2.61,1.52h71.87v53.87ZM291.81,358.84v53.52h-66.58l71.15-118.7,37.27,62.18h-38.84c-1.66,0-3,1.34-3,3ZM418.45,447.11c0,13.85-13.59,25.12-30.3,25.12h-90.34v-53.87h58.62c1.66,0,3-1.34,3-3s-1.34-3-3-3h-58.62v-50.52h41.13c.07,0,.13-.01.2-.02.1,0,.21-.01.31-.03.1-.02.2-.04.3-.07.09-.03.18-.05.27-.08.1-.05.2-.1.3-.15.05-.03.11-.04.17-.08.02-.01.04-.03.06-.04.09-.06.17-.13.26-.2.07-.05.14-.11.21-.17.07-.07.13-.14.19-.21.06-.08.13-.15.19-.23.05-.08.09-.16.14-.25.05-.08.1-.16.14-.25.04-.09.07-.18.1-.27.03-.09.06-.19.08-.28.02-.09.03-.18.04-.27.02-.11.03-.21.04-.32v-.08c0-.06-.01-.12-.02-.19,0-.11-.01-.21-.03-.32-.02-.1-.04-.19-.07-.29-.02-.09-.05-.18-.08-.27-.04-.11-.09-.21-.15-.3-.02-.06-.04-.12-.07-.17l-39.85-66.48h86.48c16.71,0,30.3,11.27,30.3,25.12v131.17Z"/>
+  <path class="lh-cls-1" d="M291.81,418.36v53.87h-85.06c-16.71,0-30.3-11.27-30.3-25.12v-131.17c0-13.85,13.59-25.12,30.3-25.12h84.33l-73.72,123c-.55.93-.57,2.08-.03,3.02.53.94,1.53,1.52,2.61,1.52h71.87Z"/>
+  <path class="lh-cls-1" d="M418.45,315.94v131.17c0,13.85-13.59,25.12-30.3,25.12h-90.34v-53.87h58.62c1.66,0,3-1.34,3-3s-1.34-3-3-3h-58.62v-50.52h41.13c.07,0,.13-.01.2-.02.1,0,.21-.01.31-.03.1-.02.2-.04.3-.07.09-.03.18-.05.27-.08.1-.05.2-.1.3-.15.05-.03.11-.04.17-.08.02-.01.04-.03.06-.04.09-.06.17-.13.26-.2.07-.05.14-.11.21-.17.07-.07.13-.14.19-.21.06-.08.13-.15.19-.23.05-.08.09-.16.14-.25.05-.08.1-.16.14-.25.04-.09.07-.18.1-.27.03-.09.06-.19.08-.28.02-.09.03-.18.04-.27.02-.11.03-.21.04-.32v-.08c0-.06-.01-.12-.02-.19,0-.11-.01-.21-.03-.32-.02-.1-.04-.19-.07-.29-.02-.09-.05-.18-.08-.27-.04-.11-.09-.21-.15-.3-.02-.06-.04-.12-.07-.17l-39.85-66.48h86.48c16.71,0,30.3,11.27,30.3,25.12Z"/>
+  <path class="lh-cls-1" d="M416.91,154.61l-103.95,130.21h-12.51v-102.11c4.23-4.22,23.62-23.22,46.02-38.87,22.58-15.78,52.86-31.34,68.86-15.84,7.58,7.34,8.23,18.28,1.58,26.61Z"/>
+  <path class="lh-cls-1" d="M293.38,182.71v102.11h-12.51l-103.95-130.21c-6.65-8.33-6-19.27,1.58-26.61,15.99-15.49,46.24.04,68.8,15.8,22.41,15.65,41.85,34.68,46.08,38.91Z"/>
   <path class="lh-cls-3" d="M206.75,475.23h181.4c18.39,0,33.3-12.59,33.3-28.12v-131.17c0-15.53-14.91-28.12-33.3-28.12h-181.4c-18.39,0-33.3,12.59-33.3,28.12v131.17c0,15.53,14.91,28.12,33.3,28.12Z"/>
   <path class="lh-cls-3" d="M294.81,415.36h-74.87l76.44-127.54h-16.95l-104.85-131.34c-7.52-9.42-7.01-22.07,1.84-30.64,33.82-32.75,119.97,55.63,119.97,55.63v106.34l42.57,71.02"/>
   <polyline class="lh-cls-3" points="294.81 475.23 294.81 415.36 294.81 358.84 338.95 358.84"/>
@@ -1444,10 +1518,10 @@
 </svg>
   </a>
   <div class="nav-links" id="nav-links">
-      <a href="/" class="active">Portfolio</a>
-      <a href="/#artwork">Artwork</a>
-      <a href="/#contact">Contact</a>
-      <a href="/Resume.pdf?v=2026-10" target="_blank">Resume<span class="nav-link-icon" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
+      <a href="/work/" class="active">Portfolio</a>
+      <a href="/work/#artwork">Artwork</a>
+      <a href="/work/#contact">Contact</a>
+      <a href="/Resume.pdf?v=2026-12d" target="_blank">Resume<span class="nav-link-icon" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
   </div>
   <button class="nav-hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
 </nav>
@@ -1456,23 +1530,22 @@
 <div class="page-wrapper">
   <div class="deck-top">
   <div class="artwork-hero">
-    <a href="/" class="project-cover-link" aria-label="Go to homepage"><video class="project-cover" src="../dam-cover-1800.mp4" poster="../dam-cover.jpg" autoplay muted loop playsinline aria-label="Dam Design &amp; Data Visualization: an open book of the dam research figures"></video><span class="cover-label" aria-hidden="true">Go to homepage</span></a>
+    <a href="/work/" class="project-cover-link" aria-label="Go to homepage"><video class="project-cover" src="../dam-cover-1800.mp4" poster="../dam-cover.jpg" autoplay muted loop playsinline aria-label="Dam Design &amp; Data Visualization: an open book of the dam research figures"></video><span class="cover-label" aria-hidden="true">Go to homepage</span></a>
     <div class="artwork-title-row">
       <div class="hero-title-col">
         <h1 class="artwork-main-title">U.C. Berkeley dam research<span class="title-sub">Information design</span></h1>
       </div>
-      <p class="hero-desc">Dense technical datasets turned into figures built for academic publication and a lay audience</p>
+      <p class="hero-desc">A figure system for sediment research on 37 dams in Ecuador, from raw model data to a conference poster</p>
     </div>
     <div class="hero-meta-row">
       <div class="hero-tags">
         <span class="hero-tag">Data Viz</span>
         <span class="hero-tag">Diagrams</span>
-        <span class="hero-tag">Visual</span>
+        <span class="hero-tag">Maps</span>
       </div>
       <div class="hero-tools"><strong>Tools used:</strong> Illustrator, InDesign, ArcGIS, Photoshop</div>
-      <div class="hero-type">PhD Research</div>
+      <div class="hero-type">Research Project</div>
     </div>
-    <p class="hero-skip"><em>Don’t feel like reading the case study? <a href="#artwork-grid" class="hero-gallery-link">Go through the finished project gallery here</a></em></p>
   </div>
   <!-- ── SECTION ARROWS ── -->
   <div class="section-arrows">
@@ -1486,12 +1559,59 @@
 <div class="page-wrapper">
   <div class="case-study-section">
 
+    <!-- 001 OVERVIEW -->
     <div class="cs-body">
       <div class="cs-col-label">
         <div class="cs-process-num">001</div>
-        <div class="cs-section-label">Ideation</div>
+        <div class="cs-section-label">Overview</div>
       </div>
       <div class="cs-col-content">
+        <div class="cs-process-group">
+          <div class="cs-brief">
+            <div>
+              <div class="cs-brief-label">Role</div>
+              <div class="cs-brief-value is-small">Designer: figures, diagrams and the poster</div>
+            </div>
+            <div>
+              <div class="cs-brief-label">Timeline</div>
+              <div class="cs-brief-value is-small">Jan 2025 &ndash; Jan 2026</div>
+            </div>
+            <div>
+              <div class="cs-brief-label">Team</div>
+              <div class="cs-brief-value is-small">Lead PhD researcher, data analyst, two designers</div>
+            </div>
+            <div>
+              <div class="cs-brief-label">Context</div>
+              <div class="cs-brief-value is-small">Dam sediment research, UC Berkeley</div>
+            </div>
+          </div>
+          <div class="cs-client">
+            <div class="cs-client-title">How I got involved</div>
+            <p class="cs-text">This was the most ambitious and time-consuming project I&rsquo;ve worked on.</p>
+            <p class="cs-text">A friend studying environmental science at UC Berkeley was the team&rsquo;s data analyst. He referred me to the lead researcher, a PhD student studying how much sediment gets trapped behind dams in Ecuador, and I joined to design the research&rsquo;s visuals. For a couple of months we met over Zoom for an hour every week to go over what needed to be worked on. Later in the project, another design student, from UC Davis, joined the team.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 002 THE CHALLENGE -->
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">002</div>
+        <div class="cs-section-label">The Challenge</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <div class="cs-h">Raw data</div>
+          <p class="cs-text">The data came as raw model output in a huge Google Sheet: a value for every dam for every year, from as early as 1950 out to 2120. None of it was readable as it was. Each number had its own equation to work through, and the result had to be written down before it could go on a figure.</p>
+          <img class="cs-process-img is-zoomable" src="dam-sheet.webp" alt="A Google Sheet of raw sediment values: twelve dams, including Illuchi No. 1, Pucar&aacute;, Alao and Agoy&aacute;n, down the side, the years 2018 to 2031 across the top, and long unrounded decimals in every cell">
+          <p class="cs-note">A small slice of the sheet: 12 dams and 14 of the years.</p>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Made for specialists</div>
+          <p class="cs-text">Each figure had to fit a lot of information onto a small, fixed artboard while staying coherent and visually interesting, which was really difficult.</p>
+          <p class="cs-text">The figures were made for other researchers in the field, not the general public. So they follow the conventions of scientific papers, and most elements have scientific context behind them, like how the dam is drawn in the cross-section. It wasn&rsquo;t purely creative freedom on my end.</p>
+        </div>
         <div class="cs-process-group">
           <div class="cs-brief">
             <div>
@@ -1511,51 +1631,154 @@
               <div class="cs-brief-value">Illustrative<br>Data Visualization<br>Easy to Understand<br>Data Hierarchy</div>
             </div>
           </div>
-          <div class="cs-client">
-            <div class="cs-client-title">Project Overview</div>
-            <p class="cs-text">This was the most ambitious and time consuming project I’ve worked on. So, I’m going to focus on just one part of the project that I worked on, visualizing data of sediment erosion for Ecuadorian dams. I worked in a close-knit team with the designer (me), the numbers guy, and the lead PhD Researcher. The numbers guy would give me all the data that I needed to convert into a visualization and I had to work in a constrained artboard to put a plethora of information while making sure the design remained coherent and visually interesting, which was really difficult!</p>
-          </div>
         </div>
       </div>
     </div>
 
-    <div class="cs-body">
-      <div class="cs-col-label">
-        <div class="cs-process-num">002</div>
-        <div class="cs-section-label">Refine Concepts</div>
-      </div>
-      <div class="cs-col-content">
-        <div class="cs-process-group">
-          <div class="cs-step-row">
-            <img class="cs-process-img is-zoomable" src="process-refine-1.png" alt="Version 1: a simple side profile of the Chanlud dam with its name, capacity and year built on top, and sediment rate predictions inside and beside the dam">
-            <p class="cs-text cs-step-note">I started with a very simplistic design of the side profile of a dam. At the top is the dam’s name, water capacity, and year it was built. Inside the dam and to the left of the dam is information pertaining to the rate that sediment gets trapped inside the dam with predictions spanning up to the next 100 years.</p>
-          </div>
-          <div class="cs-step-row">
-            <img class="cs-process-img is-zoomable" src="process-refine-2.png" alt="Version 2: title information in progressively lighter color cards, connected sediment rate columns, and grey rock buildup at the bottom of the reservoir">
-            <p class="cs-text cs-step-note">I added a better sense of hierarchy to the title information by making it go big &rarr; small and including the text elements inside colored cards that progressively get lighter. I also attached the two sediment rate information columns to show that they are connected while still maintaining distance between them to show that they are still two separate pieces of information. I also made the water/rock graphic at the bottom grey instead of blue because it’s more accurate to what’s happening in real life &ndash; rocks are slowly building up at the bottom of the reservoir.</p>
-          </div>
-          <div class="cs-step-row">
-            <img class="cs-process-img is-zoomable" src="process-refine-3.png" alt="Version 3: reworked title, detailed rock graphic, outflow pipes and a pool of water, a locator map of Ecuador’s dams, and a water line">
-            <p class="cs-text cs-step-note">I wanted to play around with the title hierarchy more so I adjusted it a little bit (I later reverted it back to version 2). I prettified the rock graphic at the bottom, and added two shoots to the dam graphic to show that water flows from inside the dam to outside the dam, which is why there is now a pool of water in the bottom right. I also added a map to show where the Chanlud dam is geographically and in context to the other existing dams. I also added a scientific water line at the top to make it clear to the specialized viewers looking at the data what’s happening.</p>
-          </div>
-          <img class="cs-process-img is-zoomable" src="process-refine-4.png" alt="Final Chanlud dam graphic with a pink title, darker water, and a redesigned map highlighting the three study regions">
-          <p class="cs-text cs-step-note cs-step-final">For the final graphic, I made micro-adjustments to the graphic (darkened the water, reverted the title cards/elements). For the main adjustments, I redesigned the map to highlight the main three regions that we were working on, and made the title pink to show that the Chanlud dam corresponds to the pink region on the map.</p>
-        </div>
-      </div>
-    </div>
-
+    <!-- 003 ONE FIGURE -->
     <div class="cs-body">
       <div class="cs-col-label">
         <div class="cs-process-num">003</div>
-        <div class="cs-section-label">Final Design</div>
+        <div class="cs-section-label">Refining One Figure</div>
       </div>
       <div class="cs-col-content">
         <div class="cs-process-group">
+          <p class="cs-text">I worked out the design on one dam, Chanlud, over four versions. Each figure is a cross-section: a side view of the dam and its reservoir, with the sediment data around it.</p>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-step-row">
+            <img class="cs-process-img is-zoomable" src="process-refine-1.png" alt="Version 1: a simple side profile of the Chanlud dam with its name, capacity and year built on top, and sediment rate predictions inside and beside the dam">
+            <p class="cs-text cs-step-note"><strong>Version 1.</strong> I started with a very simple side profile of a dam. At the top are the dam&rsquo;s name, water capacity and the year it was built. Inside and to the left of the dam is the rate that sediment gets trapped behind it, with predictions up to 100 years out.</p>
+          </div>
+          <div class="cs-step-row">
+            <img class="cs-process-img is-zoomable" src="process-refine-2.png" alt="Version 2: title information in progressively lighter color cards, connected sediment rate columns, and grey rock buildup at the bottom of the reservoir">
+            <p class="cs-text cs-step-note"><strong>Version 2.</strong> I gave the title information a better sense of hierarchy by making it go big &rarr; small and putting the text inside colored cards that get progressively lighter. I attached the two sediment rate columns to show that they&rsquo;re connected, while keeping some distance between them to show that they&rsquo;re still two separate pieces of information. I also made the water and rock graphic at the bottom grey instead of blue, because that&rsquo;s more accurate to what happens in real life: rocks slowly build up at the bottom of the reservoir.</p>
+          </div>
+          <div class="cs-step-row">
+            <img class="cs-process-img is-zoomable" src="process-refine-3.png" alt="Version 3: reworked title, detailed rock graphic, outflow pipes and a pool of water, a locator map of Ecuador&rsquo;s dams, and a water line">
+            <p class="cs-text cs-step-note"><strong>Version 3.</strong> I played with the title hierarchy a little more (I later reverted it to version 2). I refined the rock graphic and added two chutes to the dam to show water flowing from inside the dam to outside it, which is why there&rsquo;s now a pool of water in the bottom right. I added a map showing where Chanlud is, in context with the other dams. And at the lead researcher&rsquo;s request, I added a water line at the top: it&rsquo;s the standard way to mark water in scientific papers, so specialists can tell right away what&rsquo;s happening.</p>
+          </div>
+          <img class="cs-process-img is-zoomable" src="process-refine-4.png" alt="Final Chanlud dam graphic with a pink title, darker water, and a redesigned map highlighting the three study regions">
+          <p class="cs-text cs-step-note cs-step-final"><strong>Final.</strong> I made micro-adjustments: darkened the water and reverted the title cards. The main change was the map. I redesigned it to highlight the three regions we were studying, and made the title pink to show that Chanlud belongs to the pink region.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 004 THE SYSTEM -->
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">004</div>
+        <div class="cs-section-label">The System</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <p class="cs-text">The Chanlud figure became the template for every dam in the study: 37 dams across three river basins, each basin with its own color. Pink is Santiago, green is Napo and red is Pastaza.</p>
           <div class="cs-final-trio">
             <img class="cs-process-img is-zoomable" src="process-final-2.svg" alt="Final sediment graphic for the Illuchi No. 1 dam, in red, with its capacity, year built and locator map">
             <img class="cs-process-img is-zoomable" src="process-final-1.svg" alt="Final sediment graphic for the Loreto dam, in green, with its capacity, year built and locator map">
             <img class="cs-process-img is-zoomable" src="process-final-3.svg" alt="Final sediment graphic for the Chanlud dam, in pink, with its capacity, year built and locator map">
           </div>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Every figure by hand</div>
+          <p class="cs-text">Nothing was automated. Each figure took about 10 minutes: translating the raw data into readable numbers, filling them in, taking the dam&rsquo;s size and year from the sheet, and moving the map pin to the dam&rsquo;s exact location. Some of the dams are so remote they weren&rsquo;t even on Google, so I had to find their coordinates in ArcGIS or in obscure references and match them up.</p>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Splitting the work</div>
+          <p class="cs-text">The cross-section design is entirely my own, and I made about half of the figures. The other design student made the rest from my template, adding the numbers, placing each dam on the map and naming each figure after its dam. The data analyst translated the raw numbers for at least half of the dams, and I worked out the rest myself.</p>
+          <div class="cs-ba is-3">
+            <figure><figcaption>Santiago &middot; 20 dams</figcaption><img class="cs-process-img is-zoomable" src="dam_slideshow_2.png" alt="An appendix page with the pink cross-sections for the Abanico and Alazan dams in the Santiago basin"></figure>
+            <figure><figcaption>Napo &middot; 7 dams</figcaption><img class="cs-process-img is-zoomable" src="dam_slideshow_13.png" alt="An appendix page with the green cross-sections for the Coca Codo Sinclair and Due dams in the Napo basin"></figure>
+            <figure><figcaption>Pastaza &middot; 10 dams</figcaption><img class="cs-process-img is-zoomable" src="dam_slideshow_18.png" alt="An appendix page with the red cross-sections for the Agoy&aacute;n and Alao dams in the Pastaza basin"></figure>
+          </div>
+          <p class="cs-note">Pages from the 22-page appendix. You can flip through all of it in the gallery below.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 005 MAPS & DIAGRAMS -->
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">005</div>
+        <div class="cs-section-label">Maps &amp; Diagrams</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <div class="cs-h">From sketch to diagram</div>
+          <p class="cs-text">The lead researcher sent me a hand-drawn sketch of how the model works, and I turned it into a clean diagram. It shows the model&rsquo;s yearly cycle: the reservoir&rsquo;s size and inflow set how much sediment it traps, and the trapped sediment shrinks the reservoir for the next year.</p>
+          <div class="cs-ba">
+            <figure><figcaption>The researcher&rsquo;s sketch</figcaption><img class="cs-process-img is-zoomable" src="dam-sketch.webp" alt="A pencil sketch on lined notebook paper: two dam profiles with arrows for incoming sediment, a small curve of trapping efficiency, and the formula Vs = Qs &times; TE"></figure>
+            <figure class="is-after"><figcaption>My diagram</figcaption><img class="cs-process-img is-zoomable" src="dam_4.png" alt="The clean diagram: three grey dam profiles and a trapping efficiency curve connected by arrows in a loop, with the formulas Vs = Qs &times; TE and V(t+1) = Vr &minus; Vs"></figure>
+          </div>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Basin maps</div>
+          <p class="cs-text">Maps of the three study basins, with each basin&rsquo;s installed capacity and sediment load. The first shows the dams that are built. The second adds the planned dams in red.</p>
+          <div class="cs-ba is-stack">
+            <figure><figcaption>Built dams</figcaption><img class="cs-process-img is-zoomable" src="dam_1.png" alt="A map of the Napo, Pastaza and Santiago basins in Ecuador with built dams as black triangles, and callouts for each basin&rsquo;s installed capacity and sediment load"></figure>
+            <figure class="is-after"><figcaption>With planned dams</figcaption><img class="cs-process-img is-zoomable" src="dam_2.png" alt="The same map with planned dams added as red triangles, and the planned capacity added in red to each basin&rsquo;s callout"></figure>
+          </div>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">River networks</div>
+          <p class="cs-text">Schematics of each basin&rsquo;s river network, showing where the built dams, planned dams and powerhouses sit along the rivers.</p>
+          <img class="cs-process-img is-zoomable" src="dam_5.png" alt="River network schematics for the Santiago, Napo and Pastaza basins, with built dams, planned dams and powerhouses marked along each river">
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Charts</div>
+          <p class="cs-text">Charts of the total sediment trapped behind the dams over time, and of the hydropower capacity installed, with callouts where major dams were built.</p>
+          <div class="cs-ba is-stack">
+            <figure><figcaption>Cumulative sediment trapped</figcaption><img class="cs-process-img is-zoomable" src="dam_6.png" alt="A line chart of cumulative sediment trapped from the 1960s to 2120, rising steeply after 2020, with callouts for the Molino, Agoy&aacute;n, Mazar and Coca Codo Sinclair dams"></figure>
+            <figure><figcaption>Installed capacity</figcaption><img class="cs-process-img is-zoomable" src="dam_7.png" alt="A line chart of installed hydropower capacity in megawatts over time, with callouts for the Molino and Coca Codo Sinclair dams and for planned additions"></figure>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 006 POSTER & ARTICLE -->
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">006</div>
+        <div class="cs-section-label">Poster &amp; Article</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <p class="cs-text">I designed the research poster together with the other design student. It brings the pieces together: the basin maps, the model diagram, a cross-section and the charts. Everything on it is ours except the red, orange and yellow sediment map. I&rsquo;m listed on it as a co-author.</p>
+          <img class="cs-process-img is-medium is-zoomable" src="dam_3.png" alt="The research poster, SED: Sediment Trapping Estimation Behind Dams, with maps of Ecuador&rsquo;s dams, a sediment yield map, the model diagram, a cross-section of the Mazar dam, charts of cumulative sediment trapped, and photos of the dams">
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Presented at ISRS</div>
+          <p class="cs-text">The lead researcher presented the poster at ISRS (the International Symposium on River Science) in October 2025. Afterward, he wrote to me that the conference went well and that the poster led to meaningful discussions.</p>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Credited in a published article</div>
+          <p class="cs-text">The lead researcher later asked me to help with the graphs for a related article, on how a run-of-river dam changed the Coca River watershed in Ecuador. It was published in <em>Progress in Physical Geography: Earth and Environment</em> in July 2026, and its acknowledgments thank me by name.</p>
+          <div class="cs-ba is-solo is-left">
+            <figure><figcaption>The article&rsquo;s acknowledgments</figcaption><img class="cs-process-img is-zoomable" src="dam-acknowledgment.webp" alt="The article&rsquo;s Acknowledgments paragraph, ending: &lsquo;Finally, many thanks to Lex Rubin who has helped us with specific illustrating tasks for improving and producing our figures.&rsquo; The name Lex Rubin is highlighted"></figure>
+          </div>
+          <p class="cs-note">From &ldquo;Geomorphic changes in the Coca River Watershed due to the construction of a run of the river dam&rdquo; (2026). <a href="https://doi.org/10.1177/03091333261465588" target="_blank" rel="noopener">Read the article</a></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 007 WHAT I'D CHANGE -->
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">007</div>
+        <div class="cs-section-label">What I&rsquo;d Change</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <div class="cs-h">Automate the repetitive part</div>
+          <p class="cs-text">Every figure was filled in by hand, at about 10 minutes each. Next time I&rsquo;d set up the template so the numbers, the dam&rsquo;s size and year, and the name come straight from the spreadsheet, using Illustrator&rsquo;s variables or a script. Then the hand work would only be placing the pins and checking each figure.</p>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Write the template down</div>
+          <p class="cs-text">When the second designer joined, she worked from my template. Next time I&rsquo;d also write a one-page spec of where each number goes, the type sizes and the basin colors, so a handoff keeps every figure consistent.</p>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Watch a researcher read one</div>
+          <p class="cs-text">I only heard how the poster went secondhand. Next time I&rsquo;d ask a few researchers to read a figure in front of me and note where they slow down, before we made all 37.</p>
         </div>
       </div>
     </div>
@@ -1571,43 +1794,43 @@
 
       <!-- Card 1 -->
       <div class="artwork-card">
-        <img class="artwork-card-img" src="dam_1.png" alt="Image 1">
+        <img class="artwork-card-img" src="dam_1.png" alt="Basin map with the built dams">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
 
       <!-- Card 2 -->
       <div class="artwork-card">
-        <img class="artwork-card-img" src="dam_2.png" alt="Image 2">
+        <img class="artwork-card-img" src="dam_2.png" alt="Basin map with the planned dams added">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
 
       <!-- Card 3 -->
       <div class="artwork-card">
-        <img class="artwork-card-img" src="dam_3.png" alt="Image 3">
+        <img class="artwork-card-img" src="dam_3.png" alt="The research poster">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
 
       <!-- Card 4 -->
       <div class="artwork-card">
-        <img class="artwork-card-img" src="dam_4.png" alt="Image 4">
+        <img class="artwork-card-img" src="dam_4.png" alt="The model diagram">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
 
       <!-- Card 5 -->
       <div class="artwork-card">
-        <img class="artwork-card-img" src="dam_5.png" alt="Image 5">
+        <img class="artwork-card-img" src="dam_5.png" alt="River network schematics">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
 
       <!-- Card 6 -->
       <div class="artwork-card">
-        <img class="artwork-card-img" src="dam_6.png" alt="Image 6">
+        <img class="artwork-card-img" src="dam_6.png" alt="Chart of cumulative sediment trapped">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
 
       <!-- Card 7 -->
       <div class="artwork-card">
-        <img class="artwork-card-img" src="dam_7.png" alt="Image 7">
+        <img class="artwork-card-img" src="dam_7.png" alt="Chart of installed hydropower capacity">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
 
@@ -1656,7 +1879,7 @@
     <div class="footer-links">
       <span class="footer-copy">© 2026 Lex Rubin</span>
       <a href="https://www.linkedin.com/in/lex-rubin-21093a306/" target="_blank">LinkedIn<span class="footer-arrow" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
-      <a href="/">Home Page</a>
+      <a href="/work/">Home Page</a>
       <a href="#" class="footer-top" onclick="window.scrollTo({top:0,behavior:'smooth'}); return false;">Back to Top</a>
     </div>
     <button class="footer-scroll-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">⇕</button>

@@ -14,7 +14,7 @@
       --white: #f0ede8;
       --gray: #aaa;
       --border: rgba(255,255,255,0.1);
-      --accent: #c8b89a;
+      --accent: #ffffff;
     }
 
     html {
@@ -34,7 +34,7 @@
       background: rgba(255,255,255,0.16);
       border: 3px solid #000;
     }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(200,184,154,0.55); }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.55); }
     ::-webkit-scrollbar-corner { background: #000; }
 
     body {
@@ -1365,6 +1365,112 @@
       pointer-events: none;
       background: linear-gradient(to bottom, rgba(0,0,0,0) 33.34%, rgba(0,0,0,0.75) 66.66%) 0 calc(var(--far, 0) * 100%) / 100% 300% no-repeat;
     }
+    /* ── ARCTIC ZOO: pieces this case study adds (shared ones match /5/) ── */
+    /* readable text: every line here is at least 4.5:1 on the black background */
+    .cs-text, .cs-list li { color: #8f8f8f; }
+    .cs-text strong, .cs-list li strong { color: #c9c9c9; font-weight: 500; }
+    .cs-section-label { color: #7d7d7d; }
+    .cs-process-num { color: #5e5e5e; }   /* large text: 3.2:1 */
+    .cs-brief-label, .cs-mockup-sub { color: #8a8a8a; }
+    .cs-text + .cs-text { margin-top: 1rem; }
+    .cs-text a { color: #c9c9c9; text-decoration: none; background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat; transition: color 0.25s; }
+    .cs-text a:hover, .cs-text a:focus-visible { color: var(--white); }
+    .cs-brief-value.is-small { font-size: 0.95rem; }
+    .cs-h { font-size: 1.05rem; text-transform: uppercase; color: #ccc; font-weight: 400; margin-bottom: 0.75rem; }
+    .cs-note { font-size: 0.78rem; line-height: 1.7; color: #8a8a8a; margin-top: 0.85rem; }
+    .cs-note + .cs-text, .cs-process-img + .cs-list, .cs-text + .cs-list { margin-top: 1.25rem; }
+    .cs-process-img.is-small { max-width: 410px; }
+
+    /* long page: keep the deck's tipped cards from counting as page length (see /5/) */
+    .page-wrapper { overflow-y: clip; }
+    /* ...but a leaving card lags the scroll, so the hero's and the last section's bottom edges can
+       slip past their container; clip 120px lower (padding, cancelled by the margin; -121 keeps the
+       1px overlap that merges two cards' edges into one line) so those edges are never cut off */
+    .page-wrapper:has(> .case-study-section), .page-wrapper:has(> .deck-top) { padding-bottom: 120px; margin-bottom: -121px; }
+
+    /* the top line under the tags: the prototype */
+    .hero-skip { color: #8a8a8a; }
+    .hero-skip a { color: #c9c9c9; }
+    .hero-skip .hero-live { font-weight: 500; }
+    .cs-live-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 1.1rem; }
+
+    /* personas */
+    .az-personas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+    .az-persona { border: 1px solid var(--border); padding: 1.15rem 1.15rem 1.25rem; }
+    .az-persona-top { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1rem; }
+    .az-persona-av { flex: none; width: 2.6rem; height: 2.6rem; display: grid; place-items: center; font-size: 1.05rem; font-weight: 600; color: #1d2433; }
+    .az-persona-name { font-size: 0.95rem; color: #ddd; text-transform: uppercase; letter-spacing: 0.04em; }
+    .az-persona-role { font-size: 0.75rem; color: #8f8f8f; line-height: 1.45; margin-top: 0.15rem; }
+    .az-persona dt { font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: #8a8a8a; margin-top: 0.85rem; }
+    .az-persona dd { margin: 0.3rem 0 0; font-size: 0.8rem; line-height: 1.6; color: #a8a8a8; }
+    @media (max-width: 900px) { .az-personas { grid-template-columns: 1fr; } }
+
+    /* sitemap: Home branches into the four places you can go */
+    .az-sm { margin-top: 1.6rem; }
+    .az-node { display: inline-block; border: 1px solid rgba(255,255,255,0.24); background: #0b0b0b; padding: 0.45rem 0.8rem; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: #d6d6d6; white-space: nowrap; }
+    .az-node.is-root { border-color: var(--accent); color: var(--white); }
+    .az-node.is-muted { color: #9a9a9a; border-style: dashed; }
+    .az-sm-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+    .az-sm-start { justify-self: end; display: flex; align-items: center; gap: 0.6rem; margin-right: 0.6rem; color: #8a8a8a; font-size: 0.8rem; }
+    .az-sm-home { position: relative; }
+    .az-sm-home::after { content: ''; position: absolute; left: 50%; top: 100%; height: 1.25rem; border-left: 1px solid rgba(255,255,255,0.3); }
+    .az-sm-branches { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 1.25rem; padding-top: 1.25rem; }
+    .az-sm-branches::before { content: ''; position: absolute; top: 0; left: 1.2rem; right: calc(25% - 1.2rem); border-top: 1px solid rgba(255,255,255,0.3); }
+    .az-sm-col { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding-right: 0.6rem; }
+    .az-sm-col::before { content: ''; position: absolute; left: 1.2rem; top: -1.25rem; height: 1.25rem; border-left: 1px solid rgba(255,255,255,0.3); }
+    .az-sm-col ul { list-style: none; margin: 0 0 0 1.2rem; padding: 0.55rem 0 0 0.9rem; border-left: 1px solid rgba(255,255,255,0.18); }
+    .az-sm-col li { position: relative; font-size: 0.8rem; line-height: 1.5; color: #a8a8a8; padding: 0.2rem 0 0.2rem 0.2rem; }
+    .az-sm-col li::before { content: ''; position: absolute; left: -0.9rem; top: 0.95em; width: 0.65rem; border-top: 1px solid rgba(255,255,255,0.18); }
+    .az-sm-col li.is-sub { color: #8a8a8a; font-size: 0.74rem; }
+    .az-sm-global { margin-top: 2rem; border: 1px dashed rgba(255,255,255,0.22); padding: 1rem 1.15rem; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.55rem 1.1rem; }
+    .az-sm-global-title { grid-column: 1 / -1; font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: #8a8a8a; }
+    .az-sm-global dt { font-size: 0.78rem; color: #d6d6d6; text-transform: uppercase; letter-spacing: 0.06em; }
+    .az-sm-global dd { margin: 0; font-size: 0.8rem; line-height: 1.55; color: #a8a8a8; }
+    @media (max-width: 700px) {
+      .az-sm-top { grid-template-columns: auto auto; justify-content: start; gap: 0.6rem; }
+      .az-sm-start { justify-self: start; margin: 0; }
+      .az-sm-home::after, .az-sm-branches::before, .az-sm-col::before { display: none; }
+      .az-sm-branches { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; padding-top: 0; }
+      .az-sm-col { padding: 0; }
+      .az-sm-global { grid-template-columns: 1fr; gap: 0.2rem; }
+      .az-sm-global dd { margin-bottom: 0.6rem; }
+    }
+
+    /* user flows: real screens in order, with what you tap between them */
+    .cs-list + .cs-text { margin-top: 1rem; }
+    .cs-ba { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.4rem; align-items: start; }
+    .cs-ba figure { margin: 0; min-width: 0; }
+    .cs-ba .cs-process-img { margin-top: 0; }
+    .cs-ba figcaption { font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: #8a8a8a; margin-bottom: 0.6rem; }
+    .cs-ba .is-after figcaption { color: var(--accent); }
+    .cs-ba.is-phones { grid-template-columns: repeat(2, minmax(0, 260px)); gap: 1rem 2.5rem; }
+    @media (max-width: 600px) { .cs-ba.is-phones { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; } }
+    .cs-process-img.is-phone { max-width: 280px; margin-left: auto; margin-right: auto; }
+    .az-flow { margin-top: 2.25rem; }
+    .az-flow:first-of-type { margin-top: 1.5rem; }
+    .az-flow-title { font-size: 0.95rem; color: #ddd; margin-bottom: 0.3rem; }
+    .az-flow-who { font-size: 0.78rem; color: #8a8a8a; margin-bottom: 1rem; }
+    .az-flow-steps { display: flex; align-items: flex-start; gap: 0.6rem; }
+    .az-step { flex: 0 1 170px; min-width: 0; margin: 0; }
+    .az-step .cs-process-img { margin-top: 0; }
+    .az-step figcaption { font-size: 0.75rem; line-height: 1.5; color: #a0a0a0; margin-top: 0.6rem; }
+    .az-step figcaption b { color: #d6d6d6; font-weight: 500; }
+    .az-flow-arrow { flex: none; align-self: center; margin-top: -3rem; color: var(--accent); font-size: 1.1rem; }
+    @media (max-width: 600px) { .az-flow-steps { gap: 0.35rem; } .az-flow-arrow { font-size: 0.9rem; } .az-step figcaption { font-size: 0.7rem; } }
+
+    /* wireframes: the boards, with their notes written out so they can be read */
+    .az-wf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-top: 1.4rem; align-items: start; }
+    .az-wf figure { margin: 0; min-width: 0; }
+    .az-wf .cs-process-img { margin-top: 0; }
+    .az-wf figcaption { margin-top: 0.8rem; font-size: 0.8rem; line-height: 1.6; color: #a0a0a0; }
+    .az-wf figcaption b { display: block; font-size: 0.65rem; letter-spacing: 0.16em; text-transform: uppercase; color: #8a8a8a; font-weight: 400; margin-bottom: 0.35rem; }
+    @media (max-width: 700px) { .az-wf { grid-template-columns: 1fr; gap: 2rem; } }
+
+    /* palette */
+    .az-swatches { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.25rem; }
+    .az-swatch { margin: 0; width: 5.6rem; }
+    .az-swatch span { display: block; height: 3.4rem; }
+    .az-swatch figcaption { font-size: 0.7rem; color: #9a9a9a; margin-top: 0.4rem; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
 </style>
 </head>
 <body>
@@ -1375,7 +1481,7 @@
 
 <!-- ── NAV ── -->
 <nav>
-  <a href="/" class="logo" id="logo-link" aria-label="Lex Rubin, home" style="position:relative;display:inline-block;width:108px;height:108px;">
+  <a href="/work/" class="logo" id="logo-link" aria-label="Lex Rubin, home" style="position:relative;display:inline-block;width:108px;height:108px;">
     <svg id="logo-default" style="opacity:1;" width="108" height="108" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 593.83 593.83">
   <defs><style>.ld-cls-1{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;stroke-width:10px;}</style></defs>
   <path class="ld-cls-1" d="M206.75,475.25h181.4c18.39,0,33.3-12.59,33.3-28.12v-131.17c0-15.53-14.91-28.12-33.3-28.12h-181.4c-18.39,0-33.3,12.59-33.3,28.12v131.17c0,15.53,14.91,28.12,33.3,28.12Z"/>
@@ -1385,8 +1491,36 @@
   <line class="ld-cls-1" x1="294.81" y1="415.38" x2="356.43" y2="415.38"/>
 </svg>
     <svg id="logo-hover" style="opacity:0;position:absolute;top:0;left:0;" width="108" height="108" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 593.83 593.83">
-  <defs><style>.lh-cls-1{stroke-width:13px;}.lh-cls-1,.lh-cls-2{fill:#fff;stroke:#fff;stroke-miterlimit:10;}.lh-cls-3{fill:none;stroke:#231f20;stroke-linecap:round;stroke-linejoin:round;stroke-width:6px;}.lh-cls-2{stroke-width:18px;}</style></defs>
-  <path class="lh-cls-2" d="M388.15,284.82h-67.51l100.96-126.47c8.65-10.83,7.79-25.09-2.09-34.66-33.33-32.27-110.11,41.61-122.6,54.07-12.48-12.46-89.26-86.34-122.59-54.07-9.88,9.57-10.75,23.83-2.09,34.66l100.96,126.47h-66.44c-20.02,0-36.3,13.96-36.3,31.12v131.17c0,17.16,16.28,31.12,36.3,31.12h181.4c20.02,0,36.3-13.96,36.3-31.12v-131.17c0-17.16-16.28-31.12-36.3-31.12Z"/>
+  <defs>
+    <style>
+      .lh-cls-1 {
+        stroke-width: 13px;
+      }
+
+      .lh-cls-1, .lh-cls-2 {
+        fill: #fff;
+        stroke: #fff;
+        stroke-miterlimit: 10;
+      }
+
+      .lh-cls-3 {
+        fill: none;
+        stroke: #231f20;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 6px;
+      }
+
+      .lh-cls-2 {
+        stroke-width: 18px;
+      }
+    </style>
+  </defs>
+  <path class="lh-cls-2" d="M388.15,284.82h-67.51l100.96-126.47c8.65-10.83,7.79-25.09-2.09-34.66-33.33-32.27-110.11,41.61-122.6,54.07-12.48-12.46-89.26-86.34-122.59-54.07-9.88,9.57-10.75,23.83-2.09,34.66l100.96,126.47h-66.44c-20.02,0-36.3,13.96-36.3,31.12v131.17c0,17.16,16.28,31.12,36.3,31.12h181.4c20.02,0,36.3-13.96,36.3-31.12v-131.17c0-17.16-16.28-31.12-36.3-31.12ZM300.45,182.71c4.23-4.22,23.62-23.22,46.02-38.87,22.58-15.78,52.86-31.34,68.86-15.84,7.58,7.34,8.23,18.28,1.58,26.61l-103.95,130.21h-12.51v-102.11ZM176.92,154.61c-6.65-8.33-6-19.27,1.58-26.61,15.99-15.49,46.24.04,68.8,15.8,22.41,15.65,41.85,34.68,46.08,38.91v102.11h-12.51l-103.95-130.21ZM291.81,472.23h-85.06c-16.71,0-30.3-11.27-30.3-25.12v-131.17c0-13.85,13.59-25.12,30.3-25.12h84.33l-73.72,123c-.55.93-.57,2.08-.03,3.02.53.94,1.53,1.52,2.61,1.52h71.87v53.87ZM291.81,358.84v53.52h-66.58l71.15-118.7,37.27,62.18h-38.84c-1.66,0-3,1.34-3,3ZM418.45,447.11c0,13.85-13.59,25.12-30.3,25.12h-90.34v-53.87h58.62c1.66,0,3-1.34,3-3s-1.34-3-3-3h-58.62v-50.52h41.13c.07,0,.13-.01.2-.02.1,0,.21-.01.31-.03.1-.02.2-.04.3-.07.09-.03.18-.05.27-.08.1-.05.2-.1.3-.15.05-.03.11-.04.17-.08.02-.01.04-.03.06-.04.09-.06.17-.13.26-.2.07-.05.14-.11.21-.17.07-.07.13-.14.19-.21.06-.08.13-.15.19-.23.05-.08.09-.16.14-.25.05-.08.1-.16.14-.25.04-.09.07-.18.1-.27.03-.09.06-.19.08-.28.02-.09.03-.18.04-.27.02-.11.03-.21.04-.32v-.08c0-.06-.01-.12-.02-.19,0-.11-.01-.21-.03-.32-.02-.1-.04-.19-.07-.29-.02-.09-.05-.18-.08-.27-.04-.11-.09-.21-.15-.3-.02-.06-.04-.12-.07-.17l-39.85-66.48h86.48c16.71,0,30.3,11.27,30.3,25.12v131.17Z"/>
+  <path class="lh-cls-1" d="M291.81,418.36v53.87h-85.06c-16.71,0-30.3-11.27-30.3-25.12v-131.17c0-13.85,13.59-25.12,30.3-25.12h84.33l-73.72,123c-.55.93-.57,2.08-.03,3.02.53.94,1.53,1.52,2.61,1.52h71.87Z"/>
+  <path class="lh-cls-1" d="M418.45,315.94v131.17c0,13.85-13.59,25.12-30.3,25.12h-90.34v-53.87h58.62c1.66,0,3-1.34,3-3s-1.34-3-3-3h-58.62v-50.52h41.13c.07,0,.13-.01.2-.02.1,0,.21-.01.31-.03.1-.02.2-.04.3-.07.09-.03.18-.05.27-.08.1-.05.2-.1.3-.15.05-.03.11-.04.17-.08.02-.01.04-.03.06-.04.09-.06.17-.13.26-.2.07-.05.14-.11.21-.17.07-.07.13-.14.19-.21.06-.08.13-.15.19-.23.05-.08.09-.16.14-.25.05-.08.1-.16.14-.25.04-.09.07-.18.1-.27.03-.09.06-.19.08-.28.02-.09.03-.18.04-.27.02-.11.03-.21.04-.32v-.08c0-.06-.01-.12-.02-.19,0-.11-.01-.21-.03-.32-.02-.1-.04-.19-.07-.29-.02-.09-.05-.18-.08-.27-.04-.11-.09-.21-.15-.3-.02-.06-.04-.12-.07-.17l-39.85-66.48h86.48c16.71,0,30.3,11.27,30.3,25.12Z"/>
+  <path class="lh-cls-1" d="M416.91,154.61l-103.95,130.21h-12.51v-102.11c4.23-4.22,23.62-23.22,46.02-38.87,22.58-15.78,52.86-31.34,68.86-15.84,7.58,7.34,8.23,18.28,1.58,26.61Z"/>
+  <path class="lh-cls-1" d="M293.38,182.71v102.11h-12.51l-103.95-130.21c-6.65-8.33-6-19.27,1.58-26.61,15.99-15.49,46.24.04,68.8,15.8,22.41,15.65,41.85,34.68,46.08,38.91Z"/>
   <path class="lh-cls-3" d="M206.75,475.23h181.4c18.39,0,33.3-12.59,33.3-28.12v-131.17c0-15.53-14.91-28.12-33.3-28.12h-181.4c-18.39,0-33.3,12.59-33.3,28.12v131.17c0,15.53,14.91,28.12,33.3,28.12Z"/>
   <path class="lh-cls-3" d="M294.81,415.36h-74.87l76.44-127.54h-16.95l-104.85-131.34c-7.52-9.42-7.01-22.07,1.84-30.64,33.82-32.75,119.97,55.63,119.97,55.63v106.34l42.57,71.02"/>
   <polyline class="lh-cls-3" points="294.81 475.23 294.81 415.36 294.81 358.84 338.95 358.84"/>
@@ -1395,10 +1529,10 @@
 </svg>
   </a>
   <div class="nav-links" id="nav-links">
-      <a href="/" class="active">Portfolio</a>
-      <a href="/#artwork">Artwork</a>
-      <a href="/#contact">Contact</a>
-      <a href="/Resume.pdf?v=2026-10" target="_blank">Resume<span class="nav-link-icon" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
+      <a href="/work/" class="active">Portfolio</a>
+      <a href="/work/#artwork">Artwork</a>
+      <a href="/work/#contact">Contact</a>
+      <a href="/Resume.pdf?v=2026-12d" target="_blank">Resume<span class="nav-link-icon" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
   </div>
   <button class="nav-hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
 </nav>
@@ -1407,23 +1541,23 @@
 <div class="page-wrapper">
   <div class="deck-top">
   <div class="artwork-hero">
-    <a href="/" class="project-cover-link" aria-label="Go to homepage"><video class="project-cover" src="../arctic-cover-1800.mp4" poster="../arctic-cover.jpg" autoplay muted loop playsinline aria-label="Arctic Zoo &amp; Aquarium logo beside the app's home and polar bear exhibit screens"></video><span class="cover-label" aria-hidden="true">Go to homepage</span></a>
+    <a href="/work/" class="project-cover-link" aria-label="Go to homepage"><video class="project-cover" src="../arctic-cover-1800.mp4" poster="../arctic-cover.jpg" autoplay muted loop playsinline aria-label="Arctic Zoo &amp; Aquarium logo beside the app's home and polar bear exhibit screens"></video><span class="cover-label" aria-hidden="true">Go to homepage</span></a>
     <div class="artwork-title-row">
       <div class="hero-title-col">
         <h1 class="artwork-main-title">Arctic Zoo &amp; Aquarium<span class="title-sub">Mobile app design</span></h1>
       </div>
-      <p class="hero-desc">Fully designed mobile app and functional mockup for fictional zoo focusing on arctic animals</p>
+      <p class="hero-desc">A mobile app for a made-up arctic zoo: tickets, exhibits, a park map and guided tours</p>
     </div>
     <div class="hero-meta-row">
       <div class="hero-tags">
         <span class="hero-tag">UI/UX</span>
-        <span class="hero-tag">Web Design</span>
+        <span class="hero-tag">Mobile App</span>
         <span class="hero-tag">Wayfinding</span>
       </div>
       <div class="hero-tools"><strong>Tools used:</strong> Figma, Illustrator</div>
       <div class="hero-type">School Project</div>
     </div>
-    <p class="hero-skip"><em>Don’t feel like reading the case study? <a href="#artwork-grid" class="hero-gallery-link">Go through the finished project gallery here</a></em></p>
+    <p class="hero-skip"><a class="hero-live" href="https://www.figma.com/proto/lnq8qdBoGJtHE9BXuBeMpa/Arctic-Zoo-and-Aquarium---Lex-Rubin?content-scaling=fixed&kind=proto&node-id=5-4&scaling=scale-down&t=JeY1t1BAURecegM7-1" target="_blank" rel="noopener">Click through the prototype in Figma <svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></p>
   </div>
   <!-- ── SECTION ARROWS ── -->
   <div class="section-arrows">
@@ -1440,33 +1574,38 @@
     <div class="cs-body">
       <div class="cs-col-label">
         <div class="cs-process-num">001</div>
-        <div class="cs-section-label">Ideation</div>
+        <div class="cs-section-label">Overview</div>
       </div>
       <div class="cs-col-content">
         <div class="cs-process-group">
           <div class="cs-brief">
             <div>
-              <div class="cs-brief-label">Business Name</div>
-              <div class="cs-brief-value">Arctic Zoo &amp; Aquarium</div>
+              <div class="cs-brief-label">Role</div>
+              <div class="cs-brief-value">Solo: research to prototype</div>
             </div>
             <div>
-              <div class="cs-brief-label">Keywords</div>
-              <div class="cs-brief-value">Colorful, Fun, Simple</div>
+              <div class="cs-brief-label">Timeline</div>
+              <div class="cs-brief-value">About a month</div>
             </div>
             <div>
-              <div class="cs-brief-label">Business Type</div>
-              <div class="cs-brief-value">Zoo</div>
+              <div class="cs-brief-label">Platform</div>
+              <div class="cs-brief-value">iPhone app &middot; Figma prototype</div>
             </div>
             <div>
-              <div class="cs-brief-label">Deliverables</div>
-              <div class="cs-brief-value">App Design &amp; Brand Identity</div>
+              <div class="cs-brief-label">Context</div>
+              <div class="cs-brief-value">Class project &middot; Cal Poly Pomona</div>
             </div>
           </div>
           <div class="cs-client">
-            <div class="cs-client-title">Meet Your Client</div>
-            <p class="cs-text">Arctic Zoo &amp; Aquarium is a specialized type of zoo that exclusively holds animals from the arctic region of the world run by passionate scientists and zoo-tenders.</p>
+            <p class="cs-text">Arctic Zoo &amp; Aquarium is a made-up zoo for animals from the far north, set in downtown Pomona, where it can reach 110&deg;F. In a class where we had just learned basic HTML and CSS, the assignment was to design a zoo&rsquo;s mobile app and its brand.</p>
+            <p class="cs-text">I did all of it on my own: the personas, the app&rsquo;s structure, wireframes, the logo and visual design, and a clickable prototype in Figma.</p>
           </div>
-          <img class="cs-process-img is-medium is-zoomable" src="process-ideation-board.svg" alt="Ideation board for the arctic zoo and aquarium project">
+          <div class="cs-mockup-row">
+            <div class="cs-mockup-text">
+              <a class="cs-mockup-link" href="https://www.figma.com/proto/lnq8qdBoGJtHE9BXuBeMpa/Arctic-Zoo-and-Aquarium---Lex-Rubin?content-scaling=fixed&kind=proto&node-id=5-4&scaling=scale-down&t=JeY1t1BAURecegM7-1" target="_blank" rel="noopener">Click through the prototype <span class="cs-mockup-arrow">----&gt;</span></a>
+              <p class="cs-mockup-sub">*Opens the interactive Figma prototype</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1474,16 +1613,15 @@
     <div class="cs-body">
       <div class="cs-col-label">
         <div class="cs-process-num">002</div>
-        <div class="cs-section-label">Refine Concepts</div>
+        <div class="cs-section-label">The Problem</div>
       </div>
       <div class="cs-col-content">
         <div class="cs-process-group">
-          <p class="cs-text">I used Illustrator for the logo starting with a rudimentary idea of an idea, and then refining and simplifying for the final version of the product.</p>
-          <img class="cs-process-img is-medium is-zoomable" src="process-refine-logos.png" alt="Logo evolution from a hand-lettered penguin mark to a snowflake lockup to the final owl-and-snowflake Arctic Zoo &amp; Aquarium logo">
-        </div>
-        <div class="cs-process-group">
-          <p class="cs-text">I fully designed and annotated a functional mobile app for a zoo. I worked in Illustrator to build out the wireframe from a concept to a deliverable product.</p>
-          <img class="cs-process-img is-medium is-zoomable" src="process-refine-wireframes.png" alt="Annotated wireframes for the home, exhibit, and navigation screens, carried through to finished exhibit, information, map, gift shop, and guided tour mockups">
+          <p class="cs-text">A day at the zoo comes with a lot to sort out: buying tickets, picking which animals to see, finding them in the park and joining a tour. People do some of that at home before they go and the rest on their feet, phone in one hand.</p>
+          <div class="cs-client">
+            <div class="cs-client-title">The goal</div>
+            <p class="cs-text">Make every one of those tasks easy to find from anywhere in the app, in a look that matches the brief&rsquo;s three words: <strong>colorful, fun and simple</strong>.</p>
+          </div>
         </div>
       </div>
     </div>
@@ -1491,20 +1629,256 @@
     <div class="cs-body">
       <div class="cs-col-label">
         <div class="cs-process-num">003</div>
+        <div class="cs-section-label">Research</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <p class="cs-text">I didn&rsquo;t interview anyone for this project. My main reference was the San Diego Zoo&rsquo;s app, and what I admired most was its hierarchy: it shows a clear order of importance through clever design, combining several elements instead of relying only on different font sizes. In my design, section titles sit on their own colored blocks and Home is the biggest tab, so importance doesn&rsquo;t rest on type size alone.</p>
+          <p class="cs-text">I also wrote personas for the three kinds of visitors I was designing for.</p>
+          <div class="az-personas">
+            <section class="az-persona">
+              <div class="az-persona-top">
+                <div class="az-persona-av" style="background:#bad6de" aria-hidden="true">M</div>
+                <div><div class="az-persona-name">Maria, 38</div><div class="az-persona-role">Parent planning a family day out</div></div>
+              </div>
+              <dl>
+                <dt>Needs</dt><dd>Ticket prices for adults and kids, and today&rsquo;s hours, before leaving home.</dd>
+                <dt>Frustrated by</dt><dd>Digging through menus for basic information.</dd>
+                <dt>Goes to</dt><dd>Tickets, Information</dd>
+              </dl>
+            </section>
+            <section class="az-persona">
+              <div class="az-persona-top">
+                <div class="az-persona-av" style="background:#c1bade" aria-hidden="true">J</div>
+                <div><div class="az-persona-name">Jordan, 20</div><div class="az-persona-role">College student who loves animals</div></div>
+              </div>
+              <dl>
+                <dt>Needs</dt><dd>Facts about each animal, and ideas for what to see next.</dd>
+                <dt>Frustrated by</dt><dd>Animal pages that are thin or hard to get to.</dd>
+                <dt>Goes to</dt><dd>Exhibits, the six animal pages</dd>
+              </dl>
+            </section>
+            <section class="az-persona">
+              <div class="az-persona-top">
+                <div class="az-persona-av" style="background:#badedb" aria-hidden="true">R</div>
+                <div><div class="az-persona-name">Ruth, 67</div><div class="az-persona-role">First-time visitor who&rsquo;d like a guide</div></div>
+              </div>
+              <dl>
+                <dt>Needs</dt><dd>A guided tour, and a map she can read at a glance.</dd>
+                <dt>Frustrated by</dt><dd>Small text and busy maps.</dd>
+                <dt>Goes to</dt><dd>Tours, Zoo Map</dd>
+              </dl>
+            </section>
+          </div>
+          <p class="cs-note">Proto-personas: based on assumptions, not interviews, and rewritten for this case study.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">004</div>
+        <div class="cs-section-label">Structure</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <div class="cs-h">Sitemap</div>
+          <p class="cs-text">Everything a visitor needs sits in four places off the home screen. Tickets, the map and the gift shop share one scrolling Information screen, so the practical things are together.</p>
+          <div class="az-sm" role="figure" aria-label="Sitemap of the Arctic Zoo app">
+            <div class="az-sm-top">
+              <div class="az-sm-start"><span class="az-node is-muted">Launch screen</span><span aria-hidden="true">&rarr;</span></div>
+              <div class="az-sm-home"><span class="az-node is-root">Home</span></div>
+              <div></div>
+            </div>
+            <div class="az-sm-branches">
+              <div class="az-sm-col">
+                <span class="az-node">Exhibits</span>
+                <ul>
+                  <li>Polar Bear</li><li>Reindeer</li><li>Arctic Hare</li><li>Walrus</li><li>Narwhal</li><li>Snowy Owl</li>
+                  <li class="is-sub">each: facts, directions, other exhibits</li>
+                </ul>
+              </div>
+              <div class="az-sm-col">
+                <span class="az-node">Information</span>
+                <ul><li>Buy Tickets</li><li>Zoo Map</li><li>Gift Shop</li></ul>
+              </div>
+              <div class="az-sm-col">
+                <span class="az-node">Tours</span>
+                <ul><li>Guided Tours</li><li>Purchase Now</li></ul>
+              </div>
+              <div class="az-sm-col">
+                <span class="az-node">Search</span>
+                <ul><li>Search bar</li></ul>
+              </div>
+            </div>
+            <dl class="az-sm-global">
+              <div class="az-sm-global-title">On every screen</div>
+              <dt>Header</dt><dd>Logo (back to Home) &middot; Search &middot; Tickets &middot; Menu</dd>
+              <dt>Menu</dt><dd>Tickets &middot; Tours &middot; Exhibits (opens the six animals) &middot; Information (opens Purchase Ticket, Map, Gift Shop, Guided Tour)</dd>
+              <dt>Tab bar</dt><dd>Gift Shop &middot; Tours &middot; Home &middot; Info &middot; Exhibits</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Three levels of navigation</div>
+          <ul class="cs-list">
+            <li><strong>Primary: the tab bar.</strong> Five tabs on every screen, with Home in the middle and larger than the rest.</li>
+            <li><strong>Secondary: the exhibit hub.</strong> All six animals in a photo grid, one tap from each one&rsquo;s page.</li>
+            <li><strong>Tertiary: the menu.</strong> Every page in one list. Exhibits and Information open in place, and opening one closes the other so the list stays short.</li>
+          </ul>
+          <p class="cs-text">The header sits above all three, so Tickets is never more than one tap away.</p>
+          <img class="cs-process-img is-zoomable" src="az-nav-tiers.webp" width="1800" height="931" loading="lazy" alt="Four app screens: the launch screen with the logo, the home screen as primary navigation, the exhibit hub with six animal photos as secondary navigation, and the open drop-down menu as tertiary navigation">
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">005</div>
+        <div class="cs-section-label">User Flows</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <p class="cs-text">One flow for each persona, using the finished screens.</p>
+          <div class="az-flow">
+            <div class="az-flow-title">Buy tickets</div>
+            <div class="az-flow-who">Maria &middot; 1 tap from any screen</div>
+            <div class="az-flow-steps">
+              <figure class="az-step"><img class="cs-process-img is-zoomable" src="az-sc-home.webp" width="348" height="687" loading="lazy" alt="Home screen with the Tickets button in the header"><figcaption><b>Any screen:</b> tap Tickets in the header.</figcaption></figure>
+              <span class="az-flow-arrow" aria-hidden="true">&rarr;</span>
+              <figure class="az-step"><img class="cs-process-img is-zoomable" src="az-sc-tickets.webp" width="336" height="664" loading="lazy" alt="Information screen: Buy Tickets, with adult and child admission prices"><figcaption><b>Information:</b> adult and child prices, then Buy Tickets.</figcaption></figure>
+            </div>
+          </div>
+          <div class="az-flow">
+            <div class="az-flow-title">Learn about an animal</div>
+            <div class="az-flow-who">Jordan &middot; 2 taps from Home</div>
+            <div class="az-flow-steps">
+              <figure class="az-step"><img class="cs-process-img is-zoomable" src="az-sc-home.webp" width="348" height="687" loading="lazy" alt="Home screen with the Explore Exhibits button"><figcaption><b>Home:</b> Explore Exhibits, or the Exhibits tab.</figcaption></figure>
+              <span class="az-flow-arrow" aria-hidden="true">&rarr;</span>
+              <figure class="az-step"><img class="cs-process-img is-zoomable" src="az-sc-hub.webp" width="348" height="688" loading="lazy" alt="Exhibit hub: a grid of six animal photos"><figcaption><b>Exhibit hub:</b> pick an animal.</figcaption></figure>
+              <span class="az-flow-arrow" aria-hidden="true">&rarr;</span>
+              <figure class="az-step"><img class="cs-process-img is-zoomable" src="az-sc-narwhal.webp" width="336" height="663" loading="lazy" alt="Narwhal exhibit page: photo, description, facts, Exhibit Directions, and other exhibits to check out"><figcaption><b>Narwhal:</b> facts, directions, then other exhibits to visit next.</figcaption></figure>
+            </div>
+          </div>
+          <div class="az-flow">
+            <div class="az-flow-title">Book a tour and find it</div>
+            <div class="az-flow-who">Ruth &middot; from the menu or the tab bar</div>
+            <div class="az-flow-steps">
+              <figure class="az-step"><img class="cs-process-img is-zoomable" src="az-sc-menu.webp" width="348" height="688" loading="lazy" alt="The open drop-down menu: Tickets, Tours, Exhibits with six animals, and Information"><figcaption><b>Menu or tab bar:</b> Tours.</figcaption></figure>
+              <span class="az-flow-arrow" aria-hidden="true">&rarr;</span>
+              <figure class="az-step"><img class="cs-process-img is-zoomable" src="az-sc-tours.webp" width="336" height="664" loading="lazy" alt="Guided Tours screen: a photo of a tour group, a short description and a Purchase Now button"><figcaption><b>Guided Tours:</b> Purchase Now.</figcaption></figure>
+              <span class="az-flow-arrow" aria-hidden="true">&rarr;</span>
+              <figure class="az-step"><img class="cs-process-img is-zoomable" src="az-sc-map.webp" width="336" height="664" loading="lazy" alt="Zoo Map: animal silhouettes labeled with their names, gift shop and tours icons, and the park entrance"><figcaption><b>Info tab, Zoo Map:</b> tours are marked with a megaphone.</figcaption></figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">006</div>
+        <div class="cs-section-label">Wireframes</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <p class="cs-text">I wireframed the three key screens in Illustrator on a grid, and labeled every element with its job and heading level.</p>
+          <div class="az-wf">
+            <figure><img class="cs-process-img is-zoomable" src="az-wf-home.webp" width="930" height="1260" loading="lazy" alt="Annotated home screen wireframe: logo, tickets, search and menu in the header; name of zoo, welcome, about, explore exhibits and hours; the footer tab bar"><figcaption><b>Home &amp; primary nav</b>The header is on every page: logo (returns home), tickets, search, menu. Below: the zoo&rsquo;s name, a welcome, about, Explore Exhibits and today&rsquo;s hours, with the tab bar at the bottom.</figcaption></figure>
+            <figure><img class="cs-process-img is-zoomable" src="az-wf-exhibit.webp" width="960" height="990" loading="lazy" alt="Annotated exhibit screen wireframe: exhibit image, exhibit name, animal biography, characteristics, visit animal, and other exhibits"><figcaption><b>Exhibit screen</b>One layout for all six animals: photo, name, biography and characteristics. The page keeps scrolling into other exhibits, to encourage a visit to the next one.</figcaption></figure>
+            <figure><img class="cs-process-img is-zoomable" src="az-wf-menu.webp" width="950" height="910" loading="lazy" alt="Annotated menu wireframe: tickets, tours and exhibits, with exhibits expanded into the animals, and information expanding into map, hours and directions"><figcaption><b>Menu (tertiary nav)</b>The menu icon turns into an X when it&rsquo;s open. Opening one section closes any other, to save space and keep it clear.</figcaption></figure>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">007</div>
+        <div class="cs-section-label">Visual Design</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <p class="cs-text">For colorful, fun and simple, I kept to soft icy blues, teals and lavender, bold rounded headings, and animal photos tinted in the palette so every exhibit looks like part of one set.</p>
+          <div class="az-swatches" role="list" aria-label="Color palette">
+            <figure class="az-swatch" role="listitem"><span style="background:#bad6de"></span><figcaption>#BAD6DE</figcaption></figure>
+            <figure class="az-swatch" role="listitem"><span style="background:#babfde"></span><figcaption>#BABFDE</figcaption></figure>
+            <figure class="az-swatch" role="listitem"><span style="background:#bbcbde"></span><figcaption>#BBCBDE</figcaption></figure>
+            <figure class="az-swatch" role="listitem"><span style="background:#badedb"></span><figcaption>#BADEDB</figcaption></figure>
+            <figure class="az-swatch" role="listitem"><span style="background:#c1bade"></span><figcaption>#C1BADE</figcaption></figure>
+          </div>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">The logo</div>
+          <p class="cs-text">I drew it in Illustrator, starting from a hand-drawn penguin, then a snowflake, and simplifying until the snowflake became an owl&rsquo;s face. It also works as the app icon.</p>
+          <img class="cs-process-img is-medium is-zoomable" src="process-refine-logos.png" loading="lazy" alt="Logo evolution from a hand-lettered penguin mark to a snowflake lockup to the final owl-and-snowflake Arctic Zoo &amp; Aquarium logo">
+          <img class="cs-process-img is-small is-zoomable" src="az-logo-icon.webp" width="740" height="430" loading="lazy" alt="Final Arctic Zoo &amp; Aquarium logo in light blue, and the app icon: the owl-and-snowflake mark in white on a blue square">
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">008</div>
+        <div class="cs-section-label">Testing</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <div class="cs-h">The map was confusing</div>
+          <p class="cs-text">People who clicked through the Figma prototype found my first zoo map confusing and convoluted: none of the animals were named, and hand-drawn arrows pointed every which way from a note that said &ldquo;check out everything!&rdquo; I rebuilt it to be as simple as I could make it:</p>
+          <ul class="cs-list">
+            <li><strong>Names on every animal.</strong> Each exhibit is still the animal&rsquo;s silhouette, now with its name on it.</li>
+            <li><strong>Paths instead of arrows.</strong> Every path leads out from a single Park Entrance.</li>
+            <li><strong>Labeled icons.</strong> The gift shop and tours keep the same icons as their tabs, now with their names.</li>
+          </ul>
+          <div class="cs-ba is-phones">
+            <figure><figcaption>Before</figcaption><img class="cs-process-img is-zoomable" src="az-map-before.webp" width="336" height="663" loading="lazy" alt="The first Zoo Map: unlabeled animal silhouettes, gift shop and tours icons, and hand-drawn arrows spreading out from the words check out everything"></figure>
+            <figure class="is-after"><figcaption>After</figcaption><img class="cs-process-img is-zoomable" src="az-sc-map.webp" width="336" height="664" loading="lazy" alt="The simplified Zoo Map: animal silhouettes labeled Snowy Owl, Walrus, Reindeer, Arctic Hare, Narwhal and Polar Bear, labeled gift shop and tours icons, and paths from the Park Entrance"></figure>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">009</div>
         <div class="cs-section-label">Final Design</div>
       </div>
       <div class="cs-col-content">
         <div class="cs-process-group">
-          <p class="cs-text">I created a fully designed interface for the mobile app, and a complete brand identity that accurately follows the project brief.</p>
+          <p class="cs-text">I wired all 15 screens together in Figma, so the prototype clicks through like the real app.</p>
+          <img class="cs-process-img is-medium is-zoomable" src="az-figma-wiring.webp" width="886" height="1003" loading="lazy" alt="The Figma prototype's wiring: 15 screens, from the launch screen and home to the six exhibits, information, tours and search, connected by blue interaction lines">
+        </div>
+        <div class="cs-process-group">
+          <p class="cs-text">Every exhibit uses the same layout, and the Information screen keeps tickets, the map and the gift shop in one scroll.</p>
+          <img class="cs-process-img is-zoomable" src="az-board-screens.webp" width="2200" height="1424" loading="lazy" alt="The six exhibit screens (polar bear, reindeer, arctic hare, walrus, narwhal, snowy owl), and the Information screen's ticket, map and gift shop sections next to the Guided Tours screen">
           <div class="cs-mockup-row">
             <div class="cs-mockup-text">
-              <a class="cs-mockup-link" href="https://www.figma.com/proto/lnq8qdBoGJtHE9BXuBeMpa/Arctic-Zoo-and-Aquarium---Lex-Rubin?content-scaling=fixed&kind=proto&node-id=5-4&scaling=scale-down&t=JeY1t1BAURecegM7-1" target="_blank" rel="noopener">View Mobile Mockup <span class="cs-mockup-arrow">----&gt;</span></a>
-              <p class="cs-mockup-sub">*Explore the app with an interactive mockup created with Figma</p>
+              <a class="cs-mockup-link" href="https://www.figma.com/proto/lnq8qdBoGJtHE9BXuBeMpa/Arctic-Zoo-and-Aquarium---Lex-Rubin?content-scaling=fixed&kind=proto&node-id=5-4&scaling=scale-down&t=JeY1t1BAURecegM7-1" target="_blank" rel="noopener">Click through the prototype <span class="cs-mockup-arrow">----&gt;</span></a>
+              <p class="cs-mockup-sub">*Opens the interactive Figma prototype</p>
             </div>
-            <a class="cs-process-img-link is-narrow" href="https://www.figma.com/proto/lnq8qdBoGJtHE9BXuBeMpa/Arctic-Zoo-and-Aquarium---Lex-Rubin?content-scaling=fixed&kind=proto&node-id=5-4&scaling=scale-down&t=JeY1t1BAURecegM7-1" target="_blank" rel="noopener" aria-label="Open the interactive Figma mockup">
-              <img class="cs-process-img" src="process-final-design.png" alt="Final app screens: the Arctic Zoo &amp; Aquarium splash screen, the Polar Bear exhibit page, the welcome and about screen, and the zoo map and gift shop screen">
-            </a>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-body">
+      <div class="cs-col-label">
+        <div class="cs-process-num">010</div>
+        <div class="cs-section-label">What I&rsquo;d Change</div>
+      </div>
+      <div class="cs-col-content">
+        <div class="cs-process-group">
+          <div class="cs-h">Talk to visitors first</div>
+          <p class="cs-text">My personas came from assumptions. Next time I&rsquo;d interview a few people who visit zoos before drawing anything, and test with them, not only once the prototype was done.</p>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Finish the flows that stop short</div>
+          <p class="cs-text">The prototype ends at the ticket prices and the search bar: there&rsquo;s no checkout and no search results yet. Those are the next screens I&rsquo;d design.</p>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">Fix the contrast</div>
+          <p class="cs-text">White text on my light blue buttons (Tickets, Explore Exhibits), and the light blue labels in the tab bar, measure about 2.2:1. The accessibility guidelines ask for 4.5:1, so I&rsquo;d darken the blue.</p>
         </div>
       </div>
     </div>
@@ -1518,25 +1892,22 @@
     <div class="cs-chapter"><span class="cs-chapter-title">Project Gallery</span></div>
     <div class="artworks-grid" id="artwork-grid">
 
-      <!-- Card 1 -->
       <div class="artwork-card">
-        <img class="artwork-card-img" src="arctic_1.png" alt="Image 1">
+        <img class="artwork-card-img" src="az-board-nav.webp" alt="Logo, app icon, and the launch, home, exhibit hub and menu screens">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
 
-      <!-- Card 2 -->
       <div class="artwork-card">
-        <img class="artwork-card-img" src="arctic_2.png" alt="Image 2">
+        <img class="artwork-card-img" src="az-board-screens.webp" alt="The six exhibit screens, the Information screen and the Guided Tours screen">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
 
-      <!-- Card 3 -->
       <div class="artwork-card">
-        <img class="artwork-card-img" src="arctic_3.png" alt="Image 3">
+        <img class="artwork-card-img" src="az-board-wireframes.webp" alt="Annotated wireframes for the home screen, the exhibit screen and the menu">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
 
-      <!-- Card 4: opens the interactive Figma mockup instead of the lightbox -->
+      <!-- opens the interactive Figma mockup instead of the lightbox -->
       <a class="artwork-card artwork-card-link" href="https://www.figma.com/proto/lnq8qdBoGJtHE9BXuBeMpa/Arctic-Zoo-and-Aquarium---Lex-Rubin?content-scaling=fixed&kind=proto&node-id=5-4&scaling=scale-down&t=JeY1t1BAURecegM7-1" target="_blank" rel="noopener" aria-label="Open the interactive Figma mockup">
         <img class="artwork-card-img" src="process-final-design.png" alt="Final app screens: splash, Polar Bear exhibit, welcome and zoo map">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">View the Figma mockup <svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:0.9em;height:0.9em;vertical-align:-0.1em"><path d="M7 17 17 7M8 7h9v9"/></svg></span></div>
@@ -1554,7 +1925,7 @@
     <div class="footer-links">
       <span class="footer-copy">© 2026 Lex Rubin</span>
       <a href="https://www.linkedin.com/in/lex-rubin-21093a306/" target="_blank">LinkedIn<span class="footer-arrow" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
-      <a href="/">Home Page</a>
+      <a href="/work/">Home Page</a>
       <a href="#" class="footer-top" onclick="window.scrollTo({top:0,behavior:'smooth'}); return false;">Back to Top</a>
     </div>
     <button class="footer-scroll-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">⇕</button>
