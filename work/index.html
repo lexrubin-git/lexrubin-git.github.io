@@ -1009,7 +1009,7 @@
 
     .contact-form input.invalid,
     .contact-form textarea.invalid {
-      border-color: #a05050;
+      border-color: #c86464;
     }
 
     .contact-form input.valid,
@@ -2069,7 +2069,7 @@
       <input type="email" id="field-email" placeholder="*Email Address" required />
       <textarea id="field-message" placeholder="*Leave your message here :)" required></textarea>
       <button type="button" id="submit-btn">Submit</button>
-      <p id="form-status" style="font-size:0.82rem;letter-spacing:0.14em;margin-top:0.25rem;display:none;"></p>
+      <p id="form-status" role="status" aria-live="polite" style="font-size:0.82rem;letter-spacing:0.14em;margin-top:0.25rem;display:none;"></p>
     </div>
     </div>
   </section>
@@ -3503,16 +3503,70 @@
       attachValidation('field-email');
       attachValidation('field-message');
 
+      // says what is wrong with the email, or '' when it is fine
+      function emailProblem(val) {
+        const v = val.trim();
+        if (!v) return 'Please add your email address so I can write back.';
+        if (isValidEmail(v)) return '';
+        const at = v.indexOf('@');
+        if (at === -1) return 'Your email is missing the @ and domain, like name@gmail.com.';
+        const domain = v.slice(at + 1);
+        if (at > 0 && domain.indexOf('@') === -1 && !/\s/.test(v) && !/[^.]\.[^.]/.test(domain)) {
+          return 'Your email needs a full domain after the @, like @gmail.com.';
+        }
+        return 'Please enter a full email address, like name@gmail.com.';
+      }
+
+      function showStatus(text, isError, field) {
+        const status = document.getElementById('form-status');
+        status.style.display = 'block';
+        status.style.color = isError ? '#c86464' : '#7aaa88';
+        status.textContent = text;
+        status.dataset.field = field || '';
+      }
+
+      function markInvalid(id) {
+        const el = document.getElementById(id);
+        el.classList.remove('valid');
+        el.classList.add('invalid');
+      }
+
+      // the error clears once the field it was about is fixed
+      ['field-email', 'field-message'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', () => {
+          const status = document.getElementById('form-status');
+          if (status.dataset.field !== id) return;
+          const fixed = id === 'field-email' ? !emailProblem(el.value) : el.value.trim().length > 0;
+          if (fixed) { status.style.display = 'none'; status.dataset.field = ''; }
+        });
+      });
+
       async function submitForm() {
         const btn    = document.getElementById('submit-btn');
         const status = document.getElementById('form-status');
         const email  = document.getElementById('field-email').value.trim();
         const message = document.getElementById('field-message').value.trim();
+        const badEmail = emailProblem(email);
 
-        if (!email || !message) {
-          status.style.display = 'block';
-          status.style.color = '#a05050';
-          status.textContent = 'Please fill in your email and message.';
+        if (!email && !message) {
+          markInvalid('field-email');
+          markInvalid('field-message');
+          showStatus('Please add your email and a message.', true, 'field-email');
+          document.getElementById('field-email').focus();
+          return;
+        }
+        if (badEmail) {
+          markInvalid('field-email');
+          if (!message) markInvalid('field-message');
+          showStatus(badEmail, true, 'field-email');
+          document.getElementById('field-email').focus();
+          return;
+        }
+        if (!message) {
+          markInvalid('field-message');
+          showStatus('Please add a message.', true, 'field-message');
+          document.getElementById('field-message').focus();
           return;
         }
 
@@ -3520,8 +3574,9 @@
         btn.disabled = true;
         status.style.display = 'none';
 
+        let res;
         try {
-          const res = await fetch('https://formspree.io/f/xjgagypd', {
+          res = await fetch('https://formspree.io/f/xjgagypd', {
             method: 'POST',
             headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -3530,24 +3585,38 @@
               message: message
             })
           });
-
-          if (res.ok) {
-            btn.textContent = 'Sent';
-            document.getElementById('field-name').value = '';
-            document.getElementById('field-email').value = '';
-            document.getElementById('field-message').value = '';
-            status.style.display = 'block';
-            status.style.color = '#7aaa88';
-            status.textContent = "Message sent — I'll be in touch soon!";
-          } else {
-            throw new Error('Failed');
-          }
         } catch (e) {
+          // the request never reached the form service
           btn.textContent = 'Submit';
           btn.disabled = false;
-          status.style.display = 'block';
-          status.style.color = '#a05050';
-          status.textContent = 'Something went wrong. Please try again.';
+          showStatus("Couldn't send. Check your connection and try again.", true);
+          return;
+        }
+
+        if (res.ok) {
+          btn.textContent = 'Sent';
+          document.getElementById('field-name').value = '';
+          document.getElementById('field-email').value = '';
+          document.getElementById('field-message').value = '';
+          ['field-name', 'field-email', 'field-message'].forEach(id => document.getElementById(id).classList.remove('valid', 'invalid'));
+          showStatus("Message sent — I'll be in touch soon!", false);
+          return;
+        }
+
+        // the form service turned it down: name the field when it says which
+        let errors = [];
+        try { errors = (await res.json()).errors || []; } catch (e) {}
+        btn.textContent = 'Submit';
+        btn.disabled = false;
+        if (errors.some(er => er.field === 'email' || /EMAIL/i.test(er.code || ''))) {
+          markInvalid('field-email');
+          showStatus('That email address was not accepted. Please check it, like name@gmail.com.', true, 'field-email');
+          document.getElementById('field-email').focus();
+        } else if (errors.some(er => er.field === 'message')) {
+          markInvalid('field-message');
+          showStatus('Please check your message and try again.', true, 'field-message');
+        } else {
+          showStatus("Your message didn't go through. Please try again, or email me at the address above.", true);
         }
       }
 
