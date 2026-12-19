@@ -3,6 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <script>
+    // LITE MODE: with hardware acceleration off, the browser draws everything on the CPU and the
+    // decorative motion (the custom cursor's blend, the dot spirals, the card tilts, the letter
+    // pulses, the wheel glide, the sliding galleries) makes the site lag. Once per visit, check
+    // whether the browser would draw in software (it refuses a "no major performance caveat" WebGL
+    // context, or names a software renderer); if so, those effects are left off, as they are for
+    // reduced motion, and the custom cursor is hidden. ?lite=1 or ?lite=0 forces it for the visit.
+    (function () {
+      var k = 'lr-lite', v = null, q = /[?&]lite=([01])/.exec(location.search);
+      try { v = q ? q[1] : sessionStorage.getItem(k); } catch (e) {}
+      if (v !== '0' && v !== '1') {
+        v = '0';
+        try {
+          var gl = document.createElement('canvas').getContext('webgl', { failIfMajorPerformanceCaveat: true });
+          if (!gl) v = '1';
+          else {
+            var i = gl.getExtension('WEBGL_debug_renderer_info');
+            if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(gl.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : gl.RENDERER))) v = '1';
+            var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext();
+          }
+        } catch (e) {}
+      }
+      try { sessionStorage.setItem(k, v); } catch (e) {}
+      window.lrLite = v === '1';
+      if (window.lrLite) document.documentElement.classList.add('lite');
+    })();
+  </script>
   <title>Apple Watch Face</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
@@ -1391,6 +1418,8 @@
     .cs-process-img.is-framed { box-shadow: 0 0 0 1px rgba(255,255,255,0.18); }   /* a black artboard on the black page */
     .cs-process-img.is-medium { max-width: 600px; margin-left: auto; margin-right: auto; }
     .cs-process-video { display: block; width: 100%; height: auto; margin-top: 1.25rem; }
+    /* lite mode (see the head script): no custom cursor, whose blend made the CPU redraw the whole screen */
+    html.lite .cursor, html.lite .cursor-ring { display: none !important; }
 </style>
 </head>
 <body>
@@ -1936,7 +1965,7 @@
       const ctx = cv.getContext('2d');
       const SPACING = 12, BASE_R = 1, MAX_R = 2.8;      // the background grid; spirals only resize these dots
       // phones (and reduced motion) get the still dot grid only: no spirals, no scroll wind
-      const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce), (max-width: 768px), (hover: none)').matches;
+      const calm = window.lrLite || window.matchMedia && matchMedia('(prefers-reduced-motion: reduce), (max-width: 768px), (hover: none)').matches;
       let dots = [], W = 0, H = 0, raf = null, cols = 0, rows = 0, hot = new Set();
 
       function build() {
@@ -2272,7 +2301,7 @@
       // Driven by script (not CSS) so the arrows can step it: auto-scrolls at a steady
       // pace, pauses while hovered, and an arrow click glides exactly one card.
       track.style.animation = "none";
-      var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var calm = window.lrLite || window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
       var SPEED = 40, x = 0, last = null, hover = false, tween = null;
       var prev = document.createElement("button"), next = document.createElement("button");
       prev.className = "marquee-btn marquee-prev"; prev.setAttribute("aria-label", "Previous image"); prev.innerHTML = "&lsaquo;";
@@ -2454,7 +2483,7 @@
     // top card of a shuffle. Everything eases toward its target, so it trails the scroll softly.
     (function () {
       if (!window.requestAnimationFrame) return;
-      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (window.lrLite || window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       var cards = Array.prototype.slice.call(document.querySelectorAll(".deck-top, .case-study-section > .cs-body, .artworks-section"));
       if (!cards.length) return;
       cards.forEach(function (el) { el.classList.add("deck-card"); });
