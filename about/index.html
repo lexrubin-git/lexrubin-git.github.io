@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex" />
   <link rel="canonical" href="/work/" />
   <meta http-equiv="refresh" content="0; url=/work/" />
-  <script>location.replace('/work/' + location.hash);</script>
+  <script>try { sessionStorage.setItem('lr-ref', document.referrer); } catch (e) {} location.replace('/work/' + location.search + location.hash);</script>
   <style>body { background: #000; color: #888; font-family: sans-serif; }</style>
 </head>
 <body>

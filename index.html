@@ -18,7 +18,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="canonical" href="https://lexrubin.com/work/" />
   <meta http-equiv="refresh" content="0; url=/work/" />
-  <script>location.replace('/work/' + location.hash);</script>
+  <script>try { sessionStorage.setItem('lr-ref', document.referrer); } catch (e) {} location.replace('/work/' + location.search + location.hash);</script>
   <style>html,body{background:#000;color:#777;font-family:sans-serif}</style>
 </head>
 <body>
