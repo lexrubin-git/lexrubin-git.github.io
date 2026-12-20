@@ -1157,13 +1157,13 @@
       .lightbox .lightbox-close { width: 240px; height: 36px; }
     }
   
-    /* ── PAGE SCROLLBAR: drawn on the content column's right edge (desktop only) ── */
+    /* ── PAGE SCROLLBAR: fixed to the window's right edge, like a normal scrollbar (desktop only) ── */
     @media (pointer: fine) {
       html { scrollbar-width: none; }
       html::-webkit-scrollbar { display: none; width: 0; height: 0; }
     }
-    .page-scroll { position: fixed; width: 9px; z-index: 90; cursor: pointer; transition: width 0.2s ease; }
-    .page-scroll:hover, .page-scroll.dragging { width: 13.5px; }   /* grows outward from the column edge */
+    .page-scroll { position: fixed; top: 0; right: 0; bottom: 0; width: 9px; z-index: 200; cursor: pointer; transition: width 0.2s ease; }   /* above the header and footer, under the lightbox */
+    .page-scroll:hover, .page-scroll.dragging { width: 13.5px; }   /* grows inward from the window edge */
     .page-scroll-thumb {
       position: absolute; left: 0; top: 0; width: 100%;
       background: rgba(255,255,255,0.16);
@@ -1182,7 +1182,7 @@
     .page-scroll-thumb::after  { top: calc(100% + 4px);    clip-path: polygon(0 0, 100% 0, 50% 100%); }
     .page-scroll:hover .page-scroll-thumb { background: #3a3a3a; }   /* the resting grey, made opaque and a little brighter */
     .page-scroll.dragging .page-scroll-thumb { background: #444; }
-    footer { position: relative; z-index: 95; }   /* the footer covers the bar at the bottom, like the header at the top */
+    footer { position: relative; z-index: 95; }   /* the footer sits above the page content */
     footer.pinned { position: fixed; left: 0; right: 0; }   /* during a bounce past the bottom (top set by script) */
     body.scroll-dragging { user-select: none; -webkit-user-select: none; }
   
@@ -1451,6 +1451,25 @@
     .cs-note { font-size: 0.78rem; line-height: 1.7; color: #8a8a8a; margin-top: 0.85rem; }
     .cs-note + .cs-text, .cs-process-img + .cs-list, .cs-text + .cs-list { margin-top: 1.25rem; }
     .cs-process-img.is-small { max-width: 410px; }
+    /* the launch screen animation, then Home: a tall phone screen, kept narrow (a still frame for reduced motion) */
+    .az-launch { display: block; max-width: 280px; margin: 0 auto; }
+    /* the prototype in use: a recorded tap-through, swapped for the live Figma embed on request */
+    .az-demo { max-width: 280px; margin: 1.25rem auto 0; aspect-ratio: 590 / 1278; background: #fff; }
+    .az-demo-video { display: block; width: 100%; height: 100%; }
+    .az-demo.is-live { max-width: 400px; aspect-ratio: 400 / 740; background: #000; }   /* Figma leaves room around its phone frame */
+    .az-demo iframe { display: block; width: 100%; height: 100%; border: 0; }
+    .az-demo-actions { text-align: center; margin-top: 1.1rem; }
+    .az-demo-try {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.75rem 1.3rem; background: transparent; color: #aaa;
+      font: inherit; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+      border: 1px solid rgba(255,255,255,0.2); cursor: pointer;
+      transition: color 0.25s, border-color 0.25s;
+    }
+    .az-demo-try:hover { color: var(--white); border-color: var(--white); }
+    .az-demo-try[hidden], .az-demo-note[hidden] { display: none; }
+    .az-demo-try:focus-visible { outline: 1px solid var(--white); outline-offset: 3px; }
+    .az-demo-note { font-size: 0.78rem; color: #777; }
 
     /* long page: keep the deck's tipped cards from counting as page length (see /5/) */
     .page-wrapper { overflow-y: clip; }
@@ -1464,6 +1483,9 @@
     .hero-skip a { color: #c9c9c9; }
     .hero-skip .hero-live { font-weight: 500; }
     .cs-live-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 1.1rem; }
+    .cs-live-url { font-size: 1rem; color: #c9c9c9; text-decoration: none; letter-spacing: 0.02em; background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat; padding-bottom: 1px; transition: color 0.25s; }
+    .cs-live-url:hover, .cs-live-url:focus-visible { color: var(--white); }
+    .cs-nowrap { white-space: nowrap; }
 
     /* personas */
     .az-personas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
@@ -1544,6 +1566,23 @@
     .az-swatch figcaption { font-size: 0.7rem; color: #9a9a9a; margin-top: 0.4rem; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
     /* lite mode (see the head script): no custom cursor, whose blend made the CPU redraw the whole screen */
     html.lite .cursor, html.lite .cursor-ring { display: none !important; }
+    /* ── SECTION LIST: at the end of the overview, every section as a jump link, plus the read time ── */
+    .cs-toc { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    .cs-toc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.85rem; }
+    .cs-toc-head .cs-client-title { margin-bottom: 0; }
+    .cs-toc-time { font-size: 0.74rem; color: #777; white-space: nowrap; }
+    .cs-toc-list { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 2rem; }
+    .cs-toc-list li { break-inside: avoid; }
+    .cs-toc-list a { display: flex; gap: 0.9rem; padding: 0.3rem 0; font-size: 0.88rem; line-height: 1.45; color: #8f8f8f; text-decoration: none; transition: color 0.2s; }
+    .cs-toc-num { flex: 0 0 2.2em; color: #555; font-variant-numeric: tabular-nums; transition: color 0.2s; }
+    .cs-toc-list a:hover, .cs-toc-list a:focus-visible { color: var(--white); }
+    .cs-toc-list a:hover .cs-toc-num, .cs-toc-list a:focus-visible .cs-toc-num { color: #999; }
+    .case-study-section > .cs-body, .artworks-section { scroll-margin-top: 110px; }   /* a jump lands the section just under the header */
+    @media (max-width: 768px) {
+      .cs-toc-list { columns: 1; }
+      .case-study-section > .cs-body, .artworks-section { scroll-margin-top: 70px; }
+    }
+    [tabindex="-1"]:focus { outline: none; }   /* a section focused by its jump link gets no box around it */
 </style>
 </head>
 <body>
@@ -1627,10 +1666,10 @@
         <span class="hero-tag">Mobile App</span>
         <span class="hero-tag">Wayfinding</span>
       </div>
-      <div class="hero-tools"><strong>Tools used:</strong> Figma, Illustrator</div>
+      <div class="hero-tools"><strong>Tools used:</strong> Figma, Illustrator, Photoshop</div>
       <div class="hero-type">School Project</div>
     </div>
-    <p class="hero-skip"><a class="hero-live" href="https://www.figma.com/proto/lnq8qdBoGJtHE9BXuBeMpa/Arctic-Zoo-and-Aquarium---Lex-Rubin?content-scaling=fixed&kind=proto&node-id=5-4&scaling=scale-down&t=JeY1t1BAURecegM7-1" target="_blank" rel="noopener">Click through the prototype in Figma <svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></p>
+    <p class="hero-skip"><a class="hero-live" href="https://www.figma.com/proto/lnq8qdBoGJtHE9BXuBeMpa/Arctic-Zoo-and-Aquarium---Lex-Rubin?node-id=0-1&t=4RF7Dioi5KYYmj8I-1" target="_blank" rel="noopener">Click through the prototype in Figma <svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></p>
   </div>
   <!-- ── SECTION ARROWS ── -->
   <div class="section-arrows">
@@ -1644,7 +1683,7 @@
 <div class="page-wrapper">
   <div class="case-study-section">
 
-    <div class="cs-body">
+    <div class="cs-body" id="overview">
       <div class="cs-col-label">
         <div class="cs-process-num">001</div>
         <div class="cs-section-label">Overview</div>
@@ -1675,15 +1714,30 @@
           </div>
           <div class="cs-mockup-row">
             <div class="cs-mockup-text">
-              <a class="cs-mockup-link" href="https://www.figma.com/proto/lnq8qdBoGJtHE9BXuBeMpa/Arctic-Zoo-and-Aquarium---Lex-Rubin?content-scaling=fixed&kind=proto&node-id=5-4&scaling=scale-down&t=JeY1t1BAURecegM7-1" target="_blank" rel="noopener">Click through the prototype <span class="cs-mockup-arrow">----&gt;</span></a>
+              <div class="cs-live-line"><a class="cs-mockup-link" href="https://www.figma.com/proto/lnq8qdBoGJtHE9BXuBeMpa/Arctic-Zoo-and-Aquarium---Lex-Rubin?node-id=0-1&t=4RF7Dioi5KYYmj8I-1" target="_blank" rel="noopener">Click through the <span class="cs-nowrap">prototype <span class="cs-mockup-arrow">----&gt;</span></span></a><a class="cs-live-url" href="https://www.figma.com/proto/lnq8qdBoGJtHE9BXuBeMpa/Arctic-Zoo-and-Aquarium---Lex-Rubin?node-id=0-1&t=4RF7Dioi5KYYmj8I-1" target="_blank" rel="noopener">figma.com</a></div>
               <p class="cs-mockup-sub">*Opens the interactive Figma prototype</p>
             </div>
+          </div>
+          <div class="cs-toc" role="navigation" aria-label="Sections of this case study">
+            <div class="cs-toc-head"><div class="cs-client-title">In this case study</div><span class="cs-toc-time">6 min read</span></div>
+            <ol class="cs-toc-list">
+              <li><a href="#the-problem"><span class="cs-toc-num">002</span>The Problem</a></li>
+              <li><a href="#research"><span class="cs-toc-num">003</span>Research</a></li>
+              <li><a href="#structure"><span class="cs-toc-num">004</span>Structure</a></li>
+              <li><a href="#user-flows"><span class="cs-toc-num">005</span>User Flows</a></li>
+              <li><a href="#wireframes"><span class="cs-toc-num">006</span>Wireframes</a></li>
+              <li><a href="#visual-design"><span class="cs-toc-num">007</span>Visual Design</a></li>
+              <li><a href="#testing"><span class="cs-toc-num">008</span>Testing</a></li>
+              <li><a href="#final-design"><span class="cs-toc-num">009</span>Final Design</a></li>
+              <li><a href="#what-id-change"><span class="cs-toc-num">010</span>What I&rsquo;d Change</a></li>
+              <li><a href="#gallery"><span class="cs-toc-num"></span>Project Gallery</a></li>
+            </ol>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="cs-body">
+    <div class="cs-body" id="the-problem">
       <div class="cs-col-label">
         <div class="cs-process-num">002</div>
         <div class="cs-section-label">The Problem</div>
@@ -1699,7 +1753,7 @@
       </div>
     </div>
 
-    <div class="cs-body">
+    <div class="cs-body" id="research">
       <div class="cs-col-label">
         <div class="cs-process-num">003</div>
         <div class="cs-section-label">Research</div>
@@ -1711,8 +1765,8 @@
           <div class="az-personas">
             <section class="az-persona">
               <div class="az-persona-top">
-                <div class="az-persona-av" style="background:#bad6de" aria-hidden="true">M</div>
-                <div><div class="az-persona-name">Maria, 38</div><div class="az-persona-role">Parent planning a family day out</div></div>
+                <div class="az-persona-av" style="background:#bad6de" aria-hidden="true">J</div>
+                <div><div class="az-persona-name">Jane, 38</div><div class="az-persona-role">Parent planning a family day out</div></div>
               </div>
               <dl>
                 <dt>Needs</dt><dd>Ticket prices for adults and kids, and today&rsquo;s hours, before leaving home.</dd>
@@ -1723,7 +1777,7 @@
             <section class="az-persona">
               <div class="az-persona-top">
                 <div class="az-persona-av" style="background:#c1bade" aria-hidden="true">J</div>
-                <div><div class="az-persona-name">Jordan, 20</div><div class="az-persona-role">College student who loves animals</div></div>
+                <div><div class="az-persona-name">John, 20</div><div class="az-persona-role">College student who loves animals</div></div>
               </div>
               <dl>
                 <dt>Needs</dt><dd>Facts about each animal, and ideas for what to see next.</dd>
@@ -1733,8 +1787,8 @@
             </section>
             <section class="az-persona">
               <div class="az-persona-top">
-                <div class="az-persona-av" style="background:#badedb" aria-hidden="true">R</div>
-                <div><div class="az-persona-name">Ruth, 67</div><div class="az-persona-role">First-time visitor who&rsquo;d like a guide</div></div>
+                <div class="az-persona-av" style="background:#badedb" aria-hidden="true">A</div>
+                <div><div class="az-persona-name">Ann, 67</div><div class="az-persona-role">First-time visitor who&rsquo;d like a guide</div></div>
               </div>
               <dl>
                 <dt>Needs</dt><dd>A guided tour, and a map she can read at a glance.</dd>
@@ -1743,12 +1797,11 @@
               </dl>
             </section>
           </div>
-          <p class="cs-note">Proto-personas: based on assumptions, not interviews, and rewritten for this case study.</p>
         </div>
       </div>
     </div>
 
-    <div class="cs-body">
+    <div class="cs-body" id="structure">
       <div class="cs-col-label">
         <div class="cs-process-num">004</div>
         <div class="cs-section-label">Structure</div>
@@ -1805,7 +1858,7 @@
       </div>
     </div>
 
-    <div class="cs-body">
+    <div class="cs-body" id="user-flows">
       <div class="cs-col-label">
         <div class="cs-process-num">005</div>
         <div class="cs-section-label">User Flows</div>
@@ -1815,7 +1868,7 @@
           <p class="cs-text">One flow for each persona, using the finished screens.</p>
           <div class="az-flow">
             <div class="az-flow-title">Buy tickets</div>
-            <div class="az-flow-who">Maria &middot; prices 1 tap from any screen</div>
+            <div class="az-flow-who">Jane &middot; prices 1 tap from any screen</div>
             <div class="az-flow-steps">
               <figure class="az-step"><img class="cs-process-img is-zoomable" src="az-sc-home.webp" width="348" height="687" loading="lazy" alt="Home screen with the Tickets button in the header"><figcaption><b>Any screen:</b> tap Tickets in the header.</figcaption></figure>
               <span class="az-flow-arrow" aria-hidden="true">&rarr;</span>
@@ -1824,7 +1877,7 @@
           </div>
           <div class="az-flow">
             <div class="az-flow-title">Learn about an animal</div>
-            <div class="az-flow-who">Jordan &middot; 2 taps from Home</div>
+            <div class="az-flow-who">John &middot; 2 taps from Home</div>
             <div class="az-flow-steps">
               <figure class="az-step"><img class="cs-process-img is-zoomable" src="az-sc-home.webp" width="348" height="687" loading="lazy" alt="Home screen with the Explore Exhibits button"><figcaption><b>Home:</b> Explore Exhibits, or the Exhibits tab.</figcaption></figure>
               <span class="az-flow-arrow" aria-hidden="true">&rarr;</span>
@@ -1835,7 +1888,7 @@
           </div>
           <div class="az-flow">
             <div class="az-flow-title">Book a tour and find it</div>
-            <div class="az-flow-who">Ruth &middot; from the menu or the tab bar</div>
+            <div class="az-flow-who">Ann &middot; from the menu or the tab bar</div>
             <div class="az-flow-steps">
               <figure class="az-step"><img class="cs-process-img is-zoomable" src="az-sc-menu.webp" width="348" height="688" loading="lazy" alt="The open drop-down menu: Tickets, Tours, Exhibits with six animals, and Information"><figcaption><b>Menu or tab bar:</b> Tours.</figcaption></figure>
               <span class="az-flow-arrow" aria-hidden="true">&rarr;</span>
@@ -1848,7 +1901,7 @@
       </div>
     </div>
 
-    <div class="cs-body">
+    <div class="cs-body" id="wireframes">
       <div class="cs-col-label">
         <div class="cs-process-num">006</div>
         <div class="cs-section-label">Wireframes</div>
@@ -1865,7 +1918,7 @@
       </div>
     </div>
 
-    <div class="cs-body">
+    <div class="cs-body" id="visual-design">
       <div class="cs-col-label">
         <div class="cs-process-num">007</div>
         <div class="cs-section-label">Visual Design</div>
@@ -1884,13 +1937,21 @@
         <div class="cs-process-group">
           <div class="cs-h">The logo</div>
           <p class="cs-text">I drew it in Illustrator, starting from a hand-drawn penguin, then a snowflake, and simplifying until the snowflake became an owl&rsquo;s face. It also works as the app icon.</p>
-          <img class="cs-process-img is-medium is-zoomable" src="process-refine-logos.png" loading="lazy" alt="Logo evolution from a hand-lettered penguin mark to a snowflake lockup to the final owl-and-snowflake Arctic Zoo &amp; Aquarium logo">
+          <img class="cs-process-img is-zoomable" src="az-logo-evolution.webp" width="1418" height="327" loading="lazy" alt="Logo evolution, left to right: a hand-lettered penguin mark, then a snowflake framing the name, then the final owl-and-snowflake Arctic Zoo &amp; Aquarium logo">
           <img class="cs-process-img is-small is-zoomable" src="az-logo-icon.webp" width="740" height="430" loading="lazy" alt="Final Arctic Zoo &amp; Aquarium logo in light blue, and the app icon: the owl-and-snowflake mark in white on a blue square">
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">The launch screen</div>
+          <p class="cs-text">I animated the launch screen in Photoshop. A snowflake falls in, spinning, then turns into the owl, which blinks twice. Then the app opens on Home.</p>
+          <picture class="az-launch">
+            <source media="(prefers-reduced-motion: reduce)" srcset="az-launch-still.webp">
+            <img class="cs-process-img is-zoomable" src="az-launch.webp" width="589" height="1269" loading="lazy" alt="The launch screen animation: a white snowflake falls and spins down a light blue screen, turns into the owl logo above the words Arctic Zoo &amp; Aquarium, and the owl blinks twice before the app fades into the Home screen">
+          </picture>
         </div>
       </div>
     </div>
 
-    <div class="cs-body">
+    <div class="cs-body" id="testing">
       <div class="cs-col-label">
         <div class="cs-process-num">008</div>
         <div class="cs-section-label">Testing</div>
@@ -1912,7 +1973,7 @@
       </div>
     </div>
 
-    <div class="cs-body">
+    <div class="cs-body" id="final-design">
       <div class="cs-col-label">
         <div class="cs-process-num">009</div>
         <div class="cs-section-label">Final Design</div>
@@ -1925,9 +1986,20 @@
         <div class="cs-process-group">
           <p class="cs-text">Every exhibit uses the same layout, and the Information screen keeps tickets, the map and the gift shop in one scroll.</p>
           <img class="cs-process-img is-zoomable" src="az-board-screens.webp" width="2200" height="1424" loading="lazy" alt="The six exhibit screens (polar bear, reindeer, arctic hare, walrus, narwhal, snowy owl), and the Information screen's ticket, map and gift shop sections next to the Guided Tours screen">
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">The prototype in use</div>
+          <p class="cs-text">A walk through the prototype, recorded in Figma: from Home to the polar bear, the Information screen&rsquo;s map, and Guided Tours.</p>
+          <div class="az-demo" id="az-demo" data-embed="https://embed.figma.com/proto/lnq8qdBoGJtHE9BXuBeMpa?node-id=0-1&amp;embed-host=share&amp;scaling=contain&amp;content-scaling=fixed&amp;hide-ui=1&amp;hotspot-hints=0&amp;bg-color=000000">
+            <video class="az-demo-video" muted loop playsinline preload="none" poster="az-demo-poster.webp" data-src="az-demo.mp4" width="590" height="1278" aria-label="Someone tapping through the Arctic Zoo prototype: Explore Exhibits, the polar bear exhibit, the Information screen scrolled down to the zoo map, then Guided Tours and back Home"></video>
+          </div>
+          <div class="az-demo-actions">
+            <button type="button" class="az-demo-try" aria-controls="az-demo">Try it here</button>
+            <p class="az-demo-note" hidden>The live prototype. Tap around; it can take a few seconds to load.</p>
+          </div>
           <div class="cs-mockup-row">
             <div class="cs-mockup-text">
-              <a class="cs-mockup-link" href="https://www.figma.com/proto/lnq8qdBoGJtHE9BXuBeMpa/Arctic-Zoo-and-Aquarium---Lex-Rubin?content-scaling=fixed&kind=proto&node-id=5-4&scaling=scale-down&t=JeY1t1BAURecegM7-1" target="_blank" rel="noopener">Click through the prototype <span class="cs-mockup-arrow">----&gt;</span></a>
+              <div class="cs-live-line"><a class="cs-mockup-link" href="https://www.figma.com/proto/lnq8qdBoGJtHE9BXuBeMpa/Arctic-Zoo-and-Aquarium---Lex-Rubin?node-id=0-1&t=4RF7Dioi5KYYmj8I-1" target="_blank" rel="noopener">Click through the <span class="cs-nowrap">prototype <span class="cs-mockup-arrow">----&gt;</span></span></a><a class="cs-live-url" href="https://www.figma.com/proto/lnq8qdBoGJtHE9BXuBeMpa/Arctic-Zoo-and-Aquarium---Lex-Rubin?node-id=0-1&t=4RF7Dioi5KYYmj8I-1" target="_blank" rel="noopener">figma.com</a></div>
               <p class="cs-mockup-sub">*Opens the interactive Figma prototype</p>
             </div>
           </div>
@@ -1935,7 +2007,7 @@
       </div>
     </div>
 
-    <div class="cs-body">
+    <div class="cs-body" id="what-id-change">
       <div class="cs-col-label">
         <div class="cs-process-num">010</div>
         <div class="cs-section-label">What I&rsquo;d Change</div>
@@ -1961,7 +2033,7 @@
 
 <!-- ── ARTWORK GRID ── -->
 <div class="page-wrapper">
-  <div class="artworks-section">
+  <div class="artworks-section" id="gallery">
     <div class="cs-chapter"><span class="cs-chapter-title">Project Gallery</span></div>
     <div class="artworks-grid" id="artwork-grid">
 
@@ -1981,7 +2053,7 @@
       </div>
 
       <!-- opens the interactive Figma mockup instead of the lightbox -->
-      <a class="artwork-card artwork-card-link" href="https://www.figma.com/proto/lnq8qdBoGJtHE9BXuBeMpa/Arctic-Zoo-and-Aquarium---Lex-Rubin?content-scaling=fixed&kind=proto&node-id=5-4&scaling=scale-down&t=JeY1t1BAURecegM7-1" target="_blank" rel="noopener" aria-label="Open the interactive Figma mockup">
+      <a class="artwork-card artwork-card-link" href="https://www.figma.com/proto/lnq8qdBoGJtHE9BXuBeMpa/Arctic-Zoo-and-Aquarium---Lex-Rubin?node-id=0-1&t=4RF7Dioi5KYYmj8I-1" target="_blank" rel="noopener" aria-label="Open the interactive Figma mockup">
         <img class="artwork-card-img" src="process-final-design.png" alt="Final app screens: splash, Polar Bear exhibit, welcome and zoo map">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">View the Figma mockup <svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:0.9em;height:0.9em;vertical-align:-0.1em"><path d="M7 17 17 7M8 7h9v9"/></svg></span></div>
       </a>
@@ -2432,38 +2504,24 @@
   </script>
 
   <script>
-    // ── PAGE SCROLLBAR: a custom bar on the content column's right edge, under the header ──
+    // ── PAGE SCROLLBAR: a custom bar fixed to the window's right edge, like a normal scrollbar ──
     (function () {
       if (!window.matchMedia || !matchMedia('(pointer: fine)').matches) return;
       var bar = document.createElement('div'), thumb = document.createElement('div');
       bar.className = 'page-scroll'; thumb.className = 'page-scroll-thumb';
       bar.setAttribute('aria-hidden', 'true');
       bar.appendChild(thumb); document.body.appendChild(bar);
-      var nav = document.querySelector('nav'), trackH = 0, thumbH = 0, PAD = 15, fullH = 0, navH = 0, footer = document.querySelector('footer');   // room for the triangles (4px gap + up to 9px tall)
+      var trackH = 0, thumbH = 0, PAD = 15;   // room for the triangles (4px gap + up to 9px tall)
       function maxScroll() { return document.documentElement.scrollHeight - innerHeight; }
-      function layout() {
-        var col = document.querySelector('.hero, .artwork-hero, .content-col');
-        var right = col ? col.getBoundingClientRect().right : innerWidth - 64;
-        navH = nav ? nav.getBoundingClientRect().height : 0;
-        bar.style.left = right + 'px'; bar.style.top = navH + 'px';
-        fullH = innerHeight - navH;
-        update();
-      }
       function update() {
         var max = maxScroll();
         if (max <= 0) { bar.style.display = 'none'; return; }
         bar.style.display = '';
-        // The track ends where the content column ends: where the footer's top edge sits once
-        // the page is scrolled to the bottom. The track is invisible, so the thumb simply moves
-        // steadily down and comes to rest just above the footer, never behind it.
-        var footRef = footer && footer.classList.contains('pinned') ? footer.previousElementSibling : footer;   // its slot, while pinned in a bounce
-        var footerTopAtEnd = footRef ? footRef.getBoundingClientRect().top + scrollY - max : innerHeight;
-        trackH = Math.max(0, Math.min(innerHeight, footerTopAtEnd) - navH);
-        bar.style.height = trackH + 'px';
-        // sized as if the page were at least as long as the home page, so shorter pages (About) get the same thumb
-        thumbH = Math.max(40, (fullH - 2 * PAD) * innerHeight / Math.max(document.documentElement.scrollHeight, 3060));
+        trackH = innerHeight;   // the bar runs the full height of the window
+        // sized as if the page were at least as long as the home page, so shorter pages get the same thumb
+        thumbH = Math.max(40, (trackH - 2 * PAD) * innerHeight / Math.max(document.documentElement.scrollHeight, 3060));
         thumb.style.height = thumbH + 'px';
-        thumb.style.transform = 'translateY(' + (PAD + Math.max(0, trackH - thumbH - 2 * PAD) * Math.min(1, scrollY / max)) + 'px)';
+        thumb.style.transform = 'translateY(' + (PAD + Math.max(0, trackH - thumbH - 2 * PAD) * Math.max(0, Math.min(1, scrollY / max))) + 'px)';
       }
       function go(y, smooth) { window.scrollTo({ top: y, behavior: smooth ? 'smooth' : 'instant' }); }
       // drag the thumb
@@ -2478,13 +2536,13 @@
       // click the track: jump so the thumb centers on the click
       bar.addEventListener('pointerdown', function (e) {
         if (e.target !== bar) return;
-        var y = e.clientY - bar.getBoundingClientRect().top - PAD - thumbH / 2;
+        var y = e.clientY - PAD - thumbH / 2;
         go(maxScroll() * Math.max(0, Math.min(1, y / Math.max(1, trackH - thumbH - 2 * PAD))), true);
       });
       addEventListener('scroll', update, { passive: true });
-      addEventListener('resize', layout);
+      addEventListener('resize', update);
       if (window.ResizeObserver) new ResizeObserver(update).observe(document.body);
-      layout();
+      update();
     })();
   </script>
   <script>
@@ -2675,6 +2733,46 @@
   </script>
   <script src="/click-fx.js" defer></script>
   <script>
+    // ── PROTOTYPE DEMO: the recorded tap-through plays (muted, looping) while it's near the screen;
+    // "Try it here" swaps it for the live Figma prototype, which only loads then (it's a heavy page) ──
+    (function () {
+      var box = document.getElementById('az-demo');
+      if (!box) return;
+      var v = box.querySelector('video'), btn = document.querySelector('.az-demo-try'), note = document.querySelector('.az-demo-note');
+      function load() { if (!v.getAttribute('src')) v.src = v.dataset.src; }
+      function play() { load(); var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        v.controls = true; load();   // reduced motion: it stays on its first frame until played
+      } else {
+        // near the screen? measured where the section rests: the card deck draws sections still
+        // coming up tipped back, which can put them "on screen" long before they are (on phones especially)
+        var raf = 0;
+        var check = function () {
+          raf = 0;
+          if (!v.isConnected) return;
+          var y = 0, n = v; while (n) { y += n.offsetTop; n = n.offsetParent; }
+          var top = y - scrollY, near = top < innerHeight + 200 && top + v.offsetHeight > -200;
+          if (near) { if (v.paused) play(); } else if (!v.paused) v.pause();
+        };
+        var soon = function () { if (!raf) raf = requestAnimationFrame(check); };
+        addEventListener('scroll', soon, { passive: true });
+        addEventListener('resize', soon);
+        check();
+      }
+      btn.addEventListener('click', function () {
+        var f = document.createElement('iframe');
+        f.src = box.dataset.embed;
+        f.title = 'The Arctic Zoo & Aquarium prototype, live in Figma';
+        f.allowFullscreen = true;
+        v.pause(); v.removeAttribute('src'); v.load(); v.remove();
+        box.classList.add('is-live'); box.appendChild(f);
+        btn.hidden = true; note.hidden = false;
+      });
+    })();
+  </script>
+  <script src="/footer-tip.js" defer></script>
+  <script src="/section-links.js" defer></script>
+  <script>
     // ── HERO DESCRIPTION FIT: beside the title, the description gets the largest size (up to 26px)
     // that keeps it no taller than the project name + subtitle ──
     (function () {
@@ -2834,6 +2932,8 @@
     function clean(t) { t = (t || '').replace(/\s+/g, ' ').trim().replace(/[:.]$/, ''); return t.length > 34 ? '' : t; }
     // a picture's name: its caption's bold lead (or the whole caption), else the bold lead of the note beside it
     function name(img) {
+      var own = img.getAttribute('data-lb-name');
+      if (own) return clean(own);
       var fig = img.closest('figure'), cap = fig && fig.querySelector('figcaption');
       if (cap) { var b = cap.querySelector('b, strong'); return clean(b ? b.textContent : cap.textContent); }
       var row = img.closest('.cs-step-row'), note = row && row.querySelector('.cs-step-note strong');
@@ -2845,6 +2945,14 @@
     var sets = [], taken = [];
     groups.forEach(function (g) {
       var imgs = Array.prototype.filter.call(g.querySelectorAll('img.cs-process-img.is-zoomable'), function (i) { return taken.indexOf(i) < 0; });
+      // a group of samples can open a longer run of pictures kept elsewhere on the page (the dam appendix's
+      // sample pages open all 22): data-lb-set picks that run, and each sample's data-lb-at is its place in it
+      var run = g.getAttribute('data-lb-set') ? Array.prototype.slice.call(document.querySelectorAll(g.getAttribute('data-lb-set'))) : [];
+      if (run.length > 1 && imgs.length) {
+        taken = taken.concat(imgs);
+        sets.push({ imgs: run, names: run.map(name), openers: imgs, at: imgs.map(function (i) { return Math.min(run.length, Math.max(1, +i.getAttribute('data-lb-at') || 1)) - 1; }) });
+        return;
+      }
       if (imgs.length < 2) return;
       taken = taken.concat(imgs);
       var scrub = g.closest('[data-scrub]');
@@ -2867,9 +2975,9 @@
       next.classList.toggle('is-off', index >= set.imgs.length - 1);
     }
     sets.forEach(function (st) {
-      st.imgs.forEach(function (img, i) {
+      (st.openers || st.imgs).forEach(function (img, i) {
         // runs after the page's own handler has opened the lightbox for this picture
-        img.addEventListener('click', function () { set = st; index = i; label(); lb.classList.add('lb-set'); });
+        img.addEventListener('click', function () { set = st; index = st.at ? st.at[i] : i; label(); lb.classList.add('lb-set'); });
       });
     });
     // anything outside the lightbox that opens it (single pictures, the gallery) has no set arrows

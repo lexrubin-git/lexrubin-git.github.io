@@ -1117,13 +1117,13 @@
       .lightbox .lightbox-close { width: 240px; height: 36px; }
     }
   
-    /* ── PAGE SCROLLBAR: drawn on the content column's right edge (desktop only) ── */
+    /* ── PAGE SCROLLBAR: fixed to the window's right edge, like a normal scrollbar (desktop only) ── */
     @media (pointer: fine) {
       html { scrollbar-width: none; }
       html::-webkit-scrollbar { display: none; width: 0; height: 0; }
     }
-    .page-scroll { position: fixed; width: 9px; z-index: 90; cursor: pointer; transition: width 0.2s ease; }
-    .page-scroll:hover, .page-scroll.dragging { width: 13.5px; }   /* grows outward from the column edge */
+    .page-scroll { position: fixed; top: 0; right: 0; bottom: 0; width: 9px; z-index: 200; cursor: pointer; transition: width 0.2s ease; }   /* above the header and footer, under the lightbox */
+    .page-scroll:hover, .page-scroll.dragging { width: 13.5px; }   /* grows inward from the window edge */
     .page-scroll-thumb {
       position: absolute; left: 0; top: 0; width: 100%;
       background: rgba(255,255,255,0.16);
@@ -1142,7 +1142,7 @@
     .page-scroll-thumb::after  { top: calc(100% + 4px);    clip-path: polygon(0 0, 100% 0, 50% 100%); }
     .page-scroll:hover .page-scroll-thumb { background: #3a3a3a; }   /* the resting grey, made opaque and a little brighter */
     .page-scroll.dragging .page-scroll-thumb { background: #444; }
-    footer { position: relative; z-index: 95; }   /* the footer covers the bar at the bottom, like the header at the top */
+    footer { position: relative; z-index: 95; }   /* the footer sits above the page content */
     footer.pinned { position: fixed; left: 0; right: 0; }   /* during a bounce past the bottom (top set by script) */
     body.scroll-dragging { user-select: none; -webkit-user-select: none; }
   
@@ -1426,6 +1426,23 @@
     @media (max-width: 600px) { .cs-ba.is-3 { gap: 0.6rem; } .cs-ba.is-stack { grid-template-columns: 1fr; } }
     /* lite mode (see the head script): no custom cursor, whose blend made the CPU redraw the whole screen */
     html.lite .cursor, html.lite .cursor-ring { display: none !important; }
+    /* ── SECTION LIST: at the end of the overview, every section as a jump link, plus the read time ── */
+    .cs-toc { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    .cs-toc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.85rem; }
+    .cs-toc-head .cs-client-title { margin-bottom: 0; }
+    .cs-toc-time { font-size: 0.74rem; color: #777; white-space: nowrap; }
+    .cs-toc-list { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 2rem; }
+    .cs-toc-list li { break-inside: avoid; }
+    .cs-toc-list a { display: flex; gap: 0.9rem; padding: 0.3rem 0; font-size: 0.88rem; line-height: 1.45; color: #8f8f8f; text-decoration: none; transition: color 0.2s; }
+    .cs-toc-num { flex: 0 0 2.2em; color: #555; font-variant-numeric: tabular-nums; transition: color 0.2s; }
+    .cs-toc-list a:hover, .cs-toc-list a:focus-visible { color: var(--white); }
+    .cs-toc-list a:hover .cs-toc-num, .cs-toc-list a:focus-visible .cs-toc-num { color: #999; }
+    .case-study-section > .cs-body, .artworks-section { scroll-margin-top: 110px; }   /* a jump lands the section just under the header */
+    @media (max-width: 768px) {
+      .cs-toc-list { columns: 1; }
+      .case-study-section > .cs-body, .artworks-section { scroll-margin-top: 70px; }
+    }
+    [tabindex="-1"]:focus { outline: none; }   /* a section focused by its jump link gets no box around it */
 </style>
 </head>
 <body>
@@ -1527,7 +1544,7 @@
   <div class="case-study-section">
 
     <!-- 001 OVERVIEW -->
-    <div class="cs-body">
+    <div class="cs-body" id="overview">
       <div class="cs-col-label">
         <div class="cs-process-num">001</div>
         <div class="cs-section-label">Overview</div>
@@ -1557,12 +1574,24 @@
             <p class="cs-text">PyxMagic turns iPhone photos of furniture into store-ready product images. A retailer or manufacturer shoots a piece in a showroom or warehouse, and the app masks it out, adds a shadow, swaps the background and gets it ready to post. It sells to furniture retailers and manufacturers who would otherwise pay for studio photo shoots.</p>
             <p class="cs-text">Every job came from the creative director as a written brief, by email or in a doc. I designed to those briefs, inside a palette and typeface I was given.</p>
           </div>
+          <div class="cs-toc" role="navigation" aria-label="Sections of this case study">
+            <div class="cs-toc-head"><div class="cs-client-title">In this case study</div><span class="cs-toc-time">5 min read</span></div>
+            <ol class="cs-toc-list">
+              <li><a href="#the-brief"><span class="cs-toc-num">002</span>The Brief</a></li>
+              <li><a href="#website"><span class="cs-toc-num">003</span>Website</a></li>
+              <li><a href="#icon-set"><span class="cs-toc-num">004</span>Icon Set</a></li>
+              <li><a href="#illustration"><span class="cs-toc-num">005</span>Illustration</a></li>
+              <li><a href="#t-shirt"><span class="cs-toc-num">006</span>T-Shirt</a></li>
+              <li><a href="#what-i-learned"><span class="cs-toc-num">007</span>What I Learned</a></li>
+              <li><a href="#gallery"><span class="cs-toc-num"></span>Project Gallery</a></li>
+            </ol>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- 002 THE BRIEF -->
-    <div class="cs-body">
+    <div class="cs-body" id="the-brief">
       <div class="cs-col-label">
         <div class="cs-process-num">002</div>
         <div class="cs-section-label">The Brief</div>
@@ -1607,7 +1636,7 @@
     </div>
 
     <!-- 003 WEBSITE -->
-    <div class="cs-body">
+    <div class="cs-body" id="website">
       <div class="cs-col-label">
         <div class="cs-process-num">003</div>
         <div class="cs-section-label">Website</div>
@@ -1639,7 +1668,7 @@
     </div>
 
     <!-- 004 ICON SET -->
-    <div class="cs-body">
+    <div class="cs-body" id="icon-set">
       <div class="cs-col-label">
         <div class="cs-process-num">004</div>
         <div class="cs-section-label">Icon Set</div>
@@ -1658,7 +1687,7 @@
     </div>
 
     <!-- 005 ILLUSTRATION -->
-    <div class="cs-body">
+    <div class="cs-body" id="illustration">
       <div class="cs-col-label">
         <div class="cs-process-num">005</div>
         <div class="cs-section-label">Illustration</div>
@@ -1677,7 +1706,7 @@
     </div>
 
     <!-- 006 T-SHIRT -->
-    <div class="cs-body">
+    <div class="cs-body" id="t-shirt">
       <div class="cs-col-label">
         <div class="cs-process-num">006</div>
         <div class="cs-section-label">T-Shirt</div>
@@ -1708,7 +1737,7 @@
     </div>
 
     <!-- 007 WHAT I LEARNED -->
-    <div class="cs-body">
+    <div class="cs-body" id="what-i-learned">
       <div class="cs-col-label">
         <div class="cs-process-num">007</div>
         <div class="cs-section-label">What I Learned</div>
@@ -1742,7 +1771,7 @@
 
 <!-- ── ARTWORK GRID ── -->
 <div class="page-wrapper">
-  <div class="artworks-section">
+  <div class="artworks-section" id="gallery">
     <div class="cs-chapter"><span class="cs-chapter-title">Project Gallery</span></div>
     <div class="artworks-grid" id="artwork-grid">
       <div class="artwork-card" data-category="product">
@@ -2247,38 +2276,24 @@
   </script>
 
   <script>
-    // ── PAGE SCROLLBAR: a custom bar on the content column's right edge, under the header ──
+    // ── PAGE SCROLLBAR: a custom bar fixed to the window's right edge, like a normal scrollbar ──
     (function () {
       if (!window.matchMedia || !matchMedia('(pointer: fine)').matches) return;
       var bar = document.createElement('div'), thumb = document.createElement('div');
       bar.className = 'page-scroll'; thumb.className = 'page-scroll-thumb';
       bar.setAttribute('aria-hidden', 'true');
       bar.appendChild(thumb); document.body.appendChild(bar);
-      var nav = document.querySelector('nav'), trackH = 0, thumbH = 0, PAD = 15, fullH = 0, navH = 0, footer = document.querySelector('footer');   // room for the triangles (4px gap + up to 9px tall)
+      var trackH = 0, thumbH = 0, PAD = 15;   // room for the triangles (4px gap + up to 9px tall)
       function maxScroll() { return document.documentElement.scrollHeight - innerHeight; }
-      function layout() {
-        var col = document.querySelector('.hero, .artwork-hero, .content-col');
-        var right = col ? col.getBoundingClientRect().right : innerWidth - 64;
-        navH = nav ? nav.getBoundingClientRect().height : 0;
-        bar.style.left = right + 'px'; bar.style.top = navH + 'px';
-        fullH = innerHeight - navH;
-        update();
-      }
       function update() {
         var max = maxScroll();
         if (max <= 0) { bar.style.display = 'none'; return; }
         bar.style.display = '';
-        // The track ends where the content column ends: where the footer's top edge sits once
-        // the page is scrolled to the bottom. The track is invisible, so the thumb simply moves
-        // steadily down and comes to rest just above the footer, never behind it.
-        var footRef = footer && footer.classList.contains('pinned') ? footer.previousElementSibling : footer;   // its slot, while pinned in a bounce
-        var footerTopAtEnd = footRef ? footRef.getBoundingClientRect().top + scrollY - max : innerHeight;
-        trackH = Math.max(0, Math.min(innerHeight, footerTopAtEnd) - navH);
-        bar.style.height = trackH + 'px';
-        // sized as if the page were at least as long as the home page, so shorter pages (About) get the same thumb
-        thumbH = Math.max(40, (fullH - 2 * PAD) * innerHeight / Math.max(document.documentElement.scrollHeight, 3060));
+        trackH = innerHeight;   // the bar runs the full height of the window
+        // sized as if the page were at least as long as the home page, so shorter pages get the same thumb
+        thumbH = Math.max(40, (trackH - 2 * PAD) * innerHeight / Math.max(document.documentElement.scrollHeight, 3060));
         thumb.style.height = thumbH + 'px';
-        thumb.style.transform = 'translateY(' + (PAD + Math.max(0, trackH - thumbH - 2 * PAD) * Math.min(1, scrollY / max)) + 'px)';
+        thumb.style.transform = 'translateY(' + (PAD + Math.max(0, trackH - thumbH - 2 * PAD) * Math.max(0, Math.min(1, scrollY / max))) + 'px)';
       }
       function go(y, smooth) { window.scrollTo({ top: y, behavior: smooth ? 'smooth' : 'instant' }); }
       // drag the thumb
@@ -2293,13 +2308,13 @@
       // click the track: jump so the thumb centers on the click
       bar.addEventListener('pointerdown', function (e) {
         if (e.target !== bar) return;
-        var y = e.clientY - bar.getBoundingClientRect().top - PAD - thumbH / 2;
+        var y = e.clientY - PAD - thumbH / 2;
         go(maxScroll() * Math.max(0, Math.min(1, y / Math.max(1, trackH - thumbH - 2 * PAD))), true);
       });
       addEventListener('scroll', update, { passive: true });
-      addEventListener('resize', layout);
+      addEventListener('resize', update);
       if (window.ResizeObserver) new ResizeObserver(update).observe(document.body);
-      layout();
+      update();
     })();
   </script>
   <script>
@@ -2477,6 +2492,8 @@
     });
   </script>
   <script src="/click-fx.js" defer></script>
+  <script src="/footer-tip.js" defer></script>
+  <script src="/section-links.js" defer></script>
   <script>
     // ── HERO DESCRIPTION FIT: beside the title, the description gets the largest size (up to 26px)
     // that keeps it no taller than the project name + subtitle ──
@@ -2626,6 +2643,8 @@
     function clean(t) { t = (t || '').replace(/\s+/g, ' ').trim().replace(/[:.]$/, ''); return t.length > 34 ? '' : t; }
     // a picture's name: its caption's bold lead (or the whole caption), else the bold lead of the note beside it
     function name(img) {
+      var own = img.getAttribute('data-lb-name');
+      if (own) return clean(own);
       var fig = img.closest('figure'), cap = fig && fig.querySelector('figcaption');
       if (cap) { var b = cap.querySelector('b, strong'); return clean(b ? b.textContent : cap.textContent); }
       var row = img.closest('.cs-step-row'), note = row && row.querySelector('.cs-step-note strong');
@@ -2637,6 +2656,14 @@
     var sets = [], taken = [];
     groups.forEach(function (g) {
       var imgs = Array.prototype.filter.call(g.querySelectorAll('img.cs-process-img.is-zoomable'), function (i) { return taken.indexOf(i) < 0; });
+      // a group of samples can open a longer run of pictures kept elsewhere on the page (the dam appendix's
+      // sample pages open all 22): data-lb-set picks that run, and each sample's data-lb-at is its place in it
+      var run = g.getAttribute('data-lb-set') ? Array.prototype.slice.call(document.querySelectorAll(g.getAttribute('data-lb-set'))) : [];
+      if (run.length > 1 && imgs.length) {
+        taken = taken.concat(imgs);
+        sets.push({ imgs: run, names: run.map(name), openers: imgs, at: imgs.map(function (i) { return Math.min(run.length, Math.max(1, +i.getAttribute('data-lb-at') || 1)) - 1; }) });
+        return;
+      }
       if (imgs.length < 2) return;
       taken = taken.concat(imgs);
       var scrub = g.closest('[data-scrub]');
@@ -2659,9 +2686,9 @@
       next.classList.toggle('is-off', index >= set.imgs.length - 1);
     }
     sets.forEach(function (st) {
-      st.imgs.forEach(function (img, i) {
+      (st.openers || st.imgs).forEach(function (img, i) {
         // runs after the page's own handler has opened the lightbox for this picture
-        img.addEventListener('click', function () { set = st; index = i; label(); lb.classList.add('lb-set'); });
+        img.addEventListener('click', function () { set = st; index = st.at ? st.at[i] : i; label(); lb.classList.add('lb-set'); });
       });
     });
     // anything outside the lightbox that opens it (single pictures, the gallery) has no set arrows

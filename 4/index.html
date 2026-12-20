@@ -1213,13 +1213,13 @@
       .lightbox .lightbox-close { width: 240px; height: 36px; }
     }
   
-    /* ── PAGE SCROLLBAR: drawn on the content column's right edge (desktop only) ── */
+    /* ── PAGE SCROLLBAR: fixed to the window's right edge, like a normal scrollbar (desktop only) ── */
     @media (pointer: fine) {
       html { scrollbar-width: none; }
       html::-webkit-scrollbar { display: none; width: 0; height: 0; }
     }
-    .page-scroll { position: fixed; width: 9px; z-index: 90; cursor: pointer; transition: width 0.2s ease; }
-    .page-scroll:hover, .page-scroll.dragging { width: 13.5px; }   /* grows outward from the column edge */
+    .page-scroll { position: fixed; top: 0; right: 0; bottom: 0; width: 9px; z-index: 200; cursor: pointer; transition: width 0.2s ease; }   /* above the header and footer, under the lightbox */
+    .page-scroll:hover, .page-scroll.dragging { width: 13.5px; }   /* grows inward from the window edge */
     .page-scroll-thumb {
       position: absolute; left: 0; top: 0; width: 100%;
       background: rgba(255,255,255,0.16);
@@ -1238,7 +1238,7 @@
     .page-scroll-thumb::after  { top: calc(100% + 4px);    clip-path: polygon(0 0, 100% 0, 50% 100%); }
     .page-scroll:hover .page-scroll-thumb { background: #3a3a3a; }   /* the resting grey, made opaque and a little brighter */
     .page-scroll.dragging .page-scroll-thumb { background: #444; }
-    footer { position: relative; z-index: 95; }   /* the footer covers the bar at the bottom, like the header at the top */
+    footer { position: relative; z-index: 95; }   /* the footer sits above the page content */
     footer.pinned { position: fixed; left: 0; right: 0; }   /* during a bounce past the bottom (top set by script) */
     body.scroll-dragging { user-select: none; -webkit-user-select: none; }
   
@@ -1527,6 +1527,23 @@
     .cs-text a:hover, .cs-text a:focus-visible, .cs-note a:hover, .cs-note a:focus-visible { color: var(--white); }
     /* lite mode (see the head script): no custom cursor, whose blend made the CPU redraw the whole screen */
     html.lite .cursor, html.lite .cursor-ring { display: none !important; }
+    /* ── SECTION LIST: at the end of the overview, every section as a jump link, plus the read time ── */
+    .cs-toc { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    .cs-toc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.85rem; }
+    .cs-toc-head .cs-client-title { margin-bottom: 0; }
+    .cs-toc-time { font-size: 0.74rem; color: #777; white-space: nowrap; }
+    .cs-toc-list { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 2rem; }
+    .cs-toc-list li { break-inside: avoid; }
+    .cs-toc-list a { display: flex; gap: 0.9rem; padding: 0.3rem 0; font-size: 0.88rem; line-height: 1.45; color: #8f8f8f; text-decoration: none; transition: color 0.2s; }
+    .cs-toc-num { flex: 0 0 2.2em; color: #555; font-variant-numeric: tabular-nums; transition: color 0.2s; }
+    .cs-toc-list a:hover, .cs-toc-list a:focus-visible { color: var(--white); }
+    .cs-toc-list a:hover .cs-toc-num, .cs-toc-list a:focus-visible .cs-toc-num { color: #999; }
+    .case-study-section > .cs-body, .artworks-section { scroll-margin-top: 110px; }   /* a jump lands the section just under the header */
+    @media (max-width: 768px) {
+      .cs-toc-list { columns: 1; }
+      .case-study-section > .cs-body, .artworks-section { scroll-margin-top: 70px; }
+    }
+    [tabindex="-1"]:focus { outline: none; }   /* a section focused by its jump link gets no box around it */
 </style>
 </head>
 <body>
@@ -1627,7 +1644,7 @@
   <div class="case-study-section">
 
     <!-- 001 OVERVIEW -->
-    <div class="cs-body">
+    <div class="cs-body" id="overview">
       <div class="cs-col-label">
         <div class="cs-process-num">001</div>
         <div class="cs-section-label">Overview</div>
@@ -1663,12 +1680,24 @@
             <p class="cs-text">This was the most ambitious and time-consuming project I&rsquo;ve worked on.</p>
             <p class="cs-text">A friend studying environmental science at UC Berkeley was the team&rsquo;s data analyst. He referred me to the lead researcher, a PhD student studying how much sediment gets trapped behind dams in Ecuador, and I joined to design the research&rsquo;s visuals. For a couple of months we met over Zoom for an hour every week to go over what needed to be worked on. Later in the project, another design student, from UC Davis, joined the team.</p>
           </div>
+          <div class="cs-toc" role="navigation" aria-label="Sections of this case study">
+            <div class="cs-toc-head"><div class="cs-client-title">In this case study</div><span class="cs-toc-time">6 min read</span></div>
+            <ol class="cs-toc-list">
+              <li><a href="#the-challenge"><span class="cs-toc-num">002</span>The Challenge</a></li>
+              <li><a href="#refining-one-figure"><span class="cs-toc-num">003</span>Refining One Figure</a></li>
+              <li><a href="#the-system"><span class="cs-toc-num">004</span>The System</a></li>
+              <li><a href="#maps-diagrams"><span class="cs-toc-num">005</span>Maps &amp; Diagrams</a></li>
+              <li><a href="#poster-article"><span class="cs-toc-num">006</span>Poster &amp; Article</a></li>
+              <li><a href="#what-id-change"><span class="cs-toc-num">007</span>What I&rsquo;d Change</a></li>
+              <li><a href="#gallery"><span class="cs-toc-num"></span>Project Gallery</a></li>
+            </ol>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- 002 THE CHALLENGE -->
-    <div class="cs-body">
+    <div class="cs-body" id="the-challenge">
       <div class="cs-col-label">
         <div class="cs-process-num">002</div>
         <div class="cs-section-label">The Challenge</div>
@@ -1709,7 +1738,7 @@
     </div>
 
     <!-- 003 ONE FIGURE -->
-    <div class="cs-body">
+    <div class="cs-body" id="refining-one-figure">
       <div class="cs-col-label">
         <div class="cs-process-num">003</div>
         <div class="cs-section-label">Refining One Figure</div>
@@ -1738,7 +1767,7 @@
     </div>
 
     <!-- 004 THE SYSTEM -->
-    <div class="cs-body">
+    <div class="cs-body" id="the-system">
       <div class="cs-col-label">
         <div class="cs-process-num">004</div>
         <div class="cs-section-label">The System</div>
@@ -1758,19 +1787,19 @@
         </div>
         <div class="cs-process-group">
           <div class="cs-h">Splitting the work</div>
-          <p class="cs-text">The cross-section design is entirely my own, and I made about half of the figures. The other design student made the rest from my template, adding the numbers, placing each dam on the map and naming each figure after its dam. The data analyst translated the raw numbers for at least half of the dams, and I worked out the rest myself.</p>
-          <div class="cs-ba is-3">
-            <figure><figcaption>Santiago &middot; 20 dams</figcaption><img class="cs-process-img is-zoomable" src="dam_slideshow_2.png" alt="An appendix page with the pink cross-sections for the Abanico and Alazan dams in the Santiago basin"></figure>
-            <figure><figcaption>Napo &middot; 7 dams</figcaption><img class="cs-process-img is-zoomable" src="dam_slideshow_13.png" alt="An appendix page with the green cross-sections for the Coca Codo Sinclair and Due dams in the Napo basin"></figure>
-            <figure><figcaption>Pastaza &middot; 10 dams</figcaption><img class="cs-process-img is-zoomable" src="dam_slideshow_18.png" alt="An appendix page with the red cross-sections for the Agoy&aacute;n and Alao dams in the Pastaza basin"></figure>
+          <p class="cs-text">The cross-section design is entirely my own, and I made about half of the figures. The other design student made the rest from my template, adding the numbers, placing each dam on the map and naming each figure after its dam. She also designed the InDesign file that formats the appendix and made the three front pages that introduce each basin. The data analyst translated the raw numbers for at least half of the dams, and I worked out the rest myself.</p>
+          <div class="cs-ba is-3" data-lb-set=".slideshow-card:not([aria-hidden]) .slideshow-img">
+            <figure><figcaption>Santiago &middot; 20 dams</figcaption><img class="cs-process-img is-zoomable" src="appendix-02.webp" data-lb-at="2" alt="An appendix page with the pink cross-sections for the Abanico and Alazan dams in the Santiago basin"></figure>
+            <figure><figcaption>Napo &middot; 7 dams</figcaption><img class="cs-process-img is-zoomable" src="appendix-13.webp" data-lb-at="13" alt="An appendix page with the green cross-sections for the Coca Codo Sinclair and Due dams in the Napo basin"></figure>
+            <figure><figcaption>Pastaza &middot; 10 dams</figcaption><img class="cs-process-img is-zoomable" src="appendix-18.webp" data-lb-at="18" alt="An appendix page with the red cross-sections for the Agoy&aacute;n and Alao dams in the Pastaza basin"></figure>
           </div>
-          <p class="cs-note">Pages from the 22-page appendix. You can flip through all of it in the gallery below.</p>
+          <p class="cs-note">Pages from the 22-page appendix. Open any of them to flip through the whole thing.</p>
         </div>
       </div>
     </div>
 
     <!-- 005 MAPS & DIAGRAMS -->
-    <div class="cs-body">
+    <div class="cs-body" id="maps-diagrams">
       <div class="cs-col-label">
         <div class="cs-process-num">005</div>
         <div class="cs-section-label">Maps &amp; Diagrams</div>
@@ -1809,7 +1838,7 @@
     </div>
 
     <!-- 006 POSTER & ARTICLE -->
-    <div class="cs-body">
+    <div class="cs-body" id="poster-article">
       <div class="cs-col-label">
         <div class="cs-process-num">006</div>
         <div class="cs-section-label">Poster &amp; Article</div>
@@ -1835,7 +1864,7 @@
     </div>
 
     <!-- 007 WHAT I'D CHANGE -->
-    <div class="cs-body">
+    <div class="cs-body" id="what-id-change">
       <div class="cs-col-label">
         <div class="cs-process-num">007</div>
         <div class="cs-section-label">What I&rsquo;d Change</div>
@@ -1844,10 +1873,6 @@
         <div class="cs-process-group">
           <div class="cs-h">Automate the repetitive part</div>
           <p class="cs-text">Every figure was filled in by hand, at about 10 minutes each. Next time I&rsquo;d set up the template so the numbers, the dam&rsquo;s size and year, and the name come straight from the spreadsheet, using Illustrator&rsquo;s variables or a script. Then the hand work would only be placing the pins and checking each figure.</p>
-        </div>
-        <div class="cs-process-group">
-          <div class="cs-h">Write the template down</div>
-          <p class="cs-text">When the second designer joined, she worked from my template. Next time I&rsquo;d also write a one-page spec of where each number goes, the type sizes and the basin colors, so a handoff keeps every figure consistent.</p>
         </div>
         <div class="cs-process-group">
           <div class="cs-h">Watch a researcher read one</div>
@@ -1861,7 +1886,7 @@
 
 <!-- ── ARTWORK GRID ── -->
 <div class="page-wrapper">
-  <div class="artworks-section">
+  <div class="artworks-section" id="gallery">
     <div class="cs-chapter"><span class="cs-chapter-title">Project Gallery</span></div>
     <div class="artworks-grid" id="artwork-grid">
 
@@ -1910,28 +1935,28 @@
       <!-- Card 8 - Slideshow -->
       <div class="artwork-card slideshow-card">
         <div class="slideshow-wrapper">
-          <img class="artwork-card-img slideshow-img active" src="dam_slideshow_1.png" alt="Slideshow 1">
-          <img class="artwork-card-img slideshow-img" src="dam_slideshow_2.png" alt="Slideshow 2">
-          <img class="artwork-card-img slideshow-img" src="dam_slideshow_3.png" alt="Slideshow 3">
-          <img class="artwork-card-img slideshow-img" src="dam_slideshow_4.png" alt="Slideshow 4">
-          <img class="artwork-card-img slideshow-img" src="dam_slideshow_5.png" alt="Slideshow 5">
-          <img class="artwork-card-img slideshow-img" src="dam_slideshow_6.png" alt="Slideshow 6">
-          <img class="artwork-card-img slideshow-img" src="dam_slideshow_7.png" alt="Slideshow 7">
-          <img class="artwork-card-img slideshow-img" src="dam_slideshow_8.png" alt="Slideshow 8">
-          <img class="artwork-card-img slideshow-img" src="dam_slideshow_9.png" alt="Slideshow 9">
-          <img class="artwork-card-img slideshow-img" src="dam_slideshow_10.png" alt="Slideshow 10">
-          <img class="artwork-card-img slideshow-img" src="dam_slideshow_11.png" alt="Slideshow 11">
-          <img class="artwork-card-img slideshow-img" src="dam_slideshow_12.png" alt="Slideshow 12">
-          <img class="artwork-card-img slideshow-img" src="dam_slideshow_13.png" alt="Slideshow 13">
-          <img class="artwork-card-img slideshow-img" src="dam_slideshow_14.png" alt="Slideshow 14">
-          <img class="artwork-card-img slideshow-img" src="dam_slideshow_15.png" alt="Slideshow 15">
-          <img class="artwork-card-img slideshow-img" src="dam_slideshow_16.png" alt="Slideshow 16">
-          <img class="artwork-card-img slideshow-img" src="dam_slideshow_17.png" alt="Slideshow 17">
-          <img class="artwork-card-img slideshow-img" src="dam_slideshow_18.png" alt="Slideshow 18">
-          <img class="artwork-card-img slideshow-img" src="dam_slideshow_19.png" alt="Slideshow 19">
-          <img class="artwork-card-img slideshow-img" src="dam_slideshow_20.png" alt="Slideshow 20">
-          <img class="artwork-card-img slideshow-img" src="dam_slideshow_21.png" alt="Slideshow 21">
-          <img class="artwork-card-img slideshow-img" src="dam_slideshow_22.png" alt="Slideshow 22">
+          <img class="artwork-card-img slideshow-img active" src="appendix-01.webp" alt="Appendix page 1 of 22. The Santiago basin cover page: a map of the basin and the list of its 20 dams" data-lb-name="Santiago basin">
+          <img class="artwork-card-img slideshow-img" src="appendix-02.webp" alt="Appendix page 2 of 22. Figs. 1 and 2: the Abanico and Alazan dams" data-lb-name="Abanico and Alazan">
+          <img class="artwork-card-img slideshow-img" src="appendix-03.webp" alt="Appendix page 3 of 22. Figs. 3 and 4: the Carlos Mora and Chanlud dams" data-lb-name="Carlos Mora and Chanlud">
+          <img class="artwork-card-img slideshow-img" src="appendix-04.webp" alt="Appendix page 4 of 22. Figs. 5 and 6: the Chorrilos and Delsitanisagua dams" data-lb-name="Chorrilos and Delsitanisagua">
+          <img class="artwork-card-img slideshow-img" src="appendix-05.webp" alt="Appendix page 5 of 22. Figs. 7 and 8: the Delsitanisagua II and Dudas dams" data-lb-name="Delsitanisagua II and Dudas">
+          <img class="artwork-card-img slideshow-img" src="appendix-06.webp" alt="Appendix page 6 of 22. Figs. 9 and 10: the Gualaceo and Hidronormandia dams" data-lb-name="Gualaceo and Hidronormandia">
+          <img class="artwork-card-img slideshow-img" src="appendix-07.webp" alt="Appendix page 7 of 22. Figs. 11 and 12: the Hidrosanbartolo and Labrado dams" data-lb-name="Hidrosanbartolo and Labrado">
+          <img class="artwork-card-img slideshow-img" src="appendix-08.webp" alt="Appendix page 8 of 22. Figs. 13 and 14: the Mazar and Molino dams" data-lb-name="Mazar and Molino">
+          <img class="artwork-card-img slideshow-img" src="appendix-09.webp" alt="Appendix page 9 of 22. Figs. 15 and 16: the Normandia and Paute Cardenillo dams" data-lb-name="Normandia and Paute Cardenillo">
+          <img class="artwork-card-img slideshow-img" src="appendix-10.webp" alt="Appendix page 10 of 22. Figs. 17 and 18: the Sabanilla and Santa Cruz dams" data-lb-name="Sabanilla and Santa Cruz">
+          <img class="artwork-card-img slideshow-img" src="appendix-11.webp" alt="Appendix page 11 of 22. Figs. 19 and 20: the Santiago and Soldados Yanuncay dams" data-lb-name="Santiago and Soldados Yanuncay">
+          <img class="artwork-card-img slideshow-img" src="appendix-12.webp" alt="Appendix page 12 of 22. The Napo basin cover page: a map of the basin and the list of its 7 dams" data-lb-name="Napo basin">
+          <img class="artwork-card-img slideshow-img" src="appendix-13.webp" alt="Appendix page 13 of 22. Figs. 21 and 22: the Coca Codo Sinclair and Due dams" data-lb-name="Coca Codo Sinclair and Due">
+          <img class="artwork-card-img slideshow-img" src="appendix-14.webp" alt="Appendix page 14 of 22. Figs. 23 and 24: the Loreto and Papallacta dams" data-lb-name="Loreto and Papallacta">
+          <img class="artwork-card-img slideshow-img" src="appendix-15.webp" alt="Appendix page 15 of 22. Figs. 25 and 26: the Pusuno and Quijos dams" data-lb-name="Pusuno and Quijos">
+          <img class="artwork-card-img slideshow-img" src="appendix-16.webp" alt="Appendix page 16 of 22. Fig. 27: the Victoria dam" data-lb-name="Victoria">
+          <img class="artwork-card-img slideshow-img" src="appendix-17.webp" alt="Appendix page 17 of 22. The Pastaza basin cover page: a map of the basin and the list of its 10 dams" data-lb-name="Pastaza basin">
+          <img class="artwork-card-img slideshow-img" src="appendix-18.webp" alt="Appendix page 18 of 22. Figs. 28 and 29: the Agoy&aacute;n and Alao dams" data-lb-name="Agoy&aacute;n and Alao">
+          <img class="artwork-card-img slideshow-img" src="appendix-19.webp" alt="Appendix page 19 of 22. Figs. 30 and 31: the Illuchi No. 1 and Pen&iacute;nsula dams" data-lb-name="Illuchi No. 1 and Pen&iacute;nsula">
+          <img class="artwork-card-img slideshow-img" src="appendix-20.webp" alt="Appendix page 20 of 22. Figs. 32 and 33: the Planta Chimborazo and Pucar&aacute; dams" data-lb-name="Planta Chimborazo and Pucar&aacute;">
+          <img class="artwork-card-img slideshow-img" src="appendix-21.webp" alt="Appendix page 21 of 22. Figs. 34 and 35: the R&iacute;o Blanco and Rio Verde Chico dams" data-lb-name="R&iacute;o Blanco and Rio Verde Chico">
+          <img class="artwork-card-img slideshow-img" src="appendix-22.webp" alt="Appendix page 22 of 22. Figs. 36 and 37: the Tiliv&iacute; and Topo dams" data-lb-name="Tiliv&iacute; and Topo">
           <button class="slideshow-btn prev" onclick="slideshowMove(-1, event)">&#8249;</button>
           <button class="slideshow-btn next" onclick="slideshowMove(1, event)">&#8250;</button>
           <div class="slideshow-counter"><span id="slideshow-current">1</span> / 22</div>
@@ -2478,38 +2503,24 @@
   </script>
 
   <script>
-    // ── PAGE SCROLLBAR: a custom bar on the content column's right edge, under the header ──
+    // ── PAGE SCROLLBAR: a custom bar fixed to the window's right edge, like a normal scrollbar ──
     (function () {
       if (!window.matchMedia || !matchMedia('(pointer: fine)').matches) return;
       var bar = document.createElement('div'), thumb = document.createElement('div');
       bar.className = 'page-scroll'; thumb.className = 'page-scroll-thumb';
       bar.setAttribute('aria-hidden', 'true');
       bar.appendChild(thumb); document.body.appendChild(bar);
-      var nav = document.querySelector('nav'), trackH = 0, thumbH = 0, PAD = 15, fullH = 0, navH = 0, footer = document.querySelector('footer');   // room for the triangles (4px gap + up to 9px tall)
+      var trackH = 0, thumbH = 0, PAD = 15;   // room for the triangles (4px gap + up to 9px tall)
       function maxScroll() { return document.documentElement.scrollHeight - innerHeight; }
-      function layout() {
-        var col = document.querySelector('.hero, .artwork-hero, .content-col');
-        var right = col ? col.getBoundingClientRect().right : innerWidth - 64;
-        navH = nav ? nav.getBoundingClientRect().height : 0;
-        bar.style.left = right + 'px'; bar.style.top = navH + 'px';
-        fullH = innerHeight - navH;
-        update();
-      }
       function update() {
         var max = maxScroll();
         if (max <= 0) { bar.style.display = 'none'; return; }
         bar.style.display = '';
-        // The track ends where the content column ends: where the footer's top edge sits once
-        // the page is scrolled to the bottom. The track is invisible, so the thumb simply moves
-        // steadily down and comes to rest just above the footer, never behind it.
-        var footRef = footer && footer.classList.contains('pinned') ? footer.previousElementSibling : footer;   // its slot, while pinned in a bounce
-        var footerTopAtEnd = footRef ? footRef.getBoundingClientRect().top + scrollY - max : innerHeight;
-        trackH = Math.max(0, Math.min(innerHeight, footerTopAtEnd) - navH);
-        bar.style.height = trackH + 'px';
-        // sized as if the page were at least as long as the home page, so shorter pages (About) get the same thumb
-        thumbH = Math.max(40, (fullH - 2 * PAD) * innerHeight / Math.max(document.documentElement.scrollHeight, 3060));
+        trackH = innerHeight;   // the bar runs the full height of the window
+        // sized as if the page were at least as long as the home page, so shorter pages get the same thumb
+        thumbH = Math.max(40, (trackH - 2 * PAD) * innerHeight / Math.max(document.documentElement.scrollHeight, 3060));
         thumb.style.height = thumbH + 'px';
-        thumb.style.transform = 'translateY(' + (PAD + Math.max(0, trackH - thumbH - 2 * PAD) * Math.min(1, scrollY / max)) + 'px)';
+        thumb.style.transform = 'translateY(' + (PAD + Math.max(0, trackH - thumbH - 2 * PAD) * Math.max(0, Math.min(1, scrollY / max))) + 'px)';
       }
       function go(y, smooth) { window.scrollTo({ top: y, behavior: smooth ? 'smooth' : 'instant' }); }
       // drag the thumb
@@ -2524,13 +2535,13 @@
       // click the track: jump so the thumb centers on the click
       bar.addEventListener('pointerdown', function (e) {
         if (e.target !== bar) return;
-        var y = e.clientY - bar.getBoundingClientRect().top - PAD - thumbH / 2;
+        var y = e.clientY - PAD - thumbH / 2;
         go(maxScroll() * Math.max(0, Math.min(1, y / Math.max(1, trackH - thumbH - 2 * PAD))), true);
       });
       addEventListener('scroll', update, { passive: true });
-      addEventListener('resize', layout);
+      addEventListener('resize', update);
       if (window.ResizeObserver) new ResizeObserver(update).observe(document.body);
-      layout();
+      update();
     })();
   </script>
   <script>
@@ -2708,6 +2719,8 @@
     });
   </script>
   <script src="/click-fx.js" defer></script>
+  <script src="/footer-tip.js" defer></script>
+  <script src="/section-links.js" defer></script>
   <script>
     // ── HERO DESCRIPTION FIT: beside the title, the description gets the largest size (up to 26px)
     // that keeps it no taller than the project name + subtitle ──
@@ -2857,6 +2870,8 @@
     function clean(t) { t = (t || '').replace(/\s+/g, ' ').trim().replace(/[:.]$/, ''); return t.length > 34 ? '' : t; }
     // a picture's name: its caption's bold lead (or the whole caption), else the bold lead of the note beside it
     function name(img) {
+      var own = img.getAttribute('data-lb-name');
+      if (own) return clean(own);
       var fig = img.closest('figure'), cap = fig && fig.querySelector('figcaption');
       if (cap) { var b = cap.querySelector('b, strong'); return clean(b ? b.textContent : cap.textContent); }
       var row = img.closest('.cs-step-row'), note = row && row.querySelector('.cs-step-note strong');
@@ -2868,6 +2883,14 @@
     var sets = [], taken = [];
     groups.forEach(function (g) {
       var imgs = Array.prototype.filter.call(g.querySelectorAll('img.cs-process-img.is-zoomable'), function (i) { return taken.indexOf(i) < 0; });
+      // a group of samples can open a longer run of pictures kept elsewhere on the page (the dam appendix's
+      // sample pages open all 22): data-lb-set picks that run, and each sample's data-lb-at is its place in it
+      var run = g.getAttribute('data-lb-set') ? Array.prototype.slice.call(document.querySelectorAll(g.getAttribute('data-lb-set'))) : [];
+      if (run.length > 1 && imgs.length) {
+        taken = taken.concat(imgs);
+        sets.push({ imgs: run, names: run.map(name), openers: imgs, at: imgs.map(function (i) { return Math.min(run.length, Math.max(1, +i.getAttribute('data-lb-at') || 1)) - 1; }) });
+        return;
+      }
       if (imgs.length < 2) return;
       taken = taken.concat(imgs);
       var scrub = g.closest('[data-scrub]');
@@ -2890,9 +2913,9 @@
       next.classList.toggle('is-off', index >= set.imgs.length - 1);
     }
     sets.forEach(function (st) {
-      st.imgs.forEach(function (img, i) {
+      (st.openers || st.imgs).forEach(function (img, i) {
         // runs after the page's own handler has opened the lightbox for this picture
-        img.addEventListener('click', function () { set = st; index = i; label(); lb.classList.add('lb-set'); });
+        img.addEventListener('click', function () { set = st; index = st.at ? st.at[i] : i; label(); lb.classList.add('lb-set'); });
       });
     });
     // anything outside the lightbox that opens it (single pictures, the gallery) has no set arrows

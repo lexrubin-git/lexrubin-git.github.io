@@ -1159,13 +1159,13 @@
       .lightbox .lightbox-close { width: 240px; height: 36px; }
     }
   
-    /* ── PAGE SCROLLBAR: drawn on the content column's right edge (desktop only) ── */
+    /* ── PAGE SCROLLBAR: fixed to the window's right edge, like a normal scrollbar (desktop only) ── */
     @media (pointer: fine) {
       html { scrollbar-width: none; }
       html::-webkit-scrollbar { display: none; width: 0; height: 0; }
     }
-    .page-scroll { position: fixed; width: 9px; z-index: 90; cursor: pointer; transition: width 0.2s ease; }
-    .page-scroll:hover, .page-scroll.dragging { width: 13.5px; }   /* grows outward from the column edge */
+    .page-scroll { position: fixed; top: 0; right: 0; bottom: 0; width: 9px; z-index: 200; cursor: pointer; transition: width 0.2s ease; }   /* above the header and footer, under the lightbox */
+    .page-scroll:hover, .page-scroll.dragging { width: 13.5px; }   /* grows inward from the window edge */
     .page-scroll-thumb {
       position: absolute; left: 0; top: 0; width: 100%;
       background: rgba(255,255,255,0.16);
@@ -1184,7 +1184,7 @@
     .page-scroll-thumb::after  { top: calc(100% + 4px);    clip-path: polygon(0 0, 100% 0, 50% 100%); }
     .page-scroll:hover .page-scroll-thumb { background: #3a3a3a; }   /* the resting grey, made opaque and a little brighter */
     .page-scroll.dragging .page-scroll-thumb { background: #444; }
-    footer { position: relative; z-index: 95; }   /* the footer covers the bar at the bottom, like the header at the top */
+    footer { position: relative; z-index: 95; }   /* the footer sits above the page content */
     footer.pinned { position: fixed; left: 0; right: 0; }   /* during a bounce past the bottom (top set by script) */
     body.scroll-dragging { user-select: none; -webkit-user-select: none; }
   
@@ -1628,6 +1628,9 @@
     }
     .cs-process-img.is-phone { max-width: 280px; margin-left: auto; margin-right: auto; }
     .cs-process-img.is-small { max-width: 410px; }
+    /* short silent loops: sized like the pictures (the width/height give the shape before they load) */
+    video.cs-loop { background: #0d0f14; }
+    video.cs-loop.is-icons { max-width: 450px; margin-left: auto; margin-right: auto; }
 
     /* headline numbers */
     .cs-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--border); margin-top: 1.4rem; }
@@ -1659,6 +1662,23 @@
     @media (max-width: 600px) { .cs-bar { grid-template-columns: 6.6rem minmax(0, 1fr); gap: 0.6rem; } .cs-bar-name { font-size: 0.75rem; } .cs-bar-tip { left: 7.2rem; } }
     /* lite mode (see the head script): no custom cursor, whose blend made the CPU redraw the whole screen */
     html.lite .cursor, html.lite .cursor-ring { display: none !important; }
+    /* ── SECTION LIST: at the end of the overview, every section as a jump link, plus the read time ── */
+    .cs-toc { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    .cs-toc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.85rem; }
+    .cs-toc-head .cs-client-title { margin-bottom: 0; }
+    .cs-toc-time { font-size: 0.74rem; color: #777; white-space: nowrap; }
+    .cs-toc-list { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 2rem; }
+    .cs-toc-list li { break-inside: avoid; }
+    .cs-toc-list a { display: flex; gap: 0.9rem; padding: 0.3rem 0; font-size: 0.88rem; line-height: 1.45; color: #8f8f8f; text-decoration: none; transition: color 0.2s; }
+    .cs-toc-num { flex: 0 0 2.2em; color: #555; font-variant-numeric: tabular-nums; transition: color 0.2s; }
+    .cs-toc-list a:hover, .cs-toc-list a:focus-visible { color: var(--white); }
+    .cs-toc-list a:hover .cs-toc-num, .cs-toc-list a:focus-visible .cs-toc-num { color: #999; }
+    .case-study-section > .cs-body, .artworks-section { scroll-margin-top: 110px; }   /* a jump lands the section just under the header */
+    @media (max-width: 768px) {
+      .cs-toc-list { columns: 1; }
+      .case-study-section > .cs-body, .artworks-section { scroll-margin-top: 70px; }
+    }
+    [tabindex="-1"]:focus { outline: none; }   /* a section focused by its jump link gets no box around it */
 </style>
 </head>
 <body>
@@ -1759,7 +1779,7 @@
 <div class="page-wrapper">
   <div class="case-study-section">
 
-    <div class="cs-body">
+    <div class="cs-body" id="overview">
       <div class="cs-col-label">
         <div class="cs-process-num">001</div>
         <div class="cs-section-label">Overview</div>
@@ -1800,11 +1820,25 @@
               <p class="cs-mockup-sub">*No sign-up, works on desktop and phone. The game is in active development, so it may look a little different from these December 2026 screenshots.</p>
             </div>
           </div>
+          <div class="cs-toc" role="navigation" aria-label="Sections of this case study">
+            <div class="cs-toc-head"><div class="cs-client-title">In this case study</div><span class="cs-toc-time">12 min read</span></div>
+            <ol class="cs-toc-list">
+              <li><a href="#the-problem"><span class="cs-toc-num">002</span>The Problem</a></li>
+              <li><a href="#my-role"><span class="cs-toc-num">003</span>My Role</a></li>
+              <li><a href="#the-product"><span class="cs-toc-num">004</span>The Product</a></li>
+              <li><a href="#key-decisions"><span class="cs-toc-num">005</span>Key Decisions</a></li>
+              <li><a href="#learning-from-players"><span class="cs-toc-num">006</span>Learning From Players</a></li>
+              <li><a href="#results"><span class="cs-toc-num">007</span>Results</a></li>
+              <li><a href="#what-i-learned"><span class="cs-toc-num">008</span>What I Learned</a></li>
+              <li><a href="#gameplay-demo"><span class="cs-toc-num">009</span>Gameplay Demo</a></li>
+              <li><a href="#gallery"><span class="cs-toc-num"></span>Project Gallery</a></li>
+            </ol>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="cs-body">
+    <div class="cs-body" id="the-problem">
       <div class="cs-col-label">
         <div class="cs-process-num">002</div>
         <div class="cs-section-label">The Problem</div>
@@ -1824,7 +1858,7 @@
       </div>
     </div>
 
-    <div class="cs-body">
+    <div class="cs-body" id="my-role">
       <div class="cs-col-label">
         <div class="cs-process-num">003</div>
         <div class="cs-section-label">My Role</div>
@@ -1913,7 +1947,7 @@
       </div>
     </div>
 
-    <div class="cs-body">
+    <div class="cs-body" id="the-product">
       <div class="cs-col-label">
         <div class="cs-process-num">004</div>
         <div class="cs-section-label">The Product</div>
@@ -1927,12 +1961,12 @@
         <div class="cs-process-group">
           <div class="cs-h">Solving together</div>
           <p class="cs-text">Everyone fills the same grid live. Each answer appears in the color of whoever typed it, named cursors show where each person is working, and the chat runs alongside.</p>
-          <img class="cs-process-img is-zoomable" src="now-game.webp?v=2" alt="A game in progress: solved clues crossed out in the lists on the left; the grid&rsquo;s top and bottom-left filled in with whole answers in red, blue and green for the three players, 37-Across half typed, two other players&rsquo; named cursors; scores and chat on the right">
+          <video class="cs-process-img cs-loop" muted loop playsinline preload="none" poster="loop-game.webp" data-src="loop-game.mp4" width="1340" height="1338" style="aspect-ratio: 1340 / 1338" aria-label="A game in progress, on Lex&rsquo;s screen: three players type into the same grid at once, each answer appearing in its typist&rsquo;s color (red, blue or green), while the other players&rsquo; named cursors move along the words they&rsquo;re filling"></video>
         </div>
         <div class="cs-process-group">
           <div class="cs-h">On a phone</div>
           <p class="cs-text">About half my time on the project went into making it playable on phones. As in the New York Times app, the clue you&rsquo;re on sits in a thin bar above the keyboard, so the grid keeps most of the screen.</p>
-          <img class="cs-process-img is-phone is-zoomable" src="now-game-phone.webp?v=2" alt="The game on a phone: the grid fills the width, and a bar above the keyboard reads &lsquo;27 Across. Military group&rsquo; with a Done button">
+          <video class="cs-process-img cs-loop is-phone" muted loop playsinline preload="none" poster="loop-phone.webp" data-src="loop-phone.mp4" width="590" height="1276" style="aspect-ratio: 590 / 1276" aria-label="The game on a phone: tapping a square brings up its clue, &lsquo;27 Across. Military group&rsquo;, in the bar above the keyboard; typing UNIT fills it in and the bar moves on to the next clue, while another player&rsquo;s letters appear elsewhere on the grid"></video>
         </div>
         <div class="cs-process-group">
           <div class="cs-h">Reasons to come back</div>
@@ -1943,7 +1977,7 @@
       </div>
     </div>
 
-    <div class="cs-body">
+    <div class="cs-body" id="key-decisions">
       <div class="cs-col-label">
         <div class="cs-process-num">005</div>
         <div class="cs-section-label">Key Decisions</div>
@@ -1966,6 +2000,7 @@
           <div class="cs-h">The Gauntlet: a way past the puzzle you can&rsquo;t solve</div>
           <p class="cs-text">Progress you can see is what keeps people coming back to a game, so I built the Gauntlet as one path: 100 levels that climb from easy minis to hard full-size puzzles. But a path has a weak spot. Get stuck on a crossword you can&rsquo;t finish, with no way past it, and it&rsquo;s easy to give up on the whole thing and never come back.</p>
           <p class="cs-text">So you can skip any level. A skipped level counts as passed, and you can look at its answers. A free skip could make the path feel cheap, so I tied the rewards to it. Finishing the path earns the Champion badge, and how it looks depends on how few levels you skipped: seven tiers, from Challenger for no skips down to Participation Trophy for 31 or more. Skipping keeps people moving, and not skipping becomes the challenge for anyone who wants the best badge.</p>
+          <video class="cs-process-img cs-loop" muted loop playsinline preload="none" poster="loop-gauntlet.webp" data-src="loop-gauntlet.mp4" width="1440" height="1168" style="aspect-ratio: 1440 / 1168" aria-label="Skipping level 7 of the Gauntlet: the Skip button opens a warning that this skip drops the reward from Challenger to So Close; after Skip level 7, the map marks level 7 as skipped and moves the player on to level 8"></video>
           <img class="cs-process-img is-zoomable" loading="lazy" src="gauntlet-rewards.webp" width="760" height="452" alt="The Rewards Track: seven skull badges on a staircase, from Participation Trophy (31 or more skips) on the left up to Challenger (no skips) on the right, each more decorated than the last, with the player marked on So Close (1 skip)">
           <p class="cs-text">The Gauntlet launched on December 5. In the week to December 17 it was <strong>18 of 60 games</strong>, second only to Play Together.</p>
         </div>
@@ -1976,7 +2011,7 @@
       </div>
     </div>
 
-    <div class="cs-body">
+    <div class="cs-body" id="learning-from-players">
       <div class="cs-col-label">
         <div class="cs-process-num">006</div>
         <div class="cs-section-label">Learning From Players</div>
@@ -2018,7 +2053,7 @@
         <div class="cs-process-group">
           <p class="cs-quote">There&rsquo;s too much going on.</p>
           <p class="cs-text">Some screens felt overwhelming, so I turned many labeled buttons into icons that name themselves when you point at them. On phones, tapping and holding does the same.</p>
-          <img class="cs-process-img is-zoomable" src="icons-hover.webp" alt="Three icon buttons under the lobby chat, shown three times: pointing at each one brings up its label, Items, Weekly Challenges or Friends">
+          <video class="cs-process-img cs-loop is-icons" muted loop playsinline preload="none" poster="loop-icons.webp" data-src="loop-icons.mp4" width="600" height="346" style="aspect-ratio: 600 / 346" aria-label="The three icon buttons under the lobby chat: pointing at each one in turn brings up its label, Items, Weekly Challenges, then Friends"></video>
         </div>
         <div class="cs-process-group">
           <p class="cs-quote">I can&rsquo;t add friends without leaving the game.</p>
@@ -2032,7 +2067,7 @@
       </div>
     </div>
 
-    <div class="cs-body">
+    <div class="cs-body" id="results">
       <div class="cs-col-label">
         <div class="cs-process-num">007</div>
         <div class="cs-section-label">Results</div>
@@ -2086,7 +2121,7 @@
       </div>
     </div>
 
-    <div class="cs-body">
+    <div class="cs-body" id="what-i-learned">
       <div class="cs-col-label">
         <div class="cs-process-num">008</div>
         <div class="cs-section-label">What I Learned</div>
@@ -2117,7 +2152,7 @@
       </div>
     </div>
 
-    <div class="cs-body">
+    <div class="cs-body" id="gameplay-demo">
       <div class="cs-col-label">
         <div class="cs-process-num">009</div>
         <div class="cs-section-label">Gameplay Demo</div>
@@ -2165,7 +2200,7 @@
 
 <!-- ── ARTWORK GRID ── -->
 <div class="page-wrapper">
-  <div class="artworks-section">
+  <div class="artworks-section" id="gallery">
     <div class="cs-chapter"><span class="cs-chapter-title">Project Gallery</span></div>
     <div class="artworks-grid" id="artwork-grid">
 
@@ -2641,38 +2676,24 @@
   </script>
 
   <script>
-    // ── PAGE SCROLLBAR: a custom bar on the content column's right edge, under the header ──
+    // ── PAGE SCROLLBAR: a custom bar fixed to the window's right edge, like a normal scrollbar ──
     (function () {
       if (!window.matchMedia || !matchMedia('(pointer: fine)').matches) return;
       var bar = document.createElement('div'), thumb = document.createElement('div');
       bar.className = 'page-scroll'; thumb.className = 'page-scroll-thumb';
       bar.setAttribute('aria-hidden', 'true');
       bar.appendChild(thumb); document.body.appendChild(bar);
-      var nav = document.querySelector('nav'), trackH = 0, thumbH = 0, PAD = 15, fullH = 0, navH = 0, footer = document.querySelector('footer');   // room for the triangles (4px gap + up to 9px tall)
+      var trackH = 0, thumbH = 0, PAD = 15;   // room for the triangles (4px gap + up to 9px tall)
       function maxScroll() { return document.documentElement.scrollHeight - innerHeight; }
-      function layout() {
-        var col = document.querySelector('.hero, .artwork-hero, .content-col');
-        var right = col ? col.getBoundingClientRect().right : innerWidth - 64;
-        navH = nav ? nav.getBoundingClientRect().height : 0;
-        bar.style.left = right + 'px'; bar.style.top = navH + 'px';
-        fullH = innerHeight - navH;
-        update();
-      }
       function update() {
         var max = maxScroll();
         if (max <= 0) { bar.style.display = 'none'; return; }
         bar.style.display = '';
-        // The track ends where the content column ends: where the footer's top edge sits once
-        // the page is scrolled to the bottom. The track is invisible, so the thumb simply moves
-        // steadily down and comes to rest just above the footer, never behind it.
-        var footRef = footer && footer.classList.contains('pinned') ? footer.previousElementSibling : footer;   // its slot, while pinned in a bounce
-        var footerTopAtEnd = footRef ? footRef.getBoundingClientRect().top + scrollY - max : innerHeight;
-        trackH = Math.max(0, Math.min(innerHeight, footerTopAtEnd) - navH);
-        bar.style.height = trackH + 'px';
-        // sized as if the page were at least as long as the home page, so shorter pages (About) get the same thumb
-        thumbH = Math.max(40, (fullH - 2 * PAD) * innerHeight / Math.max(document.documentElement.scrollHeight, 3060));
+        trackH = innerHeight;   // the bar runs the full height of the window
+        // sized as if the page were at least as long as the home page, so shorter pages get the same thumb
+        thumbH = Math.max(40, (trackH - 2 * PAD) * innerHeight / Math.max(document.documentElement.scrollHeight, 3060));
         thumb.style.height = thumbH + 'px';
-        thumb.style.transform = 'translateY(' + (PAD + Math.max(0, trackH - thumbH - 2 * PAD) * Math.min(1, scrollY / max)) + 'px)';
+        thumb.style.transform = 'translateY(' + (PAD + Math.max(0, trackH - thumbH - 2 * PAD) * Math.max(0, Math.min(1, scrollY / max))) + 'px)';
       }
       function go(y, smooth) { window.scrollTo({ top: y, behavior: smooth ? 'smooth' : 'instant' }); }
       // drag the thumb
@@ -2687,13 +2708,13 @@
       // click the track: jump so the thumb centers on the click
       bar.addEventListener('pointerdown', function (e) {
         if (e.target !== bar) return;
-        var y = e.clientY - bar.getBoundingClientRect().top - PAD - thumbH / 2;
+        var y = e.clientY - PAD - thumbH / 2;
         go(maxScroll() * Math.max(0, Math.min(1, y / Math.max(1, trackH - thumbH - 2 * PAD))), true);
       });
       addEventListener('scroll', update, { passive: true });
-      addEventListener('resize', layout);
+      addEventListener('resize', update);
       if (window.ResizeObserver) new ResizeObserver(update).observe(document.body);
-      layout();
+      update();
     })();
   </script>
   <script>
@@ -2883,6 +2904,42 @@
     });
   </script>
   <script src="/click-fx.js" defer></script>
+  <script>
+    // ── LOOPS: the short silent clips play (muted, looping) while they're near the screen. Near is
+    // measured where each one rests: the card deck draws sections still coming up tipped back, which can
+    // put them "on screen" long before they are (on phones especially). Reduced motion: they stay on
+    // their first frame with controls. ──
+    (function () {
+      var vids = Array.prototype.slice.call(document.querySelectorAll("video.cs-loop"));
+      if (!vids.length) return;
+      function load(v) { if (!v.getAttribute("src")) v.src = v.dataset.src; }
+      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        vids.forEach(function (v) { v.controls = true; load(v); });
+        return;
+      }
+      function play(v) {
+        load(v);
+        var p = v.play();
+        // autoplay refused (e.g. a phone's low power mode): offer the controls instead
+        if (p && p.catch) p.catch(function () { v.controls = true; });
+      }
+      var raf = 0;
+      function check() {
+        raf = 0;
+        vids.forEach(function (v) {
+          var y = 0, n = v; while (n) { y += n.offsetTop; n = n.offsetParent; }
+          var top = y - scrollY, near = top < innerHeight + 200 && top + v.offsetHeight > -200;
+          if (near) { if (v.paused && !v.controls) play(v); } else if (!v.paused) v.pause();
+        });
+      }
+      function soon() { if (!raf) raf = requestAnimationFrame(check); }
+      addEventListener("scroll", soon, { passive: true });
+      addEventListener("resize", soon);
+      check();
+    })();
+  </script>
+  <script src="/footer-tip.js" defer></script>
+  <script src="/section-links.js" defer></script>
   <script>
     // ── HERO DESCRIPTION FIT: beside the title, the description gets the largest size (up to 26px)
     // that keeps it no taller than the project name + subtitle ──
@@ -3277,6 +3334,8 @@
     function clean(t) { t = (t || '').replace(/\s+/g, ' ').trim().replace(/[:.]$/, ''); return t.length > 34 ? '' : t; }
     // a picture's name: its caption's bold lead (or the whole caption), else the bold lead of the note beside it
     function name(img) {
+      var own = img.getAttribute('data-lb-name');
+      if (own) return clean(own);
       var fig = img.closest('figure'), cap = fig && fig.querySelector('figcaption');
       if (cap) { var b = cap.querySelector('b, strong'); return clean(b ? b.textContent : cap.textContent); }
       var row = img.closest('.cs-step-row'), note = row && row.querySelector('.cs-step-note strong');
@@ -3288,6 +3347,14 @@
     var sets = [], taken = [];
     groups.forEach(function (g) {
       var imgs = Array.prototype.filter.call(g.querySelectorAll('img.cs-process-img.is-zoomable'), function (i) { return taken.indexOf(i) < 0; });
+      // a group of samples can open a longer run of pictures kept elsewhere on the page (the dam appendix's
+      // sample pages open all 22): data-lb-set picks that run, and each sample's data-lb-at is its place in it
+      var run = g.getAttribute('data-lb-set') ? Array.prototype.slice.call(document.querySelectorAll(g.getAttribute('data-lb-set'))) : [];
+      if (run.length > 1 && imgs.length) {
+        taken = taken.concat(imgs);
+        sets.push({ imgs: run, names: run.map(name), openers: imgs, at: imgs.map(function (i) { return Math.min(run.length, Math.max(1, +i.getAttribute('data-lb-at') || 1)) - 1; }) });
+        return;
+      }
       if (imgs.length < 2) return;
       taken = taken.concat(imgs);
       var scrub = g.closest('[data-scrub]');
@@ -3310,9 +3377,9 @@
       next.classList.toggle('is-off', index >= set.imgs.length - 1);
     }
     sets.forEach(function (st) {
-      st.imgs.forEach(function (img, i) {
+      (st.openers || st.imgs).forEach(function (img, i) {
         // runs after the page's own handler has opened the lightbox for this picture
-        img.addEventListener('click', function () { set = st; index = i; label(); lb.classList.add('lb-set'); });
+        img.addEventListener('click', function () { set = st; index = st.at ? st.at[i] : i; label(); lb.classList.add('lb-set'); });
       });
     });
     // anything outside the lightbox that opens it (single pictures, the gallery) has no set arrows
