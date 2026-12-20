@@ -167,18 +167,19 @@
     }
     .hero-statement { color: var(--white); }
     .hero-lead { color: #8a8a8a; }
-    /* three down arrows, centered over the first project card */
-    /* "View work below" over the arrows, both centered over the first card */
+    /* "View work below" over three down arrows, both centered over the first project card */
     .hero-cue { display: flex; justify-content: center; margin: 2.6rem 0 -1.1rem; transition: opacity 0.5s ease; }
-    .hero-cue-box { display: flex; flex-direction: column; align-items: center; gap: 0.55rem; }
+    /* the words and arrows dip 4px and back together, as one piece, so they never drift apart */
+    .hero-cue-box { display: flex; flex-direction: column; align-items: center; gap: 0.55rem; animation: hero-cue-bob 2.4s ease-in-out infinite; }
     .hero-cue-text { white-space: nowrap; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: #555;
       margin-right: -0.16em; }   /* the letter-spacing after the last letter, taken back so the words sit truly centered */
     .hero-arrows { display: flex; justify-content: center; gap: 0.1rem; color: #666;
       animation: hero-arrows 2.4s ease-in-out infinite; }
-    /* all three together: a small dip down as they brighten (the highlight of "Next site in progress"), then back */
-    @keyframes hero-arrows { 0%, 100% { transform: translateY(0); color: #555; } 50% { transform: translateY(4px); color: #e6e6e6; } }
-    @media (prefers-reduced-motion: reduce) { .hero-arrows { animation: none; } }
-    .lite .hero-arrows { animation: none; }
+    /* the arrows also brighten at the bottom of the dip (the highlight of "Next site in progress"), then dim again */
+    @keyframes hero-cue-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+    @keyframes hero-arrows { 0%, 100% { color: #555; } 50% { color: #e6e6e6; } }
+    @media (prefers-reduced-motion: reduce) { .hero-cue-box, .hero-arrows { animation: none; } }
+    .lite .hero-cue-box, .lite .hero-arrows { animation: none; }
     .hero-wait .hero-cue { opacity: 0; }
     .hero-arrows svg { width: 22px; height: 22px; }
     /* "Lex": the heavy face, with the same per-letter weight changes + hover spin the name always had.
