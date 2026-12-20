@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <script>
     // LITE MODE: with hardware acceleration off, the browser draws everything on the CPU and the
-    // decorative motion (the custom cursor's blend, the dot spirals, the card tilts, the letter
+    // decorative motion (the custom cursor's blend, the card tilts, the letter
     // pulses, the wheel glide, the sliding galleries) makes the site lag. Once per visit, check
     // whether the browser would draw in software (it refuses a "no major performance caveat" WebGL
     // context, or names a software renderer); if so, those effects are left off, as they are for
@@ -32,7 +32,20 @@
   </script>
   <script defer src="/analytics.js"></script>
   <script defer src="https://cloud.umami.is/script.js" data-website-id="174bc1d2-b037-4b95-8945-944a383f0d98" data-domains="lexrubin.com,www.lexrubin.com" data-before-send="lrBeforeSend"></script>
-  <title>CrosswordLeague</title>
+  <title>CrosswordLeague · Lex Rubin</title>
+  <meta name="description" content="A live multiplayer crossword game I designed and launched. Players have recorded 243 games since November, 77% of them played together." />
+  <link rel="canonical" href="https://lexrubin.com/5/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://lexrubin.com/5/" />
+  <meta property="og:site_name" content="Lex Rubin" />
+  <meta property="og:title" content="CrosswordLeague · Lex Rubin" />
+  <meta property="og:description" content="A live multiplayer crossword game I designed and launched. Players have recorded 243 games since November, 77% of them played together." />
+  <meta property="og:image" content="https://lexrubin.com/5/og.jpg?v=1" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="The CrosswordLeague cover, with the title and Case study by Lex Rubin" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://lexrubin.com/5/og.jpg?v=1" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
   <style>
@@ -84,7 +97,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      /* line the logo and links up with the 900px content column at any screen width */
+      /* line the header cards up with the 900px content column at any screen width */
       padding: 0 max(4rem, calc((100% - 900px) / 2));
       height: 110px;
       background: var(--black);
@@ -97,9 +110,6 @@
       to   { opacity: 1; }
     }
 
-    .logo { position: relative; display: flex; }
-    #logo-default, #logo-hover { transition: opacity 0.3s ease; }
-    #logo-hover { position: absolute; top: 0; left: 0; }
 
     .logo-text {
       font-size: 1rem;
@@ -113,7 +123,7 @@
     .logo-text:hover { color: var(--accent); }
 
     .nav-links { display: flex; gap: 2.5rem; }
-    @media (max-width: 1000px) { .nav-links { gap: 1.5rem; } }   /* room for five links next to the logo */
+    @media (max-width: 1000px) { .nav-links { gap: 1.5rem; } }   /* room for the links next to Home */
     .nav-links a {
       text-decoration: none;
       color: #444;
@@ -969,9 +979,6 @@
     @media (max-width: 768px) {
       nav { padding: 0 1.25rem; height: 70px; }
       body { padding-top: 70px; }
-      #logo-link { max-width: 70px !important; max-height: 70px !important; overflow: hidden !important; }
-      .logo { width: 70px !important; height: 70px !important; }
-      .logo svg { width: 70px !important; height: 70px !important; }
       .nav-links {
         display: none;
         position: absolute;
@@ -1116,16 +1123,6 @@
     }
     .bottom-nav-item:hover span { transform: translateY(-2px); }
 
-    /* ── AMBIENT BACKGROUND HALFTONE ── */
-    .bg-halftone {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      opacity: 1;
-      transition: opacity 0.6s ease;
-    }
-  
     /* SVGs have no built-in pixel size, so size them in the lightbox (board is ~1.17:1) */
     .lightbox-img[src$=".svg"] { width: min(90vw, 1000px, calc((90vh - 60px) * 1.168)); height: auto; }
 
@@ -1682,68 +1679,104 @@
       .case-study-section > .cs-body, .artworks-section { scroll-margin-top: 70px; }
     }
     [tabindex="-1"]:focus { outline: none; }   /* a section focused by its jump link gets no box around it */
+    /* ── HEADER CARDS: on the fixed black header bar, Home (left, on the content's edge) and the four links
+       are each a small card with an icon after its label; the one you're on is white. ── */
+    .nav-links { gap: 0.5rem; align-items: center; }
+    .nav-home { text-decoration: none; font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase; }
+    .nav-links a, .nav-home {
+      display: inline-flex; align-items: center; gap: 0.6em;
+      padding: 0.7rem 0.95rem;
+      border: 1px solid var(--border);
+      background: var(--black);
+      color: #777;
+      line-height: 1;
+      transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+    }
+    .nav-links a::after { display: none; }
+    .nav-links a:hover, .nav-links a:focus-visible, .nav-home:hover, .nav-home:focus-visible { color: #ddd; border-color: rgba(255,255,255,0.3); }
+    .nav-links a.active, .nav-links a.active:hover, .nav-links a.active:focus-visible { background: #fff; color: #000; border-color: #fff; }
+    .nav-ico { display: inline-flex; flex: none; position: relative; top: -1px; }   /* onto the middle of the capitals */
+    .nav-ico svg { width: 12px; height: 12px; display: block; }   /* Lex's filled icons run edge to edge */
+    /* Resume: pointing at it swaps its icon for the footer's up-right arrow, sliding in the same way */
+    .nav-ico:has(.nav-ico-arrow) { position: relative; }
+    .nav-ico-main { transition: opacity 0.3s ease; }
+    .nav-ico .nav-ico-arrow { position: absolute; inset: 0; opacity: 0; transform: translate(-4px, 2px); transition: opacity 0.3s ease, transform 0.3s ease; }
+    .nav-links a:hover .nav-ico-main, .nav-links a:focus-visible .nav-ico-main { opacity: 0; }
+    .nav-links a:hover .nav-ico-arrow, .nav-links a:focus-visible .nav-ico-arrow { opacity: 1; transform: translate(0, 0); }
+    @media (max-width: 1000px) { .nav-links { gap: 0.4rem; } .nav-links a, .nav-home { padding: 0.65rem 0.75rem; letter-spacing: 0.1em; } }
+    /* phones: the menu button is a card too, and the menu opens as a stack of the same cards under it */
+    @media (max-width: 768px) {
+      nav { padding: 0 0.75rem; }   /* Home and the menu button on the cards' edges */
+      .nav-home { height: 44px; box-sizing: border-box; padding: 0 0.95rem; font-size: 0.8rem; }
+      .nav-hamburger { right: 0.75rem; width: 44px; height: 44px; align-items: center; padding: 0; border: 1px solid var(--border); background: var(--black); }
+      .nav-links { top: calc(100% + 0.25rem); left: auto; right: 0.75rem; min-width: 12.5rem; gap: 0.4rem; align-items: stretch; background: transparent; border: 0; }
+      .nav-links a { justify-content: space-between; padding: 1rem 1.1rem; border: 1px solid var(--border); font-size: 0.8rem; }
+    }
+    /* Portfolio: pointing at it (or tabbing to it) drops down the list of case studies; the one you're on is white */
+    .nav-drop { position: relative; display: flex; }
+    .nav-drop-menu {
+      position: absolute; top: 100%; left: 0; z-index: 2;
+      padding-top: 0.5rem;   /* bridges the gap under the card, so the pointer can move down into the list */
+      visibility: hidden;
+    }
+    .nav-drop:hover .nav-drop-menu, .nav-drop:focus-within .nav-drop-menu { visibility: visible; }
+    /* opening, like CrosswordLeague's match history expand: the box eases open while the rows drop in one
+       by one, top down, each fading in from 10px up (same timing and curve: 40ms in, 30ms apart, 160ms each) */
+    .nav-drop-list { clip-path: inset(0 0 100% 0); }
+    .nav-drop:hover .nav-drop-list, .nav-drop:focus-within .nav-drop-list { clip-path: inset(0); transition: clip-path 0.26s cubic-bezier(.22,1,.36,1); }
+    .nav-drop:hover .nav-drop-list a, .nav-drop:focus-within .nav-drop-list a { animation: nav-drop-row 0.16s cubic-bezier(.22,1,.36,1) var(--d, 40ms) backwards; }
+    .nav-drop-list a:nth-child(2) { --d: 70ms; }
+    .nav-drop-list a:nth-child(3) { --d: 100ms; }
+    .nav-drop-list a:nth-child(4) { --d: 130ms; }
+    .nav-drop-list a:nth-child(5) { --d: 160ms; }
+    @keyframes nav-drop-row { from { opacity: 0; transform: translateY(-10px); } }
+    .nav-drop-list { display: flex; flex-direction: column; min-width: 17rem; background: var(--black); border: 1px solid rgba(255,255,255,0.22); }
+    .nav-links .nav-drop-list a {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem;
+      padding: 0.8rem 1rem; border: 0; border-top: 1px solid var(--border); background: none;
+      font-size: 0.85rem; letter-spacing: 0.01em; text-transform: none; line-height: 1.2; color: #bbb; white-space: nowrap;
+    }
+    .nav-links .nav-drop-list a:first-child { border-top: 0; }
+    .nav-links .nav-drop-list a:hover, .nav-links .nav-drop-list a:focus-visible { color: #fff; background: #111; border-color: var(--border); }
+    .nav-links .nav-drop-list a.is-current { color: #000; background: #fff; }
+    .nav-drop-meta { font-size: 0.7rem; letter-spacing: 0.06em; color: #666; }
+    .nav-drop-list a:hover .nav-drop-meta, .nav-drop-list a:focus-visible .nav-drop-meta { color: #888; }
+    .nav-drop-list a.is-current .nav-drop-meta { color: #555; }
+    @media (prefers-reduced-motion: reduce) {
+      .nav-drop-list, .nav-drop:hover .nav-drop-list, .nav-drop:focus-within .nav-drop-list { clip-path: none; transition: none; }
+      .nav-drop:hover .nav-drop-list a, .nav-drop:focus-within .nav-drop-list a { animation: none; }
+    }
+    .lite .nav-drop-list, .lite .nav-drop:hover .nav-drop-list, .lite .nav-drop:focus-within .nav-drop-list { clip-path: none; transition: none; }
+    .lite .nav-drop:hover .nav-drop-list a, .lite .nav-drop:focus-within .nav-drop-list a { animation: none; }
+    @media (max-width: 768px) { .nav-drop { flex-direction: column; } .nav-drop-menu { display: none; } }
+    /* a small clock before each read time */
+    .read-ico { display: inline-block; width: 0.95em; height: 0.95em; margin-right: 0.35em; vertical-align: -0.1em; }
 </style>
 </head>
 <body>
 
-<canvas id="bgHalftone" class="bg-halftone"></canvas>
 <div class="cursor" id="cur"></div>
 <div class="cursor-ring" id="ring0"></div>
 
 <!-- ── NAV ── -->
 <nav>
-  <a href="/work/" class="logo" id="logo-link" aria-label="Lex Rubin, home" style="position:relative;display:inline-block;width:108px;height:108px;">
-    <svg id="logo-default" style="opacity:1;" width="108" height="108" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 593.83 593.83">
-  <defs><style>.ld-cls-1{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;stroke-width:10px;}</style></defs>
-  <path class="ld-cls-1" d="M206.75,475.25h181.4c18.39,0,33.3-12.59,33.3-28.12v-131.17c0-15.53-14.91-28.12-33.3-28.12h-181.4c-18.39,0-33.3,12.59-33.3,28.12v131.17c0,15.53,14.91,28.12,33.3,28.12Z"/>
-  <path class="ld-cls-1" d="M294.81,415.38h-74.87l76.44-127.54h-16.95l-104.85-131.34c-7.52-9.42-7.01-22.07,1.84-30.64,33.82-32.75,119.97,55.63,119.97,55.63v106.34l42.57,71.02"/>
-  <polyline class="ld-cls-1" points="294.81 475.25 294.81 415.38 294.81 358.86 338.95 358.86"/>
-  <path class="ld-cls-1" d="M297.45,287.84h16.95l104.85-131.34c7.52-9.42,7.01-22.07-1.84-30.64-33.82-32.75-119.97,55.63-119.97,55.63v106.34"/>
-  <line class="ld-cls-1" x1="294.81" y1="415.38" x2="356.43" y2="415.38"/>
-</svg>
-    <svg id="logo-hover" style="opacity:0;position:absolute;top:0;left:0;" width="108" height="108" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 593.83 593.83">
-  <defs>
-    <style>
-      .lh-cls-1 {
-        stroke-width: 13px;
-      }
-
-      .lh-cls-1, .lh-cls-2 {
-        fill: #fff;
-        stroke: #fff;
-        stroke-miterlimit: 10;
-      }
-
-      .lh-cls-3 {
-        fill: none;
-        stroke: #231f20;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        stroke-width: 6px;
-      }
-
-      .lh-cls-2 {
-        stroke-width: 18px;
-      }
-    </style>
-  </defs>
-  <path class="lh-cls-2" d="M388.15,284.82h-67.51l100.96-126.47c8.65-10.83,7.79-25.09-2.09-34.66-33.33-32.27-110.11,41.61-122.6,54.07-12.48-12.46-89.26-86.34-122.59-54.07-9.88,9.57-10.75,23.83-2.09,34.66l100.96,126.47h-66.44c-20.02,0-36.3,13.96-36.3,31.12v131.17c0,17.16,16.28,31.12,36.3,31.12h181.4c20.02,0,36.3-13.96,36.3-31.12v-131.17c0-17.16-16.28-31.12-36.3-31.12ZM300.45,182.71c4.23-4.22,23.62-23.22,46.02-38.87,22.58-15.78,52.86-31.34,68.86-15.84,7.58,7.34,8.23,18.28,1.58,26.61l-103.95,130.21h-12.51v-102.11ZM176.92,154.61c-6.65-8.33-6-19.27,1.58-26.61,15.99-15.49,46.24.04,68.8,15.8,22.41,15.65,41.85,34.68,46.08,38.91v102.11h-12.51l-103.95-130.21ZM291.81,472.23h-85.06c-16.71,0-30.3-11.27-30.3-25.12v-131.17c0-13.85,13.59-25.12,30.3-25.12h84.33l-73.72,123c-.55.93-.57,2.08-.03,3.02.53.94,1.53,1.52,2.61,1.52h71.87v53.87ZM291.81,358.84v53.52h-66.58l71.15-118.7,37.27,62.18h-38.84c-1.66,0-3,1.34-3,3ZM418.45,447.11c0,13.85-13.59,25.12-30.3,25.12h-90.34v-53.87h58.62c1.66,0,3-1.34,3-3s-1.34-3-3-3h-58.62v-50.52h41.13c.07,0,.13-.01.2-.02.1,0,.21-.01.31-.03.1-.02.2-.04.3-.07.09-.03.18-.05.27-.08.1-.05.2-.1.3-.15.05-.03.11-.04.17-.08.02-.01.04-.03.06-.04.09-.06.17-.13.26-.2.07-.05.14-.11.21-.17.07-.07.13-.14.19-.21.06-.08.13-.15.19-.23.05-.08.09-.16.14-.25.05-.08.1-.16.14-.25.04-.09.07-.18.1-.27.03-.09.06-.19.08-.28.02-.09.03-.18.04-.27.02-.11.03-.21.04-.32v-.08c0-.06-.01-.12-.02-.19,0-.11-.01-.21-.03-.32-.02-.1-.04-.19-.07-.29-.02-.09-.05-.18-.08-.27-.04-.11-.09-.21-.15-.3-.02-.06-.04-.12-.07-.17l-39.85-66.48h86.48c16.71,0,30.3,11.27,30.3,25.12v131.17Z"/>
-  <path class="lh-cls-1" d="M291.81,418.36v53.87h-85.06c-16.71,0-30.3-11.27-30.3-25.12v-131.17c0-13.85,13.59-25.12,30.3-25.12h84.33l-73.72,123c-.55.93-.57,2.08-.03,3.02.53.94,1.53,1.52,2.61,1.52h71.87Z"/>
-  <path class="lh-cls-1" d="M418.45,315.94v131.17c0,13.85-13.59,25.12-30.3,25.12h-90.34v-53.87h58.62c1.66,0,3-1.34,3-3s-1.34-3-3-3h-58.62v-50.52h41.13c.07,0,.13-.01.2-.02.1,0,.21-.01.31-.03.1-.02.2-.04.3-.07.09-.03.18-.05.27-.08.1-.05.2-.1.3-.15.05-.03.11-.04.17-.08.02-.01.04-.03.06-.04.09-.06.17-.13.26-.2.07-.05.14-.11.21-.17.07-.07.13-.14.19-.21.06-.08.13-.15.19-.23.05-.08.09-.16.14-.25.05-.08.1-.16.14-.25.04-.09.07-.18.1-.27.03-.09.06-.19.08-.28.02-.09.03-.18.04-.27.02-.11.03-.21.04-.32v-.08c0-.06-.01-.12-.02-.19,0-.11-.01-.21-.03-.32-.02-.1-.04-.19-.07-.29-.02-.09-.05-.18-.08-.27-.04-.11-.09-.21-.15-.3-.02-.06-.04-.12-.07-.17l-39.85-66.48h86.48c16.71,0,30.3,11.27,30.3,25.12Z"/>
-  <path class="lh-cls-1" d="M416.91,154.61l-103.95,130.21h-12.51v-102.11c4.23-4.22,23.62-23.22,46.02-38.87,22.58-15.78,52.86-31.34,68.86-15.84,7.58,7.34,8.23,18.28,1.58,26.61Z"/>
-  <path class="lh-cls-1" d="M293.38,182.71v102.11h-12.51l-103.95-130.21c-6.65-8.33-6-19.27,1.58-26.61,15.99-15.49,46.24.04,68.8,15.8,22.41,15.65,41.85,34.68,46.08,38.91Z"/>
-  <path class="lh-cls-3" d="M206.75,475.23h181.4c18.39,0,33.3-12.59,33.3-28.12v-131.17c0-15.53-14.91-28.12-33.3-28.12h-181.4c-18.39,0-33.3,12.59-33.3,28.12v131.17c0,15.53,14.91,28.12,33.3,28.12Z"/>
-  <path class="lh-cls-3" d="M294.81,415.36h-74.87l76.44-127.54h-16.95l-104.85-131.34c-7.52-9.42-7.01-22.07,1.84-30.64,33.82-32.75,119.97,55.63,119.97,55.63v106.34l42.57,71.02"/>
-  <polyline class="lh-cls-3" points="294.81 475.23 294.81 415.36 294.81 358.84 338.95 358.84"/>
-  <path class="lh-cls-3" d="M297.45,287.82h16.95l104.85-131.34c7.52-9.42,7.01-22.07-1.84-30.64-33.82-32.75-119.97,55.63-119.97,55.63v106.34"/>
-  <line class="lh-cls-3" x1="294.81" y1="415.36" x2="356.43" y2="415.36"/>
-</svg>
-  </a>
+  <a href="/work/" class="nav-home" id="nav-home">Home<span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 6.453l9 8.375v9.172h-6v-6h-6v6h-6v-9.172l9-8.375zm12 5.695l-12-11.148-12 11.133 1.361 1.465 10.639-9.868 10.639 9.883 1.361-1.465z"/></svg></span></a>
   <div class="nav-links" id="nav-links">
-      <a href="/work/" class="active">Portfolio</a>
-      <a href="/work/#artwork">Artwork</a>
-      <a href="/work/#contact">Contact</a>
-      <a href="/Resume.pdf?v=2026-12e" target="_blank">Resume<span class="nav-link-icon" aria-hidden="true"><svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
+      <div class="nav-drop">
+        <a href="/work/" class="active">Portfolio<span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 9v-7h6c1.695 1.942 2.371 3 4 3h12v4h-22zm-1 2l2 11h20l2-11h-24z"/></svg></span></a>
+        <div class="nav-drop-menu">
+          <div class="nav-drop-list" aria-label="Case studies">
+            <a href="/5/" class="is-current" aria-current="page"><span class="nav-drop-name">CrosswordLeague</span><span class="nav-drop-meta">Live product · 2026</span></a>
+            <a href="/4/"><span class="nav-drop-name">UC Berkeley dam research</span><span class="nav-drop-meta">Research · 2025</span></a>
+            <a href="/1/"><span class="nav-drop-name">PyxMagic</span><span class="nav-drop-meta">Freelance · 2024</span></a>
+            <a href="/2/"><span class="nav-drop-name">Arctic Zoo &amp; Aquarium</span><span class="nav-drop-meta">Class project · 2024</span></a>
+            <a href="/3/"><span class="nav-drop-name">Apple Watch face</span><span class="nav-drop-meta">Class project · 2024</span></a>
+          </div>
+        </div>
+      </div>
+      <a href="/work/#artwork">Artwork<span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 21.832c4.587.38 2.944-4.493 7.188-4.538l1.838 1.534c.458 5.538-6.315 6.773-9.026 3.004zm14.065-7.115c1.427-2.239 5.847-9.749 5.847-9.749.352-.623-.43-1.273-.976-.813 0 0-6.572 5.714-8.511 7.525-1.532 1.432-1.539 2.086-2.035 4.447l1.68 1.4c2.227-.915 2.868-1.039 3.995-2.81zm-11.999 3.876c.666-1.134 1.748-2.977 4.447-3.262.434-2.087.607-3.3 2.547-5.112 1.373-1.282 4.938-4.409 7.021-6.229-1-2.208-4.141-4.023-8.178-3.99-6.624.055-11.956 5.465-11.903 12.092.023 2.911 1.081 5.571 2.82 7.635 1.618.429 2.376.348 3.246-1.134zm6.952-15.835c1.102-.006 2.005.881 2.016 1.983.004 1.103-.882 2.009-1.986 2.016-1.105.009-2.008-.88-2.014-1.984-.013-1.106.876-2.006 1.984-2.015zm-5.997 2.001c1.102-.01 2.008.877 2.012 1.983.012 1.106-.88 2.005-1.98 2.016-1.106.007-2.009-.881-2.016-1.988-.009-1.103.877-2.004 1.984-2.011zm-2.003 5.998c1.106-.007 2.01.882 2.016 1.985.01 1.104-.88 2.008-1.986 2.015-1.105.008-2.005-.88-2.011-1.985-.011-1.105.879-2.004 1.981-2.015zm10.031 8.532c.021 2.239-.882 3.718-1.682 4.587l-.046.044c5.255-.591 9.062-4.304 6.266-7.889-1.373 2.047-2.534 2.442-4.538 3.258z"/></svg></span></a>
+      <a href="/work/#contact">Contact<span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12.713l-11.985-9.713h23.97l-11.985 9.713zm0 2.574l-12-9.725v15.438h24v-15.438l-12 9.725z"/></svg></span></a>
+      <a href="/Resume.pdf?v=2026-12e" target="_blank">Resume<span class="nav-ico" aria-hidden="true"><svg class="nav-ico-main" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"><path d="M22 0h-20v24h14l6-6v-18zm-6 18h4.36l-4.36 4.385v-4.385zm-3 1h-8v1h8v-1zm0-3h-8v1h8v-1zm6-2v-1h-14v1h14zm-7.059-4.968c-1.147-.265-2.214-.497-1.697-1.473 1.573-2.97.417-4.559-1.244-4.559-1.694 0-2.821 1.65-1.244 4.559.532.982-.575 1.214-1.697 1.473-1.024.237-1.062.745-1.059 1.635l.001.333h7.997l.001-.323c.004-.896-.03-1.407-1.058-1.645zm7.059.968h-4v1h4v-1zm0-2v-1h-4v1h4zm0-4h-4v1h4v-1z"/></svg><svg class="nav-ico-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
   </div>
   <button class="nav-hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
 </nav>
@@ -1824,7 +1857,7 @@
             </div>
           </div>
           <div class="cs-toc" role="navigation" aria-label="Sections of this case study">
-            <div class="cs-toc-head"><div class="cs-client-title">In this case study</div><span class="cs-toc-time">12 min read</span></div>
+            <div class="cs-toc-head"><div class="cs-client-title">In this case study</div><span class="cs-toc-time"><svg class="read-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 14c0 5.523-4.478 10-10 10s-10-4.477-10-10 4.478-10 10-10 10 4.477 10 10zm-2 0c0-4.411-3.589-8-8-8s-8 3.589-8 8 3.589 8 8 8 8-3.589 8-8zm-6-11.819v-2.181h-4v2.181c1.408-.238 2.562-.243 4 0zm6.679 3.554l1.321-1.321-1.414-1.414-1.407 1.407c.536.402 1.038.844 1.5 1.328zm-8.679 2.265v6h6c0-3.309-2.691-6-6-6z"/></svg>12 min read</span></div>
             <ol class="cs-toc-list">
               <li><a href="#the-problem"><span class="cs-toc-num">002</span>The Problem</a></li>
               <li><a href="#my-role"><span class="cs-toc-num">003</span>My Role</a></li>
@@ -1976,7 +2009,7 @@
         </div>
         <div class="cs-process-group">
           <div class="cs-h">Reasons to come back</div>
-          <p class="cs-text">Solving earns XP. Levels unlock cosmetic rewards for your profile, and weekly challenges add goals. The Gauntlet is a 100-level path that climbs from easy minis to hard full-size puzzles, with a reward based on how few you skip.</p>
+          <p class="cs-text">Finishing games, achievements and weekly challenges earn XP. Levels unlock cosmetic rewards for your profile, and weekly challenges add goals. The Gauntlet is a 100-level path that climbs from easy minis to hard full-size puzzles, with a reward based on how few you skip.</p>
           <p class="cs-text">Nine levels have puzzles so far. I wrote eight of them from scratch and lightly edited the ninth, a puzzle by someone new to making crosswords.</p>
           <img class="cs-process-img is-zoomable" src="now-gauntlet.webp" alt="The Gauntlet: a winding path of numbered level tiles, level 1 highlighted with the player&rsquo;s avatar above it, and Skip and Play buttons">
         </div>
@@ -2291,26 +2324,6 @@
 
   // ── LIGHTBOX ──
 
-  // ── LOGO HOVER SWAP ──
-  const logoLink    = document.getElementById('logo-link');
-  const logoDefault = document.getElementById('logo-default');
-  const logoHover   = document.getElementById('logo-hover');
-  logoLink.addEventListener('mouseenter', () => {
-    logoDefault.style.opacity = '0';
-    logoHover.style.opacity   = '1';
-  });
-  logoLink.addEventListener('mouseleave', () => {
-    logoDefault.style.opacity = '1';
-    logoHover.style.opacity   = '0';
-  });
-  logoLink.addEventListener('touchstart', function(e) {
-    if (window.matchMedia('(pointer: coarse)').matches && logoHover.style.opacity !== '1') {
-      e.preventDefault();
-      logoDefault.style.opacity = '0';
-      logoHover.style.opacity   = '1';
-      setTimeout(() => { window.location.href = logoLink.href; }, 350);
-    }
-  });
 
 
   // ── CUSTOM CURSOR ──
@@ -2434,208 +2447,13 @@
       });
     })();
 
-    // ── AMBIENT BACKGROUND HALFTONE: slow random spirals, drawn by dot swell ──
-    (function () {
-      const cv = document.getElementById('bgHalftone');
-      if (!cv) return;
-      const ctx = cv.getContext('2d');
-      const SPACING = 12, BASE_R = 1, MAX_R = 2.8;      // the background grid; spirals only resize these dots
-      // phones (and reduced motion) get the still dot grid only: no spirals, no scroll wind
-      const calm = window.lrLite || window.matchMedia && matchMedia('(prefers-reduced-motion: reduce), (max-width: 768px), (hover: none)').matches;
-      let dots = [], W = 0, H = 0, raf = null, cols = 0, rows = 0, hot = new Set();
-
-      function build() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);   // 3x phones draw at 2x: the faint dots look the same, and a full-screen 3x canvas redrawn each frame was most of the scroll cost
-        W = window.innerWidth; H = window.innerHeight;
-        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-        cv.style.width = W + 'px'; cv.style.height = H + 'px';
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        dots = []; hot = new Set();
-        cols = Math.ceil((W - SPACING / 2) / SPACING); rows = Math.ceil((H - SPACING / 2) / SPACING);
-        for (let ix = 0; ix < cols; ix++)
-          for (let iy = 0; iy < rows; iy++) dots.push({ x: SPACING / 2 + ix * SPACING, y: SPACING / 2 + iy * SPACING, r: BASE_R });
-        // the resting grid is drawn once; frames only redraw the cells of dots that change
-        const bp = new Path2D();
-        for (const d of dots) { bp.moveTo(d.x + BASE_R, d.y); bp.arc(d.x, d.y, BASE_R, 0, Math.PI * 2); }
-        ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fill(bp);
-        spirals = [];
-        const now = performance.now();
-        slots = [now, now, now];   // all three start immediately (already partway in, see spawn)
-        firstRun = true;
-      }
-
-      // Three spirals always running: one fixed in each half, plus a third that picks a
-      // random half each time it starts (so the split is always 2 and 1). From a random point, a
-      // head travels outward along a tight Archimedean coil, swelling the dots it passes;
-      // dots behind it shrink back gradually to draw the tail, which drains into the end.
-      // When a spiral finishes, the next one in that half starts
-      // straight away (in the same slot) while the old tail is still draining.
-      let spirals = [], slots = [], firstRun = true;
-      const TAIL = 420, REACH = 13, SAMPLES = 90, RAMP_IN = 0.06, RAMP_OUT = 0.25;
-      // Scroll wind: scrolling blows the spirals the opposite way (up when scrolling down, down when
-      // scrolling up). A gust builds quickly, stretches each coil (its far side is pushed harder,
-      // with a slight sideways ripple) and, once the scrolling stops, slowly glides them back.
-      const GUST_GAIN = 70,        // push (px) per px/ms of scroll speed
-            GUST_MAX = 160,        // strongest push (px)
-            GUST_IN = 350,         // ms for a gust to build
-            GUST_OUT = 1000,       // ms for the spirals to glide back once it eases
-            GUST_STRETCH = 0.55,   // how much more the leading side of a coil is pushed
-            GUST_RIPPLE = 0.18;    // sideways ripple, as a share of the push
-      let wind = 0, windV = 0, windScroll = window.scrollY, windT = null, sy = window.scrollY;
-      addEventListener('scroll', () => { sy = window.scrollY; }, { passive: true });   // read here, not per frame (that forced a style update)
-      function blow(now) {
-        const dt = windT === null ? 16 : Math.max(1, Math.min(now - windT, 100)); windT = now;   // never 0: two frames can share a timestamp
-        const v = (sy - windScroll) / dt; windScroll = sy;
-        windV += (v - windV) * (1 - Math.exp(-dt / 120));
-        const target = Math.max(-GUST_MAX, Math.min(GUST_MAX, -windV * GUST_GAIN));   // against the scroll
-        const building = Math.abs(target) > Math.abs(wind) && target * wind >= 0;
-        wind += (target - wind) * (1 - Math.exp(-dt / (building ? GUST_IN : GUST_OUT)));
-        if (!isFinite(wind) || !isFinite(windV)) wind = windV = 0;
-        if (Math.abs(wind) < 0.05 && !target) wind = 0;
-      }
-      const CARDS = 'nav, footer, .hero, .artwork-hero, .case-study-section, .artworks-section, .section-arrows, .portfolio-grid, .gallery-section, .content-col, .skills-section, .skill-tickers, .testimonials-section, .contact-section';
-
-      // Glide: a quick sine ramp up (so it gets going right away), a long even cruise, then a
-      // gentle ramp down. Top speed stays close to the average, so the head never rushes on
-      // the wide outer rings.
-      function glide(t) {
-        const a = RAMP_IN, b = RAMP_OUT, A = 1 - a / 2 - b / 2;
-        const ramp = (u, r) => u / 2 - r / (2 * Math.PI) * Math.sin(Math.PI * u / r);
-        const s = t < a ? ramp(t, a) : t > 1 - b ? A - ramp(1 - t, b) : a / 2 + (t - a);
-        return s / A;
-      }
-
-      function spawn(now, slot) {
-        const side = slot < 2 ? slot : (Math.random() < 0.5 ? 0 : 1);
-        const turns = 6 + Math.random() * 2, rMax = Math.min(W, H) * (0.17 + Math.random() * 0.07);
-        const thMax = turns * Math.PI * 2, b = rMax / thMax;
-        // random spot in this half, preferring the visible margins (cards cover the middle)
-        // and keeping clear of the other spirals so the coils do not overlap
-        let cx = 0, cy = 0, best = -Infinity;
-        for (let tries = 0; tries < 40; tries++) {
-          const x = W * (side ? 0.5 + Math.random() * 0.46 : 0.04 + Math.random() * 0.46);
-          const y = H * (0.1 + Math.random() * 0.8);
-          const el = document.elementFromPoint(x, y);
-          let gap = Infinity;
-          for (const o of spirals) if (!o.done) gap = Math.min(gap, Math.hypot(x - o.cx, y - o.cy) - (rMax + o.rMax));
-          const score = (el && el.closest(CARDS) ? -400 : 0) + Math.min(gap, 200);
-          if (score > best) { best = score; cx = x; cy = y; }
-          if (score >= 200) break;
-        }
-        const sp = { slot, side, rMax, cx, cy, b, rot: Math.random() * Math.PI * 2, dir: Math.random() < 0.5 ? 1 : -1,
-                     gust: 0.75 + Math.random() * 0.5,   // each spiral catches the wind a little differently
-                     len: b * thMax * thMax / 2, start: now, dur: 32000 + Math.random() * 16000, done: false,
-                     x0: cx - rMax - REACH, x1: cx + rMax + REACH, y0: cy - rMax - REACH, y1: cy + rMax + REACH,
-                     trail: null };
-        // on page load, start each spiral already partway through so there is motion at once
-        if (firstRun) sp.start = now - sp.dur * [0.12, 0.38, 0.62][slot] * (0.8 + Math.random() * 0.4);
-        spirals.push(sp);
-      }
-      // point at arc length s along the spiral (arc length of r = b*th is ~ b*th^2/2)
-      function at(sp, s) {
-        const th = Math.sqrt(2 * Math.max(s, 0) / sp.b), r = sp.b * th, a = sp.rot + sp.dir * th;
-        return [sp.cx + r * Math.cos(a), sp.cy + r * Math.sin(a)];
-      }
-      // 0..1 swell at a point from a trail [x, y, weight, ...]
-      function swell(trail, x, y) {
-        let k = 0;
-        for (let j = 0; j < trail.length; j += 3) {
-          const ex = x - trail[j], ey = y - trail[j + 1];
-          if (ex > REACH || ex < -REACH || ey > REACH || ey < -REACH) continue;
-          const u = 1 - Math.sqrt(ex * ex + ey * ey) / REACH;
-          if (u > 0) { const v = trail[j + 2] * u * u * (3 - 2 * u); if (v > k) k = v; }
-        }
-        return k;
-      }
-
-      function frame(now) {
-        raf = null;
-        if (firstRun && spirals.length >= 3) firstRun = false;
-        if (!calm) blow(now);
-        if (!calm) for (let slot = 0; slot < 3; slot++)
-          if (now >= slots[slot] && !spirals.some(sp => sp.slot === slot && !sp.done)) { spawn(now, slot); slots[slot] = Infinity; }
-
-        for (const sp of spirals) {
-          sp.trail = null;
-          if (sp.done) continue;
-          const t = (now - sp.start) / sp.dur;
-          if (t >= 1) { sp.done = true; slots[sp.slot] = now; continue; }   // next one in this slot starts right away
-          // head runs past the end by one tail length, so the tail drains into the finish
-          const head = (sp.len + TAIL) * glide(t);
-          const trail = [], push = wind * sp.gust;
-          let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-          for (let i = 0; i <= SAMPLES; i++) {
-            const s = head - TAIL * (i / SAMPLES);
-            if (s < 0 || s > sp.len) continue;
-            const w = Math.pow(1 - i / SAMPLES, 1.6);       // full at the head, fading down the tail
-            let [px, py] = at(sp, s);
-            if (push) {
-              // -1 on the side the wind comes from, +1 on the side it blows toward
-              const rel = (py - sp.cy) / sp.rMax * Math.sign(push);
-              px += push * GUST_RIPPLE * Math.sin(rel * 2.4 + sp.rot);
-              py += push * (1 + GUST_STRETCH * rel);
-            }
-            trail.push(px, py, w);
-            if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
-          }
-          sp.trail = trail;
-          // dots to redraw: around the trail as it's drawn now (dots it left keep shrinking back via hot)
-          sp.x0 = x0 - REACH; sp.x1 = x1 + REACH; sp.y0 = y0 - REACH; sp.y1 = y1 + REACH;
-        }
-
-        // Only dots inside an active spiral, or still shrinking back, are redrawn: each one's
-        // cell is cleared and the dot drawn again at its new size (the rest of the canvas is
-        // left as it is, so a frame touches a few hundred small cells, not the whole screen).
-        const touch = new Set(hot);
-        for (const sp of spirals) {
-          if (!sp.trail) continue;
-          const ix0 = Math.max(0, Math.floor((sp.x0 - SPACING / 2) / SPACING)), ix1 = Math.min(cols - 1, Math.ceil((sp.x1 - SPACING / 2) / SPACING));
-          const iy0 = Math.max(0, Math.floor((sp.y0 - SPACING / 2) / SPACING)), iy1 = Math.min(rows - 1, Math.ceil((sp.y1 - SPACING / 2) / SPACING));
-          for (let ix = ix0; ix <= ix1; ix++) for (let iy = iy0; iy <= iy1; iy++) touch.add(ix * rows + iy);
-        }
-        const path = new Path2D(), next = new Set(), half = SPACING / 2;
-        for (const i of touch) {
-          const d = dots[i];
-          let k = 0;
-          for (const sp of spirals)
-            if (sp.trail && d.x >= sp.x0 && d.x <= sp.x1 && d.y >= sp.y0 && d.y <= sp.y1) k = Math.max(k, swell(sp.trail, d.x, d.y));
-          const target = BASE_R + (MAX_R - BASE_R) * k;
-          const was = d.r;
-          d.r += (target - d.r) * 0.08;   // eases in and back slowly, which draws the tails
-          if (Math.abs(d.r - BASE_R) < 0.02) d.r = BASE_R;   // back at rest: drawn once more at the base size, then left alone
-          else next.add(i);
-          if (d.r === was) continue;   // unchanged (e.g. a resting dot inside a spiral's box): already drawn
-          ctx.clearRect(d.x - half, d.y - half, SPACING, SPACING);
-          path.moveTo(d.x + d.r, d.y);
-          path.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-        }
-        hot = next;
-        ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fill(path);   // same faintness at every size
-        spirals = spirals.filter(sp => !sp.done);
-
-        if (document.visibilityState !== 'hidden' && (!calm || hot.size)) raf = requestAnimationFrame(frame);
-      }
-
-
-      function wake() {
-        if (raf === null && document.visibilityState !== 'hidden') raf = requestAnimationFrame(frame);
-      }
-
-      build();
-      wake();
-      window.addEventListener('resize', () => { build(); wake(); });
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') { if (raf !== null) cancelAnimationFrame(raf); raf = null; }
-        else wake();
-      });
-    })();
   </script>
   <script>
     // ── OVERSCROLL: header and footer stay on the screen's edges ──
     // A phone's bounce past the very top or bottom pulls the page away from the screen edge. The header
     // is fixed, so it stays put on its own. While the page is pulled past its end, the footer is pinned
     // to the bottom of the screen and an empty slot holds its place, so the gap opens above the footer
-    // and shows the dot background, the same as the gap under the header at the top.
+    // and shows the page background, the same as the gap under the header at the top.
     (function () {
       var foot = document.querySelector('footer');
       if (!foot) return;
