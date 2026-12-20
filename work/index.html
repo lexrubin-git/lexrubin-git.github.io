@@ -1515,8 +1515,6 @@
       z-index: 1001;
     }
     .lightbox-nav:hover { background: rgba(0,0,0,0.8); border-color: rgba(255,255,255,0.35); opacity: 1; }
-    .lightbox-prev { left: 24px; }
-    .lightbox-next { right: 24px; }
 
     /* ── ARTWORK SECTION — MOBILE ── */
     @media (max-width: 768px) {
@@ -1537,9 +1535,6 @@
       .gallery-category-label { font-size: 0.6rem; letter-spacing: 0.2em; }
       .gallery-nav-btn { width: 38px; height: 64px; font-size: 0.9rem; }
 
-      .lightbox-nav { width: 38px; height: 88px; font-size: 1.1rem; }
-      .lightbox-prev { left: 10px; }
-      .lightbox-next { right: 10px; }
     }
 
     /* ── AMBIENT BACKGROUND HALFTONE ── */
@@ -1627,6 +1622,27 @@
       /* up-right "opens elsewhere" arrow: drawn, so phones don't swap in the emoji */
     .ur-arrow { display: inline-block; width: 0.78em; height: 0.78em; vertical-align: -0.04em; }
   
+    /* ── LIGHTBOX ARROWS: pinned in one spot, never over the picture ──
+       Desktop: at the sides of the screen, in the same place for every picture (24px in from the edges,
+       at most 720px either side of the centre on wide screens), and every picture stays narrow enough to
+       clear them. Phones: one row with the close button at the bottom of the screen; the picture has the
+       space above it. */
+    .lightbox { --lb-ax: max(24px, calc(50vw - 720px)); }
+    .lightbox .lb-g-btn, .lightbox .lightbox-prev, .lightbox .lightbox-next { position: fixed; top: 50%; bottom: auto; transform: translateY(-50%); }
+    .lightbox .lb-g-prev, .lightbox .lightbox-prev { left: var(--lb-ax); right: auto; }
+    .lightbox .lb-g-next, .lightbox .lightbox-next { right: var(--lb-ax); left: auto; }
+    .lightbox .lightbox-img { max-width: calc(100vw - 2 * (var(--lb-ax) + 56px + 24px)); }
+    @media (max-width: 768px) {
+      .lightbox { --lb-cw: min(240px, calc(100vw - 160px)); --lb-bot: calc(16px + env(safe-area-inset-bottom, 0px)); padding-bottom: calc(var(--lb-bot) + 60px); }
+      .lightbox .lightbox-close { position: fixed; left: 50%; bottom: var(--lb-bot); transform: translateX(-50%); width: var(--lb-cw); max-width: none; height: 44px; margin: 0; }
+      .lightbox .lb-g-btn, .lightbox .lightbox-prev, .lightbox .lightbox-next { top: auto; bottom: var(--lb-bot); transform: none; width: 56px; height: 44px; font-size: 1.2rem; }
+      .lightbox .lb-g-prev, .lightbox .lightbox-prev { left: calc(50vw - var(--lb-cw) / 2 - 64px); }
+      .lightbox .lb-g-next, .lightbox .lightbox-next { right: calc(50vw - var(--lb-cw) / 2 - 64px); }
+      .lightbox .lightbox-img { max-width: calc(100vw - 32px); max-height: calc(100vh - 140px); max-height: calc(100dvh - 140px); }
+      .lightbox.lb-set .lightbox-img { max-height: calc(100vh - 186px); max-height: calc(100dvh - 186px); }
+    }
+    .lightbox .lightbox-stage, .lightbox .lightbox-content { max-width: none; }
+    @media (max-width: 768px) { .lightbox .lightbox-img { max-height: calc(100vh - 176px); max-height: calc(100dvh - 176px); } }
     /* a closed lightbox never catches clicks (the global a, button rule would otherwise leave its buttons live) */
     .lightbox:not(.open), .lightbox:not(.open) * { pointer-events: none !important; }
   

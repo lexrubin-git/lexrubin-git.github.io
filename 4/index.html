@@ -1009,7 +1009,7 @@
 
     /* ── SLIDESHOW ── */
     .lightbox-arrow {
-      position: absolute;
+      position: fixed;
       top: 50%;
       transform: translateY(-50%);
       width: 56px;
@@ -1031,14 +1031,6 @@
     .lightbox-arrow:hover { background: rgba(0,0,0,0.8); border-color: rgba(255,255,255,0.35); opacity: 1; }
     /* SVGs have no built-in pixel size, so give them one in the lightbox */
     .lightbox-img[src$=".svg"] { width: min(90vw, 1100px, calc((90vh - 60px) * 1.68)); }
-    /* same spot as the home page: 24px inside a centered 1000px stage */
-    .lightbox-arrow.lightbox-prev { left: calc(50% - min(500px, 50%) + 24px); }
-    .lightbox-arrow.lightbox-next { right: calc(50% - min(500px, 50%) + 24px); }
-    @media (max-width: 768px) {
-      .lightbox-arrow { width: 38px; height: 88px; font-size: 1.1rem; }
-      .lightbox-arrow.lightbox-prev { left: 10px; }
-      .lightbox-arrow.lightbox-next { right: 10px; }
-    }
     .lightbox-arrow.visible { display: flex; }
 
     .slideshow-card { overflow: hidden; }
@@ -1367,7 +1359,7 @@
   
     /* ── GALLERY LIGHTBOX ARROWS (same look as the home page artwork lightbox) ── */
     .lightbox .lb-g-btn {
-      position: absolute; top: 50%; transform: translateY(-50%);
+      position: fixed; top: 50%; transform: translateY(-50%);
       width: 56px; height: 140px; border-radius: 3px;
       border: 1px solid rgba(255,255,255,0.18); background: rgba(0,0,0,0.55);
       color: var(--white); font-size: 1.4rem; font-family: 'Inter', sans-serif;
@@ -1377,13 +1369,6 @@
     }
     .lightbox.lb-gallery .lb-g-btn { display: flex; }
     .lightbox .lb-g-btn:hover { background: rgba(0,0,0,0.8); border-color: rgba(255,255,255,0.35); opacity: 1; }
-    .lightbox .lb-g-prev { left: calc(50% - min(500px, 50%) + 24px); }
-    .lightbox .lb-g-next { right: calc(50% - min(500px, 50%) + 24px); }
-    @media (max-width: 768px) {
-      .lightbox .lb-g-btn { width: 38px; height: 88px; font-size: 1.1rem; }
-      .lightbox .lb-g-prev { left: 10px; }
-      .lightbox .lb-g-next { right: 10px; }
-    }
   
     /* picture sets (steps in a row, before/after pairs, the lobby months): the gallery's arrows, plus a
        label saying which one is showing. No wrapping: the first has no back arrow, the last no forward */
@@ -1399,6 +1384,25 @@
     .lightbox.lb-set .lb-s-count { display: block; }
     .lightbox.lb-set .lightbox-img { max-height: calc(90vh - 106px); }
 
+    /* ── LIGHTBOX ARROWS: pinned in one spot, never over the picture ──
+       Desktop: at the sides of the screen, in the same place for every picture (24px in from the edges,
+       at most 720px either side of the centre on wide screens), and every picture stays narrow enough to
+       clear them. Phones: one row with the close button at the bottom of the screen; the picture has the
+       space above it. */
+    .lightbox { --lb-ax: max(24px, calc(50vw - 720px)); }
+    .lightbox .lb-g-btn, .lightbox .lightbox-prev, .lightbox .lightbox-next { position: fixed; top: 50%; bottom: auto; transform: translateY(-50%); }
+    .lightbox .lb-g-prev, .lightbox .lightbox-prev { left: var(--lb-ax); right: auto; }
+    .lightbox .lb-g-next, .lightbox .lightbox-next { right: var(--lb-ax); left: auto; }
+    .lightbox .lightbox-img { max-width: calc(100vw - 2 * (var(--lb-ax) + 56px + 24px)); }
+    @media (max-width: 768px) {
+      .lightbox { --lb-cw: min(240px, calc(100vw - 160px)); --lb-bot: calc(16px + env(safe-area-inset-bottom, 0px)); padding-bottom: calc(var(--lb-bot) + 60px); }
+      .lightbox .lightbox-close { position: fixed; left: 50%; bottom: var(--lb-bot); transform: translateX(-50%); width: var(--lb-cw); max-width: none; height: 44px; margin: 0; }
+      .lightbox .lb-g-btn, .lightbox .lightbox-prev, .lightbox .lightbox-next { top: auto; bottom: var(--lb-bot); transform: none; width: 56px; height: 44px; font-size: 1.2rem; }
+      .lightbox .lb-g-prev, .lightbox .lightbox-prev { left: calc(50vw - var(--lb-cw) / 2 - 64px); }
+      .lightbox .lb-g-next, .lightbox .lightbox-next { right: calc(50vw - var(--lb-cw) / 2 - 64px); }
+      .lightbox .lightbox-img { max-width: calc(100vw - 32px); max-height: calc(100vh - 140px); max-height: calc(100dvh - 140px); }
+      .lightbox.lb-set .lightbox-img { max-height: calc(100vh - 186px); max-height: calc(100dvh - 186px); }
+    }
     /* a closed lightbox never catches clicks (the global a, button rule would otherwise leave its buttons live) */
     .lightbox:not(.open), .lightbox:not(.open) * { pointer-events: none !important; }
       /* ── HERO LAYOUT: title + description side by side (the description is sized to match the

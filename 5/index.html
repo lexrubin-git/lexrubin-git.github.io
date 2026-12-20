@@ -1305,7 +1305,7 @@
   
     /* ── GALLERY LIGHTBOX ARROWS (same look as the home page artwork lightbox) ── */
     .lightbox .lb-g-btn {
-      position: absolute; top: 50%; transform: translateY(-50%);
+      position: fixed; top: 50%; transform: translateY(-50%);
       width: 56px; height: 140px; border-radius: 3px;
       border: 1px solid rgba(255,255,255,0.18); background: rgba(0,0,0,0.55);
       color: var(--white); font-size: 1.4rem; font-family: 'Inter', sans-serif;
@@ -1315,13 +1315,6 @@
     }
     .lightbox.lb-gallery .lb-g-btn { display: flex; }
     .lightbox .lb-g-btn:hover { background: rgba(0,0,0,0.8); border-color: rgba(255,255,255,0.35); opacity: 1; }
-    .lightbox .lb-g-prev { left: calc(50% - min(500px, 50%) + 24px); }
-    .lightbox .lb-g-next { right: calc(50% - min(500px, 50%) + 24px); }
-    @media (max-width: 768px) {
-      .lightbox .lb-g-btn { width: 38px; height: 88px; font-size: 1.1rem; }
-      .lightbox .lb-g-prev { left: 10px; }
-      .lightbox .lb-g-next { right: 10px; }
-    }
   
     /* picture sets (steps in a row, before/after pairs, the lobby months): the gallery's arrows, plus a
        label saying which one is showing. No wrapping: the first has no back arrow, the last no forward */
@@ -1337,6 +1330,25 @@
     .lightbox.lb-set .lb-s-count { display: block; }
     .lightbox.lb-set .lightbox-img { max-height: calc(90vh - 106px); }
 
+    /* ── LIGHTBOX ARROWS: pinned in one spot, never over the picture ──
+       Desktop: at the sides of the screen, in the same place for every picture (24px in from the edges,
+       at most 720px either side of the centre on wide screens), and every picture stays narrow enough to
+       clear them. Phones: one row with the close button at the bottom of the screen; the picture has the
+       space above it. */
+    .lightbox { --lb-ax: max(24px, calc(50vw - 720px)); }
+    .lightbox .lb-g-btn, .lightbox .lightbox-prev, .lightbox .lightbox-next { position: fixed; top: 50%; bottom: auto; transform: translateY(-50%); }
+    .lightbox .lb-g-prev, .lightbox .lightbox-prev { left: var(--lb-ax); right: auto; }
+    .lightbox .lb-g-next, .lightbox .lightbox-next { right: var(--lb-ax); left: auto; }
+    .lightbox .lightbox-img { max-width: calc(100vw - 2 * (var(--lb-ax) + 56px + 24px)); }
+    @media (max-width: 768px) {
+      .lightbox { --lb-cw: min(240px, calc(100vw - 160px)); --lb-bot: calc(16px + env(safe-area-inset-bottom, 0px)); padding-bottom: calc(var(--lb-bot) + 60px); }
+      .lightbox .lightbox-close { position: fixed; left: 50%; bottom: var(--lb-bot); transform: translateX(-50%); width: var(--lb-cw); max-width: none; height: 44px; margin: 0; }
+      .lightbox .lb-g-btn, .lightbox .lightbox-prev, .lightbox .lightbox-next { top: auto; bottom: var(--lb-bot); transform: none; width: 56px; height: 44px; font-size: 1.2rem; }
+      .lightbox .lb-g-prev, .lightbox .lightbox-prev { left: calc(50vw - var(--lb-cw) / 2 - 64px); }
+      .lightbox .lb-g-next, .lightbox .lightbox-next { right: calc(50vw - var(--lb-cw) / 2 - 64px); }
+      .lightbox .lightbox-img { max-width: calc(100vw - 32px); max-height: calc(100vh - 140px); max-height: calc(100dvh - 140px); }
+      .lightbox.lb-set .lightbox-img { max-height: calc(100vh - 186px); max-height: calc(100dvh - 186px); }
+    }
     /* a closed lightbox never catches clicks (the global a, button rule would otherwise leave its buttons live) */
     .lightbox:not(.open), .lightbox:not(.open) * { pointer-events: none !important; }
       /* ── HERO LAYOUT: title + description side by side (the description is sized to match the
@@ -1440,7 +1452,7 @@
     .cs-brief-value.is-small { font-size: 0.95rem; }
     .cs-h { font-size: 1.05rem; text-transform: uppercase; color: #ccc; font-weight: 400; margin-bottom: 0.75rem; }
     .cs-note { font-size: 0.78rem; line-height: 1.7; color: #8a8a8a; margin-top: 0.85rem; }
-    .cs-note + .cs-text, .cs-process-img + .cs-list { margin-top: 1.25rem; }
+    .cs-note + .cs-text, .cs-process-img + .cs-list, .cs-process-img + .cs-text { margin-top: 1.25rem; }
 
     /* The card deck tips cards back in 3D while they wait below the screen. On a page this long the
        tall cards' tipped lower halves were counted as page length (about 5000px past the footer),
@@ -1730,7 +1742,7 @@
         <span class="hero-tag">UI/UX</span>
         <span class="hero-tag">Game Design</span>
       </div>
-      <div class="hero-tools"><strong>Tools used:</strong> Photoshop, Claude</div>
+      <div class="hero-tools"><strong>Tools used:</strong> Photoshop, Illustrator, Claude</div>
       <div class="hero-type">Personal Project</div>
     </div>
     <p class="hero-skip"><a class="hero-live" href="https://crosswordleague.com" target="_blank" rel="noopener">Play it at crosswordleague.com <svg class="ur-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></p>
@@ -1785,7 +1797,7 @@
           <div class="cs-mockup-row">
             <div class="cs-mockup-text">
               <div class="cs-live-line"><a class="cs-mockup-link" href="https://crosswordleague.com" target="_blank" rel="noopener">Play it live <span class="cs-mockup-arrow">----&gt;</span></a><a class="cs-live-url" href="https://crosswordleague.com" target="_blank" rel="noopener">crosswordleague.com</a></div>
-              <p class="cs-mockup-sub">*No sign-up, works on desktop and phone.</p>
+              <p class="cs-mockup-sub">*No sign-up, works on desktop and phone. The game is in active development, so it may look a little different from these December 2026 screenshots.</p>
             </div>
           </div>
         </div>
@@ -1799,7 +1811,7 @@
       </div>
       <div class="cs-col-content">
         <div class="cs-process-group">
-          <p class="cs-text">Crosswords started as a solo habit, but plenty of people like solving with someone: a partner reading clues out loud, friends on a call. Online, there was nowhere good to do it. Down for a Cross, the site a lot of groups used, has shut down. Most of what&rsquo;s left is either a bare-bones page where you can&rsquo;t feel anyone else is there, or a phone app full of ads, weak puzzles and paywalls.</p>
+          <p class="cs-text">Crosswords have always been a solo activity, but plenty of people like solving with someone: a partner reading clues out loud, friends on a call. Online, there was nowhere good to do it. Down for a Cross, the site a lot of groups used, has shut down. Most of what&rsquo;s left is either a bare-bones page where you can&rsquo;t feel anyone else is there, or a phone app full of ads, weak puzzles and paywalls.</p>
           <div class="cs-client">
             <div class="cs-client-title">Who it&rsquo;s for</div>
             <p class="cs-text">Friends who want to spend time together over a puzzle. Most crossword players I know are laid back: they want to work together and talk, not race. Some also want a challenge and something to work toward.</p>
@@ -1819,7 +1831,7 @@
       </div>
       <div class="cs-col-content">
         <div class="cs-process-group">
-          <p class="cs-text">I designed every screen, the badges, the home-screen animation and the visual system, and I decided what got built. I don&rsquo;t write code. Claude wrote it from my direction, and this is how I kept the design mine:</p>
+          <p class="cs-text">I designed every screen, the badges, the home-screen animation and the visual system, and I decided what got built. I&rsquo;m new to coding, so Claude wrote it from my direction, and this is how I kept the design mine:</p>
           <ol class="cs-list cs-steps">
             <li><strong>Describe.</strong> I wrote out the screen or feature I wanted, and Claude built a first version.</li>
             <li><strong>Refine in the browser.</strong> I used it, found what felt wrong, and asked for specific changes.</li>
@@ -1835,7 +1847,7 @@
               <img class="cs-process-img is-zoomable" src="lobby-june.webp" width="788" height="943" alt="The lobby in June: two columns, the four game modes as plain text cards, size and difficulty as small text buttons, and a Current Votes list above a small Start game button">
               <img class="cs-process-img is-zoomable" src="lobby-august.webp" width="789" height="929" alt="The lobby in August: Play Together as a large green card beside the other three modes with icons, puzzle sizes as cards with grid icons, and difficulty in stars">
               <img class="cs-process-img is-zoomable" src="paintover-lobby-1.webp?v=3" width="1177" height="800" alt="The lobby in September: three columns, with a separate Puzzle Votes section under the size cards, two wide buttons under the chat, and a small Start game button below the main card">
-              <img class="cs-process-img is-zoomable" src="now-lobby.webp" width="1440" height="900" alt="The lobby now: three columns, with the players and their votes on the left, mode and puzzle size in the middle, chat on the right, and a wide Start game button beside a Players Voted count">
+              <img class="cs-process-img is-zoomable" src="now-lobby.webp?v=2" width="1440" height="900" alt="The lobby now: three columns, with the players and their votes on the left, mode and puzzle size in the middle, chat on the right, and a wide Start game button beside a Players Voted count">
             </div>
             <div class="cs-scrub-bar">
               <div class="cs-scrub-track" aria-hidden="true"><span class="cs-scrub-fill"></span><span class="cs-scrub-tick" style="left:0.0000%"></span><span class="cs-scrub-tick" style="left:33.3333%"></span><span class="cs-scrub-tick" style="left:66.6667%"></span><span class="cs-scrub-tick" style="left:100.0000%"></span></div>
@@ -1865,6 +1877,25 @@
           </div>
         </div>
         <div class="cs-process-group">
+          <div class="cs-h">Drawn in Illustrator</div>
+          <p class="cs-text">I drew the badges and the lobby&rsquo;s red leave button in Illustrator and exported them as SVGs straight into the site. Later, Claude made small edits to a few of the badge files and added effects on top, like the shimmer and Perfection&rsquo;s spinning medal.</p>
+          <div class="cs-ba">
+            <figure class="is-wide"><figcaption>The Member badge in Illustrator</figcaption><img class="cs-process-img is-zoomable" loading="lazy" src="illus-member.webp" width="1149" height="344" alt="Three Illustrator artboards of the pink Member badge, a heart on the left and the word Member on the right, in three versions"></figure>
+            <figure class="is-after is-wide"><figcaption>All ten badges</figcaption><img class="cs-process-img is-zoomable" loading="lazy" src="illus-badges.webp" width="1400" height="244" alt="The ten badges on the game&rsquo;s dark background, each an icon on the left and a name on the right in its own color: Member, Play Tester, Developer, Bugger, Early Access, Perfection, Mystery, Centenarian, Champion and Eclectic"></figure>
+          </div>
+          <p class="cs-text">For some pieces I made a mockup first. I drew the weekly challenge card in Illustrator, and the first version of the panel followed it closely. In October, completed cards changed from that full yellow, which glared on the dark page, to a muted amber.</p>
+          <div class="cs-ba">
+            <figure><figcaption>1 &middot; My mockup</figcaption><img class="cs-process-img is-zoomable" loading="lazy" src="illus-challenge-mockup.webp" width="445" height="162" alt="My Illustrator mockup of a yellow challenge card: an icon square, On the Grind with an Any mode tag, Complete 15 games, and 13/15 and +200xp on the right, above an empty card"></figure>
+            <figure><figcaption>2 &middot; First build</figcaption><img class="cs-process-img is-zoomable" loading="lazy" src="illus-challenge-first.webp" width="717" height="575" alt="The first weekly challenges panel: three bright yellow cards for completed challenges, On the Grind, Battle Scarred and On a Roll, each worth 200 XP, and a bonus line for finishing all three"></figure>
+            <figure class="is-after is-wide"><figcaption>3 &middot; Now</figcaption><img class="cs-process-img is-zoomable" loading="lazy" src="illus-challenge-now.webp" width="787" height="387" alt="The weekly challenges panel now: completed cards in a muted dark amber with yellow text and floating squares, and the bonus line in small italics"></figure>
+          </div>
+          <p class="cs-text">Not every mockup made it. My first level badges were flat bars, so I scrapped them and directed Claude to design more detailed ones that look better the higher you level.</p>
+          <div class="cs-ba">
+            <figure class="is-wide"><figcaption>1 &middot; My first mockups</figcaption><img class="cs-process-img is-zoomable" loading="lazy" src="illus-level-mockups.webp" width="1176" height="229" alt="Two Illustrator mockups of a level badge reading LVL 20 -- 41/2541 xp, side by side: a flat yellow bar and a flat purple one"></figure>
+            <figure class="is-after is-wide"><figcaption>2 &middot; Shipped</figcaption><img class="cs-process-img is-zoomable" loading="lazy" src="illus-level-now.webp" width="594" height="168" alt="The level badge picker: plain colored badges at levels 1, 10 and 15, then badges with patterns and textures that get more elaborate up to level 100"></figure>
+          </div>
+        </div>
+        <div class="cs-process-group">
           <div class="cs-h">Squares everywhere</div>
           <p class="cs-text">The whole look comes from the shape of a crossword. Cards and buttons are plain rectangles, the background is full of floating squares and grids, and the logo is set in crossword tiles.</p>
           <img class="cs-process-img is-medium is-zoomable" src="now-home.webp" alt="CrosswordLeague home screen: the logo set in crossword tiles, Create Game and Join Game buttons, and a background of faint floating squares and grids">
@@ -1876,7 +1907,7 @@
             <li><strong>Code:</strong> written by Claude from my direction; my sister, a programmer, helped with parts of it</li>
             <li><strong>Music:</strong> original songs I commissioned from a friend</li>
             <li><strong>Icons:</strong> open-source sets, credited on the site</li>
-            <li><strong>Puzzles:</strong> I wrote eight of the Gauntlet&rsquo;s nine; the rest are by independent puzzle makers, credited in every game</li>
+            <li><strong>Puzzles:</strong> I created eight of the Gauntlet&rsquo;s nine puzzles and one full-size puzzle in the main game; the rest are by independent puzzle makers, credited in every game</li>
           </ul>
         </div>
       </div>
@@ -1891,17 +1922,17 @@
         <div class="cs-process-group">
           <div class="cs-h">The lobby</div>
           <p class="cs-text">Share a code or open a public room. The host picks the mode and puzzle size, everyone can chat, and players vote to start.</p>
-          <img class="cs-process-img is-zoomable" src="now-lobby.webp" alt="Lobby with three players listed on the left, mode and puzzle size choices in the middle, and chat on the right">
+          <img class="cs-process-img is-zoomable" src="now-lobby.webp?v=2" alt="Lobby with three players listed on the left, mode and puzzle size choices in the middle, and chat on the right">
         </div>
         <div class="cs-process-group">
           <div class="cs-h">Solving together</div>
           <p class="cs-text">Everyone fills the same grid live. Each answer appears in the color of whoever typed it, named cursors show where each person is working, and the chat runs alongside.</p>
-          <img class="cs-process-img is-zoomable" src="now-game.webp" alt="A game in progress: solved clues crossed out in the lists on the left; the grid&rsquo;s top and bottom-left filled in with whole answers in red, blue and green for the three players, 37-Across half typed, two other players&rsquo; named cursors; scores and chat on the right">
+          <img class="cs-process-img is-zoomable" src="now-game.webp?v=2" alt="A game in progress: solved clues crossed out in the lists on the left; the grid&rsquo;s top and bottom-left filled in with whole answers in red, blue and green for the three players, 37-Across half typed, two other players&rsquo; named cursors; scores and chat on the right">
         </div>
         <div class="cs-process-group">
           <div class="cs-h">On a phone</div>
           <p class="cs-text">About half my time on the project went into making it playable on phones. As in the New York Times app, the clue you&rsquo;re on sits in a thin bar above the keyboard, so the grid keeps most of the screen.</p>
-          <img class="cs-process-img is-phone is-zoomable" src="now-game-phone.webp" alt="The game on a phone: the grid fills the width, and a bar above the keyboard reads &lsquo;27 Across. Military group&rsquo; with a Done button">
+          <img class="cs-process-img is-phone is-zoomable" src="now-game-phone.webp?v=2" alt="The game on a phone: the grid fills the width, and a bar above the keyboard reads &lsquo;27 Across. Military group&rsquo; with a Done button">
         </div>
         <div class="cs-process-group">
           <div class="cs-h">Reasons to come back</div>
@@ -1929,7 +1960,14 @@
         </div>
         <div class="cs-process-group">
           <div class="cs-h">Progress worth coming back for</div>
-          <p class="cs-text">A good puzzle is fun once. To give people reasons to return, I added levels with cosmetic rewards, weekly challenges, and the Gauntlet. People like working toward finishing something, especially when it gets harder as they go. The Gauntlet launched on December 5; in the week to December 17 it was <strong>18 of 60 games</strong>, second only to Play Together.</p>
+          <p class="cs-text">A good puzzle is fun once. To give people reasons to return, I added a level system with cosmetic rewards, weekly challenges, and the Gauntlet. Players level up with XP, which they earn by finishing games, unlocking achievements and completing weekly challenges. People like working toward finishing something, especially when it gets harder as they go.</p>
+        </div>
+        <div class="cs-process-group">
+          <div class="cs-h">The Gauntlet: a way past the puzzle you can&rsquo;t solve</div>
+          <p class="cs-text">Progress you can see is what keeps people coming back to a game, so I built the Gauntlet as one path: 100 levels that climb from easy minis to hard full-size puzzles. But a path has a weak spot. Get stuck on a crossword you can&rsquo;t finish, with no way past it, and it&rsquo;s easy to give up on the whole thing and never come back.</p>
+          <p class="cs-text">So you can skip any level. A skipped level counts as passed, and you can look at its answers. A free skip could make the path feel cheap, so I tied the rewards to it. Finishing the path earns the Champion badge, and how it looks depends on how few levels you skipped: seven tiers, from Challenger for no skips down to Participation Trophy for 31 or more. Skipping keeps people moving, and not skipping becomes the challenge for anyone who wants the best badge.</p>
+          <img class="cs-process-img is-zoomable" loading="lazy" src="gauntlet-rewards.webp" width="760" height="452" alt="The Rewards Track: seven skull badges on a staircase, from Participation Trophy (31 or more skips) on the left up to Challenger (no skips) on the right, each more decorated than the last, with the player marked on So Close (1 skip)">
+          <p class="cs-text">The Gauntlet launched on December 5. In the week to December 17 it was <strong>18 of 60 games</strong>, second only to Play Together.</p>
         </div>
         <div class="cs-process-group">
           <div class="cs-h">Accessibility built in</div>
@@ -2025,8 +2063,8 @@
         </div>
         <div class="cs-process-group">
           <div class="cs-h">Custom puzzles: a player&rsquo;s idea</div>
-          <p class="cs-text">Uploading your own puzzles started as a suggestion from a player, and it turned out to be a big success. I added it in August: the lobby host uploads a .puz file and everyone in the lobby plays it. Since then it has grown to take .ipuz files, guest hosts, circled and shaded squares, multi-letter rebus squares and art puzzles.</p>
-          <p class="cs-text">Custom games don&rsquo;t earn XP or count toward player stats. In December I added an achievement, Off The Books, for completing 50 of them. Custom puzzles are also behind the best session so far, below.</p>
+          <p class="cs-text">Uploading your own puzzles started as a suggestion from a player, and it turned out to be a big success. I added it in August: the lobby host uploads a .puz file and everyone in the lobby plays it. Since then it has grown to take .ipuz files, circled and shaded squares, rebus squares and art puzzles.</p>
+          <p class="cs-text">Custom games don&rsquo;t earn XP or count toward player stats, so players can&rsquo;t abuse the level system with them. In December I added an achievement, Off The Books, for completing 50 of them. Custom puzzles are also behind the best session so far, seen below.</p>
         </div>
         <div class="cs-process-group">
           <div class="cs-h">The sessions that mattered most</div>
@@ -2068,7 +2106,7 @@
         </div>
         <div class="cs-process-group">
           <div class="cs-h">AI wrote the code; the decisions were mine</div>
-          <p class="cs-text">Claude wrote the code, but deciding what to build, how it should look and when it was right was my job. Painting over screenshots in Photoshop is how I got exactly what I meant instead of the first thing that worked.</p>
+          <p class="cs-text">Claude wrote the code, but deciding what to build, how it should look and when it was right was my job. Painting over screenshots in Photoshop and designing the badges and other site elements in Illustrator is how I got exactly what I meant instead of the first thing that worked.</p>
           <div class="cs-mockup-row">
             <div class="cs-mockup-text">
               <div class="cs-live-line"><a class="cs-mockup-link" href="https://crosswordleague.com" target="_blank" rel="noopener">Play it live <span class="cs-mockup-arrow">----&gt;</span></a><a class="cs-live-url" href="https://crosswordleague.com" target="_blank" rel="noopener">crosswordleague.com</a></div>
@@ -2137,17 +2175,17 @@
       </div>
 
       <div class="artwork-card">
-        <img class="artwork-card-img" src="now-lobby.webp" alt="Lobby">
+        <img class="artwork-card-img" src="now-lobby.webp?v=2" alt="Lobby">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
 
       <div class="artwork-card">
-        <img class="artwork-card-img" src="now-game.webp" alt="A game in progress">
+        <img class="artwork-card-img" src="now-game.webp?v=2" alt="A game in progress">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
 
       <div class="artwork-card">
-        <img class="artwork-card-img" src="now-game-phone.webp" alt="The game on a phone">
+        <img class="artwork-card-img" src="now-game-phone.webp?v=2" alt="The game on a phone">
         <div class="artwork-card-overlay"><span class="artwork-enlarge-label">Click to enlarge</span></div>
       </div>
 
