@@ -1583,7 +1583,10 @@
     .cs-ba figcaption { font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: #8a8a8a; margin-bottom: 0.6rem; }
     .cs-ba .is-after figcaption { color: var(--accent); }
     .cs-ba .is-wide { grid-column: 1 / -1; margin-top: 0.5rem; }
-    @media (max-width: 600px) { .cs-ba { grid-template-columns: 1fr; gap: 1.5rem; } .cs-ba .is-wide { margin-top: 0; } }
+    /* three numbered steps in a row, under a label for the whole row */
+    .cs-ba.is-three { grid-template-columns: repeat(3, 1fr); }
+    .cs-ba-title { grid-column: 1 / -1; margin: 0 0 -0.4rem; font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: #8a8a8a; }
+    @media (max-width: 600px) { .cs-ba, .cs-ba.is-three { grid-template-columns: 1fr; gap: 1.5rem; } .cs-ba .is-wide { margin-top: 0; } .cs-ba-title { margin-bottom: -0.9rem; } }
     /* 003: the lobby over time, one frame with a slider through the months. Each screenshot is fitted
        into the same frame (they differ in size), and dragging fades from one month into the next.
        The slider's ends sit at the centres of the four month labels below it */
@@ -1913,8 +1916,11 @@
         <div class="cs-process-group">
           <div class="cs-h">Drawn in Illustrator</div>
           <p class="cs-text">I drew the badges and the lobby&rsquo;s red leave button in Illustrator and exported them as SVGs straight into the site. Later, Claude made small edits to a few of the badge files and added effects on top, like the shimmer and Perfection&rsquo;s spinning medal.</p>
-          <div class="cs-ba">
-            <figure class="is-wide"><figcaption>The Member badge in Illustrator</figcaption><img class="cs-process-img is-zoomable" loading="lazy" src="illus-member.webp" width="1149" height="344" alt="Three Illustrator artboards of the pink Member badge, a heart on the left and the word Member on the right, in three versions"></figure>
+          <div class="cs-ba is-three">
+            <p class="cs-ba-title">The Member badge in Illustrator, step by step</p>
+            <figure><figcaption>1 &middot; Flat shapes</figcaption><img class="cs-process-img is-zoomable" loading="lazy" src="illus-member-1.webp" width="354" height="150" alt="Step 1 of the Member badge in Illustrator: flat pink shapes, a white heart on the left and the word Member on the right"></figure>
+            <figure><figcaption>2 &middot; Outlined edges</figcaption><img class="cs-process-img is-zoomable" loading="lazy" src="illus-member-2.webp" width="354" height="150" alt="Step 2: the same badge with a thin outline along its edges"></figure>
+            <figure><figcaption>3 &middot; Pale heart and text</figcaption><img class="cs-process-img is-zoomable" loading="lazy" src="illus-member-3.webp" width="354" height="150" alt="Step 3: the heart and the word Member turned pale pink"></figure>
             <figure class="is-after is-wide"><figcaption>All ten badges</figcaption><img class="cs-process-img is-zoomable" loading="lazy" src="illus-badges.webp" width="1400" height="244" alt="The ten badges on the game&rsquo;s dark background, each an icon on the left and a name on the right in its own color: Member, Play Tester, Developer, Bugger, Early Access, Perfection, Mystery, Centenarian, Champion and Eclectic"></figure>
           </div>
           <p class="cs-text">For some pieces I made a mockup first. I drew the weekly challenge card in Illustrator, and the first version of the panel followed it closely. In October, completed cards changed from that full yellow, which glared on the dark page, to a muted amber.</p>
@@ -1961,12 +1967,12 @@
         <div class="cs-process-group">
           <div class="cs-h">Solving together</div>
           <p class="cs-text">Everyone fills the same grid live. Each answer appears in the color of whoever typed it, named cursors show where each person is working, and the chat runs alongside.</p>
-          <video class="cs-process-img cs-loop" muted loop playsinline preload="none" poster="loop-game.webp" data-src="loop-game.mp4" width="1340" height="1338" style="aspect-ratio: 1340 / 1338" aria-label="A game in progress, on Lex&rsquo;s screen: three players type into the same grid at once, each answer appearing in its typist&rsquo;s color (red, blue or green), while the other players&rsquo; named cursors move along the words they&rsquo;re filling"></video>
+          <video class="cs-process-img cs-loop" muted loop playsinline preload="none" poster="loop-game.webp?v=2" data-src="loop-game.mp4?v=2" width="1340" height="1338" style="aspect-ratio: 1340 / 1338" aria-label="A game in progress, on Lex&rsquo;s screen: three players type into the same grid at once, each answer appearing in its typist&rsquo;s color (red, blue or green), while the other players&rsquo; named cursors move along the words they&rsquo;re filling"></video>
         </div>
         <div class="cs-process-group">
           <div class="cs-h">On a phone</div>
           <p class="cs-text">About half my time on the project went into making it playable on phones. As in the New York Times app, the clue you&rsquo;re on sits in a thin bar above the keyboard, so the grid keeps most of the screen.</p>
-          <video class="cs-process-img cs-loop is-phone" muted loop playsinline preload="none" poster="loop-phone.webp" data-src="loop-phone.mp4" width="590" height="1276" style="aspect-ratio: 590 / 1276" aria-label="The game on a phone: tapping a square brings up its clue, &lsquo;27 Across. Military group&rsquo;, in the bar above the keyboard; typing UNIT fills it in and the bar moves on to the next clue, while another player&rsquo;s letters appear elsewhere on the grid"></video>
+          <video class="cs-process-img cs-loop is-phone" muted loop playsinline preload="none" poster="loop-phone.webp?v=2" data-src="loop-phone.mp4?v=2" width="590" height="1276" style="aspect-ratio: 590 / 1276" aria-label="The game on a phone: tapping a square brings up its clue, &lsquo;27 Across. Military group&rsquo;, in the bar above the keyboard; typing UNIT fills it in and the bar moves on to the next clue, while another player&rsquo;s letters appear elsewhere on the grid"></video>
         </div>
         <div class="cs-process-group">
           <div class="cs-h">Reasons to come back</div>
@@ -2000,7 +2006,7 @@
           <div class="cs-h">The Gauntlet: a way past the puzzle you can&rsquo;t solve</div>
           <p class="cs-text">Progress you can see is what keeps people coming back to a game, so I built the Gauntlet as one path: 100 levels that climb from easy minis to hard full-size puzzles. But a path has a weak spot. Get stuck on a crossword you can&rsquo;t finish, with no way past it, and it&rsquo;s easy to give up on the whole thing and never come back.</p>
           <p class="cs-text">So you can skip any level. A skipped level counts as passed, and you can look at its answers. A free skip could make the path feel cheap, so I tied the rewards to it. Finishing the path earns the Champion badge, and how it looks depends on how few levels you skipped: seven tiers, from Challenger for no skips down to Participation Trophy for 31 or more. Skipping keeps people moving, and not skipping becomes the challenge for anyone who wants the best badge.</p>
-          <video class="cs-process-img cs-loop" muted loop playsinline preload="none" poster="loop-gauntlet.webp" data-src="loop-gauntlet.mp4" width="1440" height="1168" style="aspect-ratio: 1440 / 1168" aria-label="Skipping level 7 of the Gauntlet: the Skip button opens a warning that this skip drops the reward from Challenger to So Close; after Skip level 7, the map marks level 7 as skipped and moves the player on to level 8"></video>
+          <video class="cs-process-img cs-loop" muted loop playsinline preload="none" poster="loop-gauntlet.webp?v=2" data-src="loop-gauntlet.mp4?v=2" width="1440" height="1168" style="aspect-ratio: 1440 / 1168" aria-label="Skipping level 7 of the Gauntlet: the Skip button opens a warning that this skip drops the reward from Challenger to So Close; after Skip level 7, the map marks level 7 as skipped and moves the player on to level 8"></video>
           <img class="cs-process-img is-zoomable" loading="lazy" src="gauntlet-rewards.webp" width="760" height="452" alt="The Rewards Track: seven skull badges on a staircase, from Participation Trophy (31 or more skips) on the left up to Challenger (no skips) on the right, each more decorated than the last, with the player marked on So Close (1 skip)">
           <p class="cs-text">The Gauntlet launched on December 5. In the week to December 17 it was <strong>18 of 60 games</strong>, second only to Play Together.</p>
         </div>
@@ -2053,7 +2059,7 @@
         <div class="cs-process-group">
           <p class="cs-quote">There&rsquo;s too much going on.</p>
           <p class="cs-text">Some screens felt overwhelming, so I turned many labeled buttons into icons that name themselves when you point at them. On phones, tapping and holding does the same.</p>
-          <video class="cs-process-img cs-loop is-icons" muted loop playsinline preload="none" poster="loop-icons.webp" data-src="loop-icons.mp4" width="600" height="346" style="aspect-ratio: 600 / 346" aria-label="The three icon buttons under the lobby chat: pointing at each one in turn brings up its label, Items, Weekly Challenges, then Friends"></video>
+          <video class="cs-process-img cs-loop is-icons" muted loop playsinline preload="none" poster="loop-icons.webp?v=2" data-src="loop-icons.mp4?v=2" width="600" height="346" style="aspect-ratio: 600 / 346" aria-label="The three icon buttons under the lobby chat: pointing at each one in turn brings up its label, Items, Weekly Challenges, then Friends"></video>
         </div>
         <div class="cs-process-group">
           <p class="cs-quote">I can&rsquo;t add friends without leaving the game.</p>
