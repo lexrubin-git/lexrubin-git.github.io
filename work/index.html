@@ -1970,6 +1970,11 @@
         <p class="testimonial-quote">"He had a really quick turn-around time. It was pretty remarkable. The designs were captivating and impressive."</p>
         <div class="testimonial-author">— Gavin A. Wilson</div>
       </div>
+      <div class="testimonial-slide">
+        <div class="testimonial-relation">*As a client (dam graphics, data graphs, and maps)</div>
+        <p class="testimonial-quote">"Lex is a capable designer and a smart person. As he has stated on this website, he has helped me with graphics of dams, data graphs, and refinement of maps. It is easy to work with him. Lex was quick to grasp what was needed for my projects. He also communicates well, throughout the work process, with alternatives to make the decisions needed for a final product."</p>
+        <div class="testimonial-author">— Vicente Tinoco</div>
+      </div>
     </div>
 
     <div class="testimonial-nav">
@@ -1977,6 +1982,7 @@
       <div class="t-dots">
         <div class="t-dot active" data-i="0"></div>
         <div class="t-dot" data-i="1"></div>
+        <div class="t-dot" data-i="2"></div>
       </div>
       <button class="t-btn" id="t-next" aria-label="Next testimonial">&rsaquo;</button>
     </div>
@@ -3315,14 +3321,17 @@
       dots.forEach(d => d.addEventListener('click', () => { goTo(+d.dataset.i); resetAutoplay(); }));
 
       const testimonialSection = document.querySelector('.testimonials-section');
-      let autoplayTimer = setInterval(() => goTo(current + 1), 4000);
+      let autoplayTimer;
 
+      // longer quotes stay up longer, so there's time to read them (4s minimum)
       function resetAutoplay() {
-        clearInterval(autoplayTimer);
-        autoplayTimer = setInterval(() => goTo(current + 1), 4000);
+        clearTimeout(autoplayTimer);
+        const chars = slides[current].querySelector('.testimonial-quote').textContent.length;
+        autoplayTimer = setTimeout(() => { goTo(current + 1); resetAutoplay(); }, Math.max(4000, chars * 50));
       }
+      resetAutoplay();
 
-      testimonialSection.addEventListener('mouseenter', () => clearInterval(autoplayTimer));
+      testimonialSection.addEventListener('mouseenter', () => clearTimeout(autoplayTimer));
       testimonialSection.addEventListener('mouseleave', () => resetAutoplay());
 
       document.getElementById('submit-btn').addEventListener('click', submitForm);
